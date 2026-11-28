@@ -1,0 +1,157 @@
+'use client';
+
+// „Döntésre vár” (terv-3 150) a fő listán: az ncore-könyvjelzők beolvasása az app megnyitásakor (és ha a lap
+// legalább 10 percig rejtve volt), a gyűjtő sorai és a két döntés. A felülete: components/NcoreInbox.js.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { addTitle } from '@/lib/titles';
+import { hideSuggestion, unhideSuggestion, useHiddenSuggestions } from '@/lib/hiddenSuggestions';
+import { inboxEntries, loadNcoreItems, markDecided, syncNcore } from '@/lib/ncore';
+import { flyToList } from '@/lib/flyPoster';
+import { toast } from '@/lib/toast';
+
+const AGAIN_MS = 10 * 60 * 1000;
+
+// ready: betöltött, írható lista; existingKeys: a listán lévő címek kulcsai; onAdded: a Watchlist handleAdded-je
+export function useNcoreInbox({ ready, existingKeys, onAdded }) {
+  const [enabled, setEnabled] = useState(false); // van hírcsatornája (különben a gomb sem jelenik meg)
+  const [items, setItems] = useState([]);
+  const [gone, setGone] = useState(() => new Set()); // most eldöntött sorok (azonnal eltűnnek)
+  const [busy, setBusy] = useState(() => new Set()); // épp felvett sorok
+  const hidden = useHiddenSuggestions();
+  const lastRun = useRef(0);
+
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    async function run() {
+      lastRun.current = Date.now();
+      let on = true;
+      try {
+        on = await syncNcore();
+      } catch (err) {
+        // a hírcsatorna most nem olvasható: a már beolvasottak látszanak
+        console.warn('ncore-könyvjelzők:', err.message);
+      }
+      if (cancelled) return;
+      if (!on) {
+        setEnabled(false);
+        return;
+      }
+      try {
+        const rows = await loadNcoreItems();
+        if (cancelled) return;
+        setItems(rows);
+        setGone(new Set());
+        setEnabled(true);
+      } catch (err) {
+        console.warn('A döntésre váró filmek nem tölthetők be:', err.message);
+      }
+    }
+    run();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastRun.current >= AGAIN_MS) run();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [ready]);
+
+  const entries = useMemo(
+    () => inboxEntries(items, existingKeys, hidden).filter((e) => !gone.has(e.key) || busy.has(e.key)),
+    [items, existingKeys, hidden, gone, busy]
+  );
+
+  const setIn = (setter, key, on) =>
+    setter((s) => {
+      const next = new Set(s);
+      if (on) next.add(key);
+      else next.delete(key);
+      return next;
+    });
+
+  // „Érdekel”: felkerül a listára (megnézendő); a borító a fejléc számához repül
+  async function interested(entry, posterEl) {
+    if (busy.has(entry.key)) return;
+    setIn(setBusy, entry.key, true);
+    try {
+      const row = await addTitle({ media_type: entry.media_type, tmdb_id: entry.tmdb_id });
+      if (posterEl && entry.poster_path) flyToList(posterEl, posterEl.currentSrc || posterEl.src);
+      setIn(setGone, entry.key, true);
+      onAdded(row);
+      markDecided(entry).catch((err) => console.warn(err.message)); // a listán lévő úgyis kimarad
+    } catch (err) {
+      toast({ text: err.message });
+    } finally {
+      setIn(setBusy, entry.key, false);
+    }
+  }
+
+  // „Nem érdekel”: a Felfedezés és a Hasonló címek sem ajánlja többé; visszavonható
+  async function notInterested(entry) {
+    setIn(setGone, entry.key, true);
+    const item = {
+      media_type: entry.media_type,
+      tmdb_id: entry.tmdb_id,
+      title: entry.title,
+      poster_path: entry.poster_path,
+      release_year: entry.release_year,
+    };
+    try {
+      await hideSuggestion(item);
+      await markDecided(entry);
+    } catch (err) {
+      setIn(setGone, entry.key, false);
+      toast({ text: err.message });
+      return;
+    }
+    toast({
+      kind: 'delete',
+      text: `${entry.title} – nem érdekel.`,
+      action: {
+        label: 'Visszavonás',
+        onClick: async () => {
+          try {
+            await unhideSuggestion(item);
+            await markDecided(entry, false);
+            setIn(setGone, entry.key, false);
+          } catch (err) {
+            toast({ text: err.message });
+          }
+        },
+      },
+      needsNet: 'action',
+    });
+  }
+
+  // a TMDB-n nem talált feltöltés elvetése
+  async function dismiss(entry) {
+    setIn(setGone, entry.key, true);
+    try {
+      await markDecided(entry);
+    } catch (err) {
+      setIn(setGone, entry.key, false);
+      toast({ text: err.message });
+      return;
+    }
+    toast({
+      kind: 'delete',
+      text: 'Elvetve.',
+      action: {
+        label: 'Visszavonás',
+        onClick: async () => {
+          try {
+            await markDecided(entry, false);
+            setIn(setGone, entry.key, false);
+          } catch (err) {
+            toast({ text: err.message });
+          }
+        },
+      },
+      needsNet: 'action',
+    });
+  }
+
+  return { enabled, entries, busy, interested, notInterested, dismiss };
+}

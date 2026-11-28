@@ -17,6 +17,7 @@ import Reflow from '@/components/Reflow';
 import { titleKey } from '@/lib/titles';
 import FranchiseCollection from '@/components/FranchiseCollection';
 import NotificationBell from '@/components/NotificationBell';
+import NcoreInbox from '@/components/NcoreInbox';
 import BulkImport from '@/components/BulkImport';
 import ListSkeleton from '@/components/ListSkeleton';
 import StatsDialog from '@/components/StatsDialog';
@@ -54,6 +55,7 @@ import { useListView } from '@/components/list/useListView';
 import { useListChanges } from '@/components/list/useListChanges';
 import { useLiveTitles } from '@/components/list/useLiveTitles';
 import { useBulkEdit } from '@/components/list/useBulkEdit';
+import { useNcoreInbox } from '@/components/list/useNcoreInbox';
 import BulkBar from '@/components/BulkBar';
 import { anotherPick, dailyPick, pickPool } from '@/lib/pickOfDay';
 import { toast } from '@/lib/toast';
@@ -174,6 +176,9 @@ export default function Watchlist({ session }) {
     openFranchises: () => openDialog('franchises'),
   });
   const { handleAdded, handleRowUpdated, requestDelete } = changes;
+
+  // „Döntésre vár” (terv-3 150): az ncore-könyvjelzők – csak friss, írható listán (net nélkül nem dönthető)
+  const inbox = useNcoreInbox({ ready: listShown && !stale && !readOnly, existingKeys, onAdded: handleAdded });
   const onUpdatedQuiet = (row) => handleRowUpdated(row, false); // a gyűjtemény-ablakokból: nem kérdez értékelést
 
   // tömeges szerkesztés (terv-3 145, Norbi döntése): csak az asztali listanézetben, írható listán
@@ -299,6 +304,9 @@ export default function Watchlist({ session }) {
             >
               Cím hozzáadása
             </button>
+          )}
+          {!loading && !loadError && !readOnly && inbox.enabled && (
+            <NcoreInbox inbox={inbox} onOpenTitle={(t) => openEditor(t)} onSearch={openAdd} />
           )}
           {!loading && !loadError && <NotificationBell {...bellProps} />}
           {/* az e-mail-címre kattintva a jelszó módosítása (terv-3 27; net nélkül csak felirat) */}

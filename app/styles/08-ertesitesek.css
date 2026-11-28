@@ -393,3 +393,143 @@
   opacity: 1;
   visibility: visible;
 }
+
+/* ---------- „Döntésre vár” (terv-3 150): az ncore-könyvjelzők – a harang mintájára ---------- */
+/* a gomb és a panel a harangé (.notif-bell, .notif-panel); a panel szélesebb, a sorban két döntőgomb */
+.inbox-panel {
+  width: min(27rem, calc(100vw - 2 * var(--gutter)));
+}
+
+.inbox-panel .notif-head {
+  flex-wrap: wrap;
+  row-gap: 0.15rem;
+}
+
+.notif-head .inbox-sub {
+  flex-basis: 100%;
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.inbox-list {
+  display: grid;
+  gap: 2px;
+  max-height: min(34rem, 72vh);
+  overflow: hidden auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inbox-item {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  row-gap: 0.4rem;
+  padding: 0.5rem;
+  border-radius: 8px;
+}
+
+.inbox-item:hover {
+  background-color: var(--hover-tint);
+}
+
+.inbox-thumb {
+  grid-row: span 2;
+  width: 2.6rem;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.inbox-item[data-unmatched] .inbox-thumb {
+  cursor: default;
+}
+
+.inbox-text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.inbox-title {
+  overflow: hidden;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+  background: none;
+  border: 0;
+}
+
+button.inbox-title:hover {
+  color: var(--accent);
+}
+
+.inbox-meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.inbox-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* „Érdekel”: kiválasztott-szerű (halvány türkiz háttér, türkiz keret) – teli türkiz csak a fő műveleteké */
+.inbox-yes,
+.inbox-no {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+.inbox-yes {
+  color: var(--text);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
+
+.inbox-yes svg {
+  color: var(--accent);
+}
+
+.inbox-yes:hover {
+  background-color: color-mix(in oklab, var(--accent) 24%, transparent);
+}
+
+.inbox-yes:active {
+  background-color: color-mix(in oklab, var(--accent) 32%, transparent);
+}
+
+.inbox-yes[aria-disabled='true'] {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.inbox-no {
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+}
+
+.inbox-no:hover {
+  color: var(--text);
+  border-color: var(--muted);
+  background-color: var(--hover-tint);
+}
+
+.inbox-no:active {
+  background-color: var(--press-tint);
+}

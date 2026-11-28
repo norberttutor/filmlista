@@ -22,6 +22,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   service_role kulcs soha nem kerül a kliensbe.
 - `TMDB_READ_TOKEN`, `OMDB_API_KEY` (napi 1000 kérés; hiányában értékelés nélkül megy) – **csak szerveroldalon**,
   soha nem kapnak `NEXT_PUBLIC_` előtagot.
+- `NCORE_RSS_URL`: Norbi ncore-könyvjelző-csoportjának titkos hírcsatornája – **csak szerveroldalon, soha ne írd ki,
+  ne naplózd, ne kerüljön adatbázisba / válaszba**; a tételek linkjében a személyes letöltési kulcs van (ahhoz a kód
+  nem nyúl). Csak helyben: `NCORE_TEST_RSS_URL` (a `dontesre-var` teszt minta-hírcsatornája).
 - `APP_VERSION` nem kell (Vercelen a commit, helyben `dev`; csak a teszt adja meg).
 - Csak helyben: `TEST_USER_EMAIL` / `TEST_USER_PASSWORD`, `MAMATEST_USER_EMAIL` / `MAMATEST_USER_PASSWORD` (**az
   értékeket soha ne írd ki**), `SUPABASE_DB_URL` (admin), `BACKUP_DB_URL` (csak olvasó `backup_reader`; GitHub-titok
@@ -200,7 +203,14 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   így. A `.discover` oszlopa `minmax(0, 1fr)` (különben telefonon az egész lap kicsinyedik).
 - `FeaturedBand`: hibánál elmarad; „Neked ajánlott” a 8+ értékelésűekből. Lapozáskor a kép és a szöveg címenként új
   elem, **külön kulccsal (`kep:` / `szoveg:`)** – azonos kulcsnál a régiek a lapon maradtak.
-- „Nem érdekel” (`lib/hiddenSuggestions.js`): a Felfedezés és a Hasonló címek szűri, a keresés nem.
+- „Nem érdekel” (`lib/hiddenSuggestions.js`): a Felfedezés, a Hasonló címek és a „Döntésre vár” szűri, a keresés nem.
+- **„Döntésre vár”** (`NcoreInbox` a harang előtt, `components/list/useNcoreInbox.js`, `lib/ncore.js`): az ncore
+  „Filmlista” könyvjelzőinek filmjei. Az app megnyitásakor (és ≥ 10 perc rejtés után) `POST /api/ncore/sync`
+  (`lib/server/ncore.js`) – nincs időzített futás. Névbontás: `lib/ncoreName.js`; TMDB-keresés ±1 évvel, a pontosan
+  egyező cím, különben az első. A döntés a filmhez kötődik (`media_type` + `tmdb_id`), nem a feltöltéshez (egy film
+  több változatban is fent lehet); sorozatrész → a sorozat, egyszer. Kimarad a listán lévő és a „Nem érdekel”.
+  „Érdekel” → `addTitle`, „Nem érdekel” → `hideSuggestion`; a TMDB-n nem találtnál „Keresés” / „Elvetés”. Csak
+  írható listán; ha nincs döntésre váró, a gomb nincs.
 - Felvételkor a borító a fejléc számához repül (`lib/flyPoster.js`). **„✓ A listán” mindenhol
   `components/OnList.js`** (a tesztek a szöveget keresik; a pipa egy `.tick` span).
 
@@ -351,6 +361,11 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   `followed_person_credits` jelzősora (`tmdb_id = 0`) **az első (csendes) ellenőrzés jele** (a `checked_at` nem jó – a
   mentés visszahozza).
 - `hidden_suggestions`, `followed_people` (PK `(user_id, person_id, role)`).
+- `ncore_feeds (user_id, feed)`: kinek van ncore-hírcsatornája – a `feed` a környezeti változó **neve**
+  (`NCORE_RSS_URL` | `NCORE_TEST_RSS_URL`), a cím soha; írni csak SQL-ből (Norbi sora fent van, a tesztfiókét a
+  teszt teszi fel és veszi le). `ncore_items` (PK `(user_id, ncore_id)`): a feldolgozott feltöltések (név, kinyert cím
+  + év, TMDB-találat vagy NULL, megjelenítendő adatok, `bookmarked_at`, `decided_at` – NULL: döntésre vár); csak
+  hírcsatornás fiók írhat bele.
 - `notifications.kind`: 'season_announced' | 'season_aired' | 'movie_digital' | 'mama_interested' | 'collection_new' |
   'person_new' (az utóbbi kettőnél `title_id` üres). A törölt (`dismissed_at`) sor megmarad, így a gyűjtők nem írják
   újra.
@@ -361,7 +376,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   módosít – ha ezeket módosítod, a jelző-vizsgálat maradjon az elejükön (a `session_replication_role` itt nem
   állítható).
 - Nincs a mentésben: `franchise_shares`, `list_viewers`, `client_errors`, `imdb_ratings`, `toplists`,
-  `franchise_collection_parts`, `followed_person_credits`, a cím nélküli értesítések.
+  `franchise_collection_parts`, `followed_person_credits`, `ncore_feeds`, `ncore_items`, a cím nélküli értesítések.
 - `franchise_shares` (token; visszavonás = törlés), `shared_watch_order(token)` (security definer, `anon` is):
   állapot, értékelés, letöltve, Mama, megjegyzés, user_id soha.
 - Mama: `list_viewers (viewer_id → owner_id)` – írni csak SQL-ből (`munka/e2e/eszkoz/mama-kapcsolas.mjs`).
