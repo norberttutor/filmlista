@@ -352,6 +352,14 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
     }
   }
 
+  // a franchise-lista bármilyen frissülése után (élő szinkron, csendes újratöltés – a másik gépen törölt franchise
+  // jelzése elveszhet, és akkor csak az újratöltés hozza): a megszűnt franchise-ra mutató szűrő se ragadjon be
+  // (keresés közben a keresés előtti sem) – különben a lista üres maradna, a szűrőn a törölt franchise
+  useEffect(() => {
+    const exists = (value) => franchises.some((fr) => String(fr.id) === value);
+    releaseFranchise((value) => value !== '' && value !== NO_FRANCHISE && !exists(value));
+  }, [franchises]); // (csak a franchise-lista változására)
+
   // „Hol nézhető?” (terv-3 144, Norbi döntése): szolgáltató (vagy „Egyiken sem”) választásakor a Letöltés-szűrő
   // „Mind”-re vált – a streamingen nézhetőnél mindegy, le van-e töltve; „Bárhol”-ra váltva nem áll vissza
   function pickProvider(value) {

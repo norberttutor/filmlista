@@ -107,7 +107,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   után is; csak látható lapon, nyitott `<dialog>` nélkül.
 - **Szűrők alapállapota** (`DEFAULT_FILTERS`): Filmek – Megnézendő – Nem letöltött – Összes műfaj – Franchise
   nélkül. „Folyamatban” / „Abbahagyva” csak sorozatos típusnál. A Mama-szűrő sorozatnál / franchise-ra szűrve nem
-  szűr. Franchise választásakor a típus „all”, az állapot „Mind”; megszűnésekor vissza Filmek. Asztalon (≥ 641 px)
+  szűr. Franchise választásakor a típus „all”, az állapot „Mind”; megszűnésekor vissza Filmek (a franchise-lista
+  minden frissülésekor is – `useListFilters`; a másik gépen törölt franchise jelzése elveszhet). Asztalon (≥ 641 px)
   saját lenyílók (`FranchiseFilter`), telefonon natív `<select>`. **2560 px-en a szűrősor egy sor** (háromjegyű
   darabszámokkal ~33 px tartalék): új szűrőnél mérd újra.
 - **„Hol nézhető?” szűrő** (`lib/providers.js`): a `titles.watch_providers` alapján, csak a `PROVIDERS` nyolc
@@ -244,7 +245,11 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - Telefonos felugrók portálon a `body`-ba (`lib/popupSide.js`, `lib/usePhonePopup.js`) – a fejléc gombsorának
   transzformja a `position: fixed` listát különben a gombsorhoz igazítaná.
 - `lib/errorLog.js`: **kliensoldalon `console.error(error)` helyett `reportError(error)`** (konzolra is ír,
-  `log_client_error` RPC; a hálózati hibát, megszakítást, böngészőzajt kihagyja).
+  `log_client_error` RPC; a hálózati hibát, megszakítást, böngészőzajt kihagyja). Új hibafajtához a
+  `client_errors` ellenőrzése és a `log_client_error()` fajtalistája is kell (SQL).
+- **Külső források figyelése** (`lib/sourceCheck.js`, `/api/sources/check`, `lib/server/sourceCheck.js`):
+  eszközönként naponta egyszer (`filmlista-forrasok:<userId>`) próbacímeken nézi a TMDB / OMDb mezőit; a hiány a ⋮
+  „Hibák”-ba (`source`). A szerver 6 óráig megjegyzi. **Ha az app új külső mezőre épít, a próbába is vedd fel.**
 - `PasswordDialog`: a jelenlegi jelszót **külön, nem tároló Supabase-kliens** ellenőrzi (`persistSession: false`,
   saját `storageKey`, utána `signOut({ scope: 'local' })`); hibakódok: `lib/authErrors.js`. A tesztje a tesztfiók
   jelszavát a végén mindenképp visszaállítja.
@@ -290,8 +295,10 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - `lib/appVersion.js` + `/api/version`: `useAppFreshness` (≥ 5 perc rejtés után csendes újratöltés; új buildnél
   „Frissült az app” sáv).
 - `PullRefresh`: csak érintéssel, a telepített appban.
-- `lib/liveSync.js`: Realtime; feliratkozásonként új csatornanév; a törlésről csak a kulcs jön. A `useLiveTitles` a
-  saját visszhangot, a függő mentésű és függő törlésű címet kihagyja.
+- `lib/liveSync.js`: Realtime; feliratkozásonként új csatornanév; a törlésről csak a kulcs jön. Szünet után (pl. net
+  nélkül csak olvasható lista) újrainduló szinkron a feliratkozás után csendesen újratölt (a köztes jelzés elveszne).
+  A `useLiveTitles` a saját visszhangot, a függő mentésű és függő törlésű címet kihagyja; ha egy cím kikerül a
+  franchise-ából, a franchise-okat is újratölti (ha a franchise törlésének jelzése elveszett volna).
 - **Ablakok bezárása**:
   - `components/DialogClose.js`: **minden ablak `<dialog>`-jának első gyermeke** (asztalon ragadós „Bezárás” jobbra
     fent, telefonon fogantyú – lehúzva zár, az ablak ettől alsó lap). Ezért az ablak `> div` szabálya: `>

@@ -198,7 +198,6 @@ export default function Watchlist({ session }) {
     data,
     notes,
     replaceTitle: changes.replaceTitle,
-    releaseFranchise: f.releaseFranchise,
   });
 
   // a Franchise-ok ablakból („Szűrés erre”): a lista ennek a franchise-nak minden címét mutatja, a lista

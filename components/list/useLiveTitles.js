@@ -11,7 +11,6 @@ import { loadNotifications } from '@/lib/notifications';
 import { useLiveSync } from '@/lib/liveSync';
 import { hasPendingSave, noteLocalWrite, writeMark, writtenSince } from '@/lib/rowSaves';
 import { byName, loadFranchises } from '@/components/list/useListData';
-import { NO_FRANCHISE } from '@/components/list/listFilters';
 
 // az élő szinkron egy kérésben legfeljebb ennyi címet tölt újra (S8)
 const SYNC_CHUNK = 500;
@@ -31,9 +30,8 @@ function sameRow(old, row) {
   return true;
 }
 
-// data: useListData.js; notes: useNotificationList.js; replaceTitle: useListChanges.js;
-// releaseFranchise: useListFilters.js
-export function useLiveTitles(enabled, userId, { data, notes, replaceTitle, releaseFranchise }) {
+// data: useListData.js; notes: useNotificationList.js; replaceTitle: useListChanges.js
+export function useLiveTitles(enabled, userId, { data, notes, replaceTitle }) {
   const { titlesRef, setTitles, setFranchises, setOrders, reload } = data;
   // S8: címenként a legutóbbi újratöltés kérésének sorszáma – egy később induló, de előbb visszaérő kérés
   // friss sorát a korábbi (régebbi) válasz nem írhatja felül
@@ -92,10 +90,15 @@ export function useLiveTitles(enabled, userId, { data, notes, replaceTitle, rele
     rows = rows.filter((r) => latest(r.id) && !writtenSince(r.id, mark));
     for (const id of gone) if (!latest(id) || writtenSince(id, mark)) gone.delete(id);
     for (const id of [...wanted, ...deletedIds]) if (latest(id)) syncAsked.current.delete(id);
+    // egy cím kikerült a franchise-ából: lehet, hogy a franchise-t törölték (a cím franchise-a ilyenkor üres lesz), és
+    // a franchise törlésének jelzése elveszett – a Realtime ezt nem mindig hozza meg, a cím változását igen. A
+    // franchise-ok újratöltése olcsó, ezért ilyenkor mindig (különben a szűrő a törölt franchise-on ragadna).
+    let leftFranchise = false;
     for (const row of rows) {
       if (hasPendingSave(row.id) || isPendingDelete(row.id)) continue;
       const old = titlesRef.current.find((t) => t.id === row.id);
       if (old && sameRow(old, row)) continue;
+      if (old?.franchise_id != null && row.franchise_id !== old.franchise_id) leftFranchise = true;
       // a szinkron hozta változást egy közben futó, régebbi csendes újratöltés se írja felül (R2 – mint a helyit)
       noteLocalWrite(row.id);
       if (old) {
@@ -111,6 +114,18 @@ export function useLiveTitles(enabled, userId, { data, notes, replaceTitle, rele
       titlesRef.current = titlesRef.current.filter((t) => !gone.has(t.id));
       setTitles((ts) => ts.filter((t) => !gone.has(t.id)));
     }
+    if (leftFranchise) syncFranchises();
+  }
+
+  async function syncFranchises() {
+    const { data, error } = await loadFranchises();
+    if (error) {
+      console.warn('Élő szinkron: a franchise-ok újratöltése sikertelen:', error.message);
+      return;
+    }
+    // (a másik gépen törölt franchise-ra mutató szűrőt a useListFilters engedi el a lista változásakor – S9)
+    setFranchises(data.sort(byName));
+    setOrders((os) => os.filter((o) => data.some((f) => f.id === o.franchise_id)));
   }
 
   useLiveSync(enabled, userId, {
@@ -120,18 +135,7 @@ export function useLiveTitles(enabled, userId, { data, notes, replaceTitle, rele
         .then((ns) => notes.setNotifications(notes.fresh(ns)))
         .catch((err) => console.warn('Élő szinkron:', err.message));
     },
-    async onFranchises() {
-      const { data, error } = await loadFranchises();
-      if (error) {
-        console.warn('Élő szinkron: a franchise-ok újratöltése sikertelen:', error.message);
-        return;
-      }
-      setFranchises(data.sort(byName));
-      // másik gépen törölt franchise (S9): a rá szűrő lista ne ragadjon be – mint a helyi törlésnél
-      const exists = (value) => data.some((f) => String(f.id) === value);
-      setOrders((os) => os.filter((o) => data.some((f) => f.id === o.franchise_id)));
-      releaseFranchise((value) => value !== '' && value !== NO_FRANCHISE && !exists(value));
-    },
+    onFranchises: syncFranchises,
     onResync: reload,
   });
 }
