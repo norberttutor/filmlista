@@ -15,6 +15,7 @@ import {
   refreshCollectionParts,
 } from '@/lib/titles';
 import { loadFollowed, refreshPeople } from '@/lib/people';
+import { checkSourcesDaily } from '@/lib/sourceCheck';
 import { rebasePending } from '@/lib/rowSaves';
 
 // titles / franchises: a most betöltött sorok; setTitles: a lista állapota; reloadNotifications: az értesítések
@@ -100,6 +101,9 @@ export function startBackgroundRefresh({ titles, franchises, setTitles, reloadNo
       (count) => count > 0 && reloadNotifications(),
       (err) => console.warn('A követett személyek ellenőrzése sikertelen:', err.message)
     );
+
+  // a külső adatforrások (TMDB, OMDb) mezői naponta egyszer: ha valami eltűnt, a ⋮ „Hibák” naplóba kerül
+  checkSourcesDaily().catch((err) => console.warn('A külső adatforrások ellenőrzése sikertelen:', err.message));
 }
 
 // hiányzó franchise-logók (a franchise első filmjének címlogója) a háttérben: betöltéskor, és
