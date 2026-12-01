@@ -146,7 +146,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - `PosterCard` (w342), `TitleTable` (w185, `table-layout: fixed`). Mama-oszlop / -jelölés csak `mamaApplies(t)`
   esetén. Mentés: `saveRow`. A `notes` oszlop megvan, de a felületen nincs megjegyzés mező.
 - Megnézettre váltáskor kihúzás + színkifolyás (`lib/useStrike.js`); nyitott ablaknál a bezárásáig vár.
-- `ImdbBadge`: a szám a skála színével (`--score` 0–100). **RT / MC csak az adatlapon és az asztali listán**, a
+- `ImdbBadge`: a szám a skála színével (`--score` 0–100). **Az MC csak az adatlapon és az asztali listán**, a
   kártyán és Mamánál csak az IMDb. A toplista jelvénye nem színes.
 - `Seasons.js`: „Abbahagyva” kézi, az évadjelölés és az új évad sem írja felül; a „Mind megnézve” feloldja. A TMDB-n
   is szereplő törölt évadot a heti frissítés visszahozza.
@@ -325,7 +325,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - Lekérő route-ok (`app/api/tmdb/…`, GET): ha a cím már nincs a TMDB-n, üres / null. A `details`-ben az OMDb hibája
   nem akadályozza a felvételt. `similar`: ≥ 2000, TMDB ≥ 6,0, ≥ 50 szavazat, animáció nélkül.
 - Háttérfrissítő `POST` route-ok (a felhasználó jogaival, kötegekben, a `Watchlist` hívja betöltéskor): `imdb/refresh`
-  (RT / MC is), `tmdb/seasons`, `backdrops`, `releases`, `title-collections`, `collection-parts`, `details-refresh`,
+  (MC is), `tmdb/seasons`, `backdrops`, `releases`, `title-collections`, `collection-parts`, `details-refresh`,
   `watch-providers` (megnézendőnél hetente, megnézettnél havonta), `franchises/logos`, `people/refresh`. Szabályok:
   - **A címet író frissítő az új `updated_at`-et is visszaadja** (a `details-refresh` a csak ellenőrzöttekét is,
     `checked`) – különben a tárolt leírás elavultnak látszik, és újra letöltődik.
@@ -346,8 +346,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - `titles`: `user_id` (default `auth.uid()`), egyedi `(user_id, media_type, tmdb_id)`. `mama_status`: null |
   'interested' | 'declined' | 'received'. `franchise_id` on delete set null. `my_rating` 1–10. `release_date`
   sorozatnál `first_air_date`. `runtime` perc, sorozatnál a legutóbbi részé (a TMDB `episode_run_time` szinte mindig
-  üres). `series_status` a TMDB `status` szövege (a kliens fordítja). `rt_rating` / `mc_rating` 0–100 (sorozatnál
-  gyakran nincs). `watch_providers` int[] (`[]` sehol, NULL még nem néztük). `*_checked_at` ellenőrzési időbélyegek.
+  üres). `series_status` a TMDB `status` szövege (a kliens fordítja). `mc_rating` 0–100 (sorozatnál gyakran
+  nincs); az `rt_rating` (Rotten Tomatoes) oszlop a régi értékekkel megmaradt, de az OMDb már nem adja – semmi nem írja
+  / olvassa. `watch_providers` int[] (`[]` sehol, NULL még nem néztük). `*_checked_at` ellenőrzési időbélyegek.
 - Triggerek: „Megnézve”-re váltáskor `is_downloaded` hamis (utána kézzel bejelölhető; a felület is leveszi).
   `title_seasons` (PK `(title_id, season_number)`): a sorozat `status` / `is_downloaded` / `watched_at` az évadokból
   számolódik – minden megjelent évad megnézve → `watched`; van megkezdett → `watching`; különben `to_watch`; a

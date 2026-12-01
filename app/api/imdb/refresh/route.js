@@ -10,8 +10,8 @@ const DAILY_OMDB = 500;
 // POST /api/imdb/refresh
 // A belépett felhasználó címei közül azoknál, ahol hiányzik vagy 14 napnál régebbi az
 // IMDb-értékelés, lekéri az OMDb-ből és elmenti (a felhasználó jogosultságaival, RLS-sel) – ugyanabból a
-// válaszból a Rotten Tomatoes és a Metacritic számát is (terv-3 127).
-// Válasz: { updated: [{ id, imdb_rating, imdb_votes, rt_rating, mc_rating, imdb_rating_updated_at }], remaining }
+// válaszból a Metacritic számát is (terv-3 127).
+// Válasz: { updated: [{ id, imdb_rating, imdb_votes, mc_rating, imdb_rating_updated_at }], remaining }
 export async function POST(request) {
   const auth = await checkAuth(request);
   if (auth.response) return auth.response;

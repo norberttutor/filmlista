@@ -12,8 +12,8 @@ export default function ImdbBadge({ title }) {
   );
 }
 
-// "RT 92%" és "MC 79" – az IMDb-jelvény mellé, csak az adatlapon és az asztali listán (a kártyán kevés a hely,
-// Mama nem látja – Norbi döntése). Ami hiányzik (sorozatnál gyakori), az elmarad.
+// "MC 79" – az IMDb-jelvény mellé, csak az adatlapon és az asztali listán (a kártyán kevés a hely, Mama nem
+// látja – Norbi döntése). Ha hiányzik (sorozatnál gyakori), elmarad.
 export function CriticBadges({ title }) {
   return formatCritics(title).map((c) => (
     <span key={c.label} className="imdb" title={c.tooltip} data-score="" style={{ '--score': c.score }}>

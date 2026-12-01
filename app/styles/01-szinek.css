@@ -36,7 +36,7 @@
   --c-sage: var(--st-watched);      /* megjelent / megnézve */
   --c-rose: oklch(75% 0.11 355);    /* #e590b1 ajánlás */
 
-  /* értékelés-skála (terv-3 127): az IMDb / RT / MC száma; a színezet a pontszámból (12-boritofal.css, 40 alatt
+  /* értékelés-skála (terv-3 127): az IMDb / MC száma; a színezet a pontszámból (12-boritofal.css, 40 alatt
      piros, 60-nál sárga, 80 fölött zöld) – itt csak a világosság és a telítettség. A sárga zöldes (85°), nem a
      borostyán (az a saját jelöléseké) */
   --score-l: 80%;
