@@ -230,6 +230,12 @@
   --kind-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M7 10l5 5 5-5M5 21h14'/%3E%3C/svg%3E");
 }
 
+/* megjelent a letöltési mappában (terv-3 151): égkék (letöltve), mappa pipával */
+.notif-item[data-kind='downloaded'] {
+  --kind: var(--c-sky);
+  --kind-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpath d='m9 13 2 2 4-4'/%3E%3C/svg%3E");
+}
+
 /* új rész egy franchise TMDB-gyűjteményében (terv-3 36): korall – mozi, filmcsapó */
 .notif-item[data-kind='collection_new'] {
   --kind: var(--c-coral);
@@ -532,4 +538,72 @@ button.inbox-title:hover {
 
 .inbox-no:active {
   background-color: var(--press-tint);
+}
+
+/* ---------- „Döntésre vár”: a letöltési mappa kérdései (terv-3 151, Norbi választása: „A”) ----------
+   Egy lista két szakasszal (a harang napcsoportjainak mintájára); a mappás sor alatt a mappa neve (égkék
+   mappa-ikon, egy sorban levágva), a meta szövegben a fajta égkéken (letöltve). Az eltűnt mappa sora tompítva. */
+.inbox-list .inbox-group {
+  padding: 0.7rem 0.5rem 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.inbox-list .inbox-group:first-child {
+  padding-top: 0.2rem;
+}
+
+.inbox-folder {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.inbox-folder svg {
+  flex: none;
+  color: var(--c-sky);
+}
+
+.inbox-folder span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.inbox-kind {
+  font-weight: 600;
+  color: var(--c-sky);
+}
+
+.inbox-item[data-gone] .inbox-kind {
+  color: var(--muted);
+}
+
+/* egyszerre sok eltűnt mappa: a borító helyén mappa-ikon */
+.inbox-folder-thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2 / 3;
+  color: var(--c-sky);
+}
+
+.inbox-folder-thumb svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+/* „Megnéztem” után: a csillagsor és a „Később” */
+.inbox-rate {
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+
+.inbox-rate .stars {
+  font-size: 0.9rem;
 }

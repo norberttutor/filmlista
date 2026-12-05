@@ -429,3 +429,65 @@ body:not(:has(.filters[data-stuck])) .top.collapsing[data-compact] {
 .palette-pick > button:disabled .palette-dots {
   filter: saturate(0.25);
 }
+
+/* ---------- Letöltési mappa (ablak a ⋮ menüből, terv-3 151) – a Kinézet ablak kereteiben ---------- */
+.folder-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.folder-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.folder-name svg {
+  flex: none;
+  color: var(--c-sky);
+}
+
+.folder-facts {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92rem;
+}
+
+.folder-facts b {
+  font-variant-numeric: tabular-nums;
+}
+
+.folder-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.import-body .folder-warn {
+  font-size: 0.88rem;
+  color: var(--danger);
+}
+
+.folder-confirm {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.folder-confirm p {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.folder-confirm .danger {
+  padding: 0.4rem 1rem;
+}

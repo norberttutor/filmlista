@@ -26,6 +26,7 @@ import PasswordDialog from '@/components/PasswordDialog';
 import AppearanceDialog from '@/components/AppearanceDialog';
 import BackupsDialog from '@/components/BackupsDialog';
 import ErrorsDialog from '@/components/ErrorsDialog';
+import DownloadFolderDialog from '@/components/DownloadFolderDialog';
 import MoreMenu from '@/components/MoreMenu';
 import ThemeToggle from '@/components/ThemeToggle';
 import NeonBrand from '@/components/NeonBrand';
@@ -34,7 +35,7 @@ import PeopleDialog from '@/components/PeopleDialog';
 import ToplistsDialog from '@/components/ToplistsDialog';
 import Toaster from '@/components/Toaster';
 import EmptyState from '@/components/EmptyState';
-import { shownNotifications } from '@/lib/notifications';
+import { loadNotifications, shownNotifications } from '@/lib/notifications';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { canMorph, MORPH_NAME, trackTransition } from '@/lib/viewTransition';
 import { signOut } from '@/lib/offline';
@@ -56,6 +57,7 @@ import { useListChanges } from '@/components/list/useListChanges';
 import { useLiveTitles } from '@/components/list/useLiveTitles';
 import { useBulkEdit } from '@/components/list/useBulkEdit';
 import { useNcoreInbox } from '@/components/list/useNcoreInbox';
+import { useDownloadFolder } from '@/components/list/useDownloadFolder';
 import BulkBar from '@/components/BulkBar';
 import { anotherPick, dailyPick, pickPool } from '@/lib/pickOfDay';
 import { toast } from '@/lib/toast';
@@ -97,7 +99,7 @@ export default function Watchlist({ session }) {
   const [adding, setAdding] = useState(false);
   const [addQuery, setAddQuery] = useState(''); // a „Cím hozzáadása” panel kezdő keresése
   // a nyitott ablak: 'stats' | 'franchises' | 'people' (M4) | 'toplists' (terv-3 120) | 'backups' | 'errors' |
-  // 'manual' | 'password' (terv-3 27), vagy null
+  // 'manual' | 'password' (terv-3 27) | 'appearance' | 'folder' (terv-3 151), vagy null
   const [dialog, setDialog] = useState(null);
   const openDialog = (name) => setDialog(name);
   const closeDialog = () => setDialog(null);
@@ -181,6 +183,24 @@ export default function Watchlist({ session }) {
   const inbox = useNcoreInbox({ ready: listShown && !stale && !readOnly, existingKeys, onAdded: handleAdded });
   const onUpdatedQuiet = (row) => handleRowUpdated(row, false); // a gyűjtemény-ablakokból: nem kérdez értékelést
 
+  // letöltési mappa (terv-3 151): asztali Chrome-ban a kiválasztott mappa új / eltűnt filmjei – csak friss, írható listán
+  const folder = useDownloadFolder({
+    userId,
+    ready: listShown && !stale && !readOnly,
+    titles,
+    titlesRef: data.titlesRef,
+    statuses,
+    existingKeys,
+    onAdded: handleAdded,
+    onUpdated: onUpdatedQuiet,
+    // a harang friss listája (a „Letöltve” bejegyzések után)
+    reloadNotifications: () =>
+      loadNotifications({ collect: false })
+        .then((ns) => notes.setNotifications(notes.fresh(ns)))
+        .catch((err) => console.warn(err.message)),
+  });
+  const chooseFolder = () => folder.choose().catch((err) => toast({ text: err.message }));
+
   // tömeges szerkesztés (terv-3 145, Norbi döntése): csak az asztali listanézetben, írható listán
   const bulk = useBulkEdit({
     enabled: listShown && isDesktop && view === 'list' && !readOnly,
@@ -246,6 +266,8 @@ export default function Watchlist({ session }) {
     bulkImport: bulkImportRef,
     pickCount: pool.length,
     openPick,
+    folder,
+    chooseFolder,
   });
 
   // a harang a fejlécben és a letapadt szűrősorban
@@ -304,8 +326,9 @@ export default function Watchlist({ session }) {
               Cím hozzáadása
             </button>
           )}
-          {!loading && !loadError && !readOnly && inbox.enabled && (
-            <NcoreInbox inbox={inbox} onOpenTitle={(t) => openEditor(t)} onSearch={openAdd} />
+          {/* (a mappafigyelés alatt akkor is a lapon, ha épp nincs kérdés: nyitva „Mindenről döntöttél.” – terv-3 151) */}
+          {!loading && !loadError && !readOnly && (inbox.enabled || folder.handle || folder.waiting > 0) && (
+            <NcoreInbox inbox={inbox} folder={folder} onOpenTitle={(t) => openEditor(t)} onSearch={openAdd} />
           )}
           {!loading && !loadError && <NotificationBell {...bellProps} />}
           {/* az e-mail-címre kattintva a jelszó módosítása (terv-3 27; net nélkül csak felirat) */}
@@ -589,6 +612,7 @@ export default function Watchlist({ session }) {
       {dialog === 'manual' && <ManualDialog onClose={closeDialog} />}
       {dialog === 'password' && <PasswordDialog email={session.user.email} onClose={closeDialog} />}
       {dialog === 'appearance' && <AppearanceDialog onClose={closeDialog} />}
+      {dialog === 'folder' && <DownloadFolderDialog folder={folder} onClose={closeDialog} />}
 
       {dialog === 'errors' && <ErrorsDialog userId={userId} onChanged={refreshErrorInfo} onClose={closeDialog} />}
 

@@ -211,7 +211,19 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   egyező cím, különben az első. A döntés a filmhez kötődik (`media_type` + `tmdb_id`), nem a feltöltéshez (egy film
   több változatban is fent lehet); sorozatrész → a sorozat, egyszer. Kimarad a listán lévő és a „Nem érdekel”.
   „Érdekel” → `addTitle`, „Nem érdekel” → `hideSuggestion`; a TMDB-n nem találtnál „Keresés” / „Elvetés”. Csak
-  írható listán; ha nincs döntésre váró, a gomb nincs.
+  írható listán; ha nincs döntésre váró, a gomb nincs. A tálca a letöltési mappa kérdéseit is mutatja (egy lista két
+  szakasszal; csak ncore-ral szakaszcím nélkül); a szám a kettő összege.
+- **Letöltési mappa** (`components/list/useDownloadFolder.js`, `lib/downloadFolder.js`, `lib/folderName.js`; ⋮
+  „Letöltési mappa” → `DownloadFolderDialog`, mappa nélkül rögtön a választó): asztali Chrome-ban (File System Access
+  API) a kiválasztott mappa almappái, filmenként egy (a mappa IndexedDB-ben, felhasználónként, eszközönként).
+  Megnyitáskor és ≥ 10 perc rejtés után; **csak a változásra reagál** (új / eltűnt mappa – a kézzel levett
+  „Letöltve” nem kerül vissza; megnézett / abbahagyott címhez nem nyúl). Biztos találat (a listán, cím + év ±1) →
+  „Letöltve” + sáv „Visszavonás”-sal + filmenként harangbejegyzés (`downloaded`); az első ellenőrzésnél csak egy sáv.
+  A többi (év nélküli / bizonytalan, listán nem lévő – `POST /api/folder/match`, a TMDB-n nem talált, eltűnt →
+  „Megnézted?”) kérdés a tálcán; **automatikusan soha**. Sorozatmappa (évadjelölés) kimarad. Üres mappa → semmi;
+  tömeges eltűnés (`isMassGone`) → egy kérdés, addig jelenlévőnek számít. Másik mappa / kikapcsolás: a sorok
+  törlődnek. Elveszett engedélynél magától nem kérdez (az ablakban „Engedély kérése”). Teszt: ál-mappa
+  (`window.showDirectoryPicker`; a nem tárolható mappát az app a munkamenet végéig a memóriában tartja).
 - Felvételkor a borító a fejléc számához repül (`lib/flyPoster.js`). **„✓ A listán” mindenhol
   `components/OnList.js`** (a tesztek a szöveget keresik; a pipa egy `.tick` span).
 
@@ -374,9 +386,13 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   teszt teszi fel és veszi le). `ncore_items` (PK `(user_id, ncore_id)`): a feldolgozott feltöltések (név, kinyert cím
   + év, TMDB-találat vagy NULL, megjelenítendő adatok, `bookmarked_at`, `decided_at` – NULL: döntésre vár); csak
   hírcsatornás fiók írhat bele.
+- `folder_items` (PK `(user_id, name)`): a letöltési mappa látott almappái (kinyert cím + év, a listán lévő cím
+  `title_id`-ja – törléskor NULL –, vagy a TMDB-találat), `ask` (NULL | 'new' | 'unsure' | 'gone' | 'rate' |
+  'unmatched'), `gone_at`. A sorozat- és a nem bontható mappa nem tárolódik.
 - `notifications.kind`: 'season_announced' | 'season_aired' | 'movie_digital' | 'mama_interested' | 'collection_new' |
-  'person_new' (az utóbbi kettőnél `title_id` üres). A törölt (`dismissed_at`) sor megmarad, így a gyűjtők nem írják
-  újra.
+  'person_new' | 'downloaded' (a `collection_new` / `person_new` sorban `title_id` üres; a `downloaded`-nál
+  `season_number` 0, újraletöltéskor ugyanaz a sor éled fel – upsert). A törölt (`dismissed_at`) sor megmarad, így a
+  gyűjtők nem írják újra.
 - `backups`: `backup_snapshot(user)` version 4; a régebbi mentésből hiányzó táblák visszaállításkor nem változnak.
   Írni csak a függvények (`write_backup`, `create_my_backup`, `restore_my_backup` – előbb `before_restore` mentés);
   pg_cron hétfőn. **Visszaállítás alatt `set_config('filmlista.restoring', 'on', true)`**: a
@@ -384,7 +400,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   módosít – ha ezeket módosítod, a jelző-vizsgálat maradjon az elejükön (a `session_replication_role` itt nem
   állítható).
 - Nincs a mentésben: `franchise_shares`, `list_viewers`, `client_errors`, `imdb_ratings`, `toplists`,
-  `franchise_collection_parts`, `followed_person_credits`, `ncore_feeds`, `ncore_items`, a cím nélküli értesítések.
+  `franchise_collection_parts`, `followed_person_credits`, `ncore_feeds`, `ncore_items`, `folder_items`, a cím nélküli
+  értesítések.
 - `franchise_shares` (token; visszavonás = törlés), `shared_watch_order(token)` (security definer, `anon` is):
   állapot, értékelés, letöltve, Mama, megjegyzés, user_id soha.
 - Mama: `list_viewers (viewer_id → owner_id)` – írni csak SQL-ből (`munka/e2e/eszkoz/mama-kapcsolas.mjs`).

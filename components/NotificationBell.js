@@ -37,6 +37,7 @@ function describe(n, franchiseName) {
     return `${n.person_name} új filmje · ${soon ? 'várható' : 'megjelent'}: ${formatDate(n.air_date)}`;
   }
   if (n.kind === 'movie_digital') return 'Digitálisan is megjelent – már letölthető';
+  if (n.kind === 'downloaded') return 'Letöltve – megjelent a letöltési mappádban'; // terv-3 151
   if (n.kind === 'mama_interested') return 'Mamát érdekli'; // Mama jelölte a saját oldalán (terv-3 13)
   const nth = `${article(n.season_number)} ${n.season_number}.`;
   if (n.kind === 'season_aired') return `Megjelent ${nth} évad`;
@@ -196,8 +197,8 @@ export default function NotificationBell({ notifications, titles, franchiseName,
               <p className="notif-empty">
                 Még nincs értesítés. Itt jelzem, ha egy sorozatodhoz új évadot jelentenek be, ha
                 egy évad megjelenik, ha egy várt film digitálisan is elérhető lesz, ha Mamát érdekel
-                egy film, ha új rész jelenik meg egy franchise-od gyűjteményében, vagy ha egy követett
-                színészed, rendeződ új filmjét bejelentik.
+                egy film, ha új rész jelenik meg egy franchise-od gyűjteményében, ha egy követett
+                színészed, rendeződ új filmjét bejelentik, vagy ha egy film megjelenik a letöltési mappádban.
               </p>
             ) : (
               <ul className="notif-list" ref={listRef}>

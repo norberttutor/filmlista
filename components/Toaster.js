@@ -6,10 +6,11 @@ import { useOnline } from '@/lib/offline';
 
 const NONE = [];
 
-// a sáv fajtája szerinti ikon (terv-3 52.5, Norbi választása: „B”): kuka / csillag
+// a sáv fajtája szerinti ikon (terv-3 52.5, Norbi választása: „B”): kuka / csillag / mappa pipával (letöltve – 151)
 const KIND_ICONS = {
   delete: 'M4 7h16 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3',
   rating: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z',
+  downloaded: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 13l2 2 4-4',
 };
 
 // Az értesítősávok helye (lib/toast.js): alul középen, telefonon a lebegő „+” fölött.
