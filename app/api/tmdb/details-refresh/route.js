@@ -152,7 +152,12 @@ async function refreshOne(db, t, genreIds) {
     const { error: insError } = await db
       .from('title_genres')
       .insert(genres.map((g) => ({ title_id: t.id, genre_id: g.id })));
-    if (insError) throw insError;
+    if (insError) {
+      // a közben törölt cím (az RLS a beszúrást elutasítja) kimarad, nem állítja meg a frissítőt (K2.3)
+      const { data: still, error: stillError } = await db.from('titles').select('id').eq('id', t.id).maybeSingle();
+      if (!stillError && !still) return { changed: false, gone: false, stamp: null };
+      throw insError;
+    }
   }
 
   const { data: stamp, error } = await db

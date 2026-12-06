@@ -25,6 +25,8 @@ export async function GET(request) {
   } catch (err) {
     return tmdbErrorResponse(err);
   }
+  // hiányos válasz: hiba, és nem tárolódik (üres találatként 10 percig „nincs ilyen cím” látszana)
+  if (!Array.isArray(data?.results)) return tmdbErrorResponse(new Error('TMDB-keresés: nincs results'));
 
   const results = data.results
     .filter((r) => r.media_type === 'movie' || r.media_type === 'tv')

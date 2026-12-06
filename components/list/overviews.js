@@ -8,13 +8,15 @@ import { supabase } from '@/lib/supabase';
 import { afterId, fetchAll } from '@/lib/fetchAll';
 
 // a titles_with_genres oszlopai az overview kivételével – a nézet új oszlopát ide is fel kell venni
-// (a teszt – munka/e2e/mukodes/lista-leiras-nelkul.mjs – az adatbázis nézetével veti össze)
+// (a teszt – munka/e2e/mukodes/lista-leiras-nelkul.mjs – az adatbázis nézetével veti össze). A nem használt
+// rt_rating is kell: az élő szinkron a nézet teljes sorát hozza, és a hiányzó kulcs minden visszhangot eltérésnek
+// mutatna (useLiveTitles.js sameRow, R14).
 export const LIST_COLUMNS =
   'id, user_id, media_type, title, original_title, release_year, poster_path, tmdb_id, imdb_id, status, my_rating, ' +
   'notes, watched_at, created_at, updated_at, is_downloaded, mama_status, franchise_id, imdb_rating, imdb_votes, ' +
   'imdb_rating_updated_at, seasons_checked_at, backdrop_path, backdrop_checked_at, theatrical_release, ' +
   'digital_release, release_checked_at, tmdb_collection_id, collection_checked_at, franchise_suggestion_off, ' +
-  'release_date, details_checked_at, runtime, series_status, mc_rating,' +
+  'release_date, details_checked_at, runtime, series_status, rt_rating, mc_rating, ' +
   'watch_providers, providers_checked_at, status_name, genres, seasons';
 
 // ennél több hiányzónál egyben (ezres adagokban) az összeset kéri, különben azonosítónként, adagolva

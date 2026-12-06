@@ -103,8 +103,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   várnak). Író gomb / tartalom értesítősávban: `toast({ needsNet: 'action' | 'content' })` – net nélkül rejtve.
 - **Fejléc** (összecsukódó): `--head-h`, `--head-p` (0–1), `--head-c`; asztalon `main[data-head-away]`.
   **Neonfelirat** (`NeonBrand`): két cső egy sorban, egyforma méretben; munkamenetenként egyszer villan fel
-  (`sessionStorage` `filmlista-neon`); 1–4 percenként megrebben vagy újra felkapcsol, ≥ 5 perc távollét és témaváltás
-  után is; csak látható lapon, nyitott `<dialog>` nélkül.
+  (`sessionStorage` `filmlista-neon`); 1–4 percenként megrebben vagy újra felkapcsol (csak látható lapon, nyitott
+  `<dialog>` nélkül); ≥ 5 perc távollét és témaváltás után is felkapcsol – ez nyitott ablak mellett is (a témát a
+  Kinézet ablakban váltod).
 - **Szűrők alapállapota** (`DEFAULT_FILTERS`): Filmek – Megnézendő – Nem letöltött – Összes műfaj – Franchise
   nélkül. „Folyamatban” / „Abbahagyva” csak sorozatos típusnál. A Mama-szűrő sorozatnál / franchise-ra szűrve nem
   szűr. Franchise választásakor a típus „all”, az állapot „Mind”; megszűnésekor vissza Filmek (a franchise-lista
@@ -204,12 +205,14 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   így. A `.discover` oszlopa `minmax(0, 1fr)` (különben telefonon az egész lap kicsinyedik).
 - `FeaturedBand`: hibánál elmarad; „Neked ajánlott” a 8+ értékelésűekből. Lapozáskor a kép és a szöveg címenként új
   elem, **külön kulccsal (`kep:` / `szoveg:`)** – azonos kulcsnál a régiek a lapon maradtak.
-- „Nem érdekel” (`lib/hiddenSuggestions.js`): a Felfedezés, a Hasonló címek és a „Döntésre vár” szűri, a keresés nem.
+- „Nem érdekel” (`lib/hiddenSuggestions.js`): a Felfedezés, a Hasonló címek és a „Döntésre vár”
+  ncore-szakasza szűri; a keresés és a letöltési mappa kérdései nem (a letöltés erősebb jel).
 - **„Döntésre vár”** (`NcoreInbox` a harang előtt, `components/list/useNcoreInbox.js`, `lib/ncore.js`): az ncore
   „Filmlista” könyvjelzőinek filmjei. Az app megnyitásakor (és ≥ 10 perc rejtés után) `POST /api/ncore/sync`
   (`lib/server/ncore.js`) – nincs időzített futás. Névbontás: `lib/ncoreName.js`; TMDB-keresés ±1 évvel, a pontosan
   egyező cím, különben az első. A döntés a filmhez kötődik (`media_type` + `tmdb_id`), nem a feltöltéshez (egy film
-  több változatban is fent lehet); sorozatrész → a sorozat, egyszer. Kimarad a listán lévő és a „Nem érdekel”.
+  több változatban is fent lehet); sorozatrész → a sorozat, egyszer. Kimarad a listán lévő és a „Nem érdekel”; a
+  máshonnan listára vett film tételei a szinkronkor eldöntöttek lesznek (törlés után sem jönnek vissza).
   „Érdekel” → `addTitle`, „Nem érdekel” → `hideSuggestion`; a TMDB-n nem találtnál „Keresés” / „Elvetés”. Csak
   írható listán; ha nincs döntésre váró, a gomb nincs. A tálca a letöltési mappa kérdéseit is mutatja (egy lista két
   szakasszal; csak ncore-ral szakaszcím nélkül); a szám a kettő összege.
@@ -388,7 +391,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   hírcsatornás fiók írhat bele.
 - `folder_items` (PK `(user_id, name)`): a letöltési mappa látott almappái (kinyert cím + év, a listán lévő cím
   `title_id`-ja – törléskor NULL –, vagy a TMDB-találat), `ask` (NULL | 'new' | 'unsure' | 'gone' | 'rate' |
-  'unmatched'), `gone_at`. A sorozat- és a nem bontható mappa nem tárolódik.
+  'unmatched'), `gone_at`. A sorozat- és a nem bontható mappa nem tárolódik. Mentés visszaállításakor a címek
+  törlődnek és újratöltődnek, így a `title_id` mindenhol NULL lesz, és a már látott mappáké nem épül újra (eltűnésükkor
+  nincs „Megnézted?”) – elfogadott, ritka.
 - `notifications.kind`: 'season_announced' | 'season_aired' | 'movie_digital' | 'mama_interested' | 'collection_new' |
   'person_new' | 'downloaded' (a `collection_new` / `person_new` sorban `title_id` üres; a `downloaded`-nál
   `season_number` 0, újraletöltéskor ugyanaz a sor éled fel – upsert). A törölt (`dismissed_at`) sor megmarad, így a

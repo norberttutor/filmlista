@@ -57,6 +57,11 @@ export async function POST(request) {
 
   const checked = (id, facts = {}) =>
     db.from('titles').update({ ...facts, seasons_checked_at: new Date().toISOString() }).eq('id', id);
+  // megvan-e még a cím (a lekérdezés hibájánál igennek veszi: inkább álljon le a kör)
+  const stillThere = async (id) => {
+    const { data, error: e } = await db.from('titles').select('id').eq('id', id).maybeSingle();
+    return Boolean(e || data);
+  };
 
   const done = [];
   let failed = false; // pl. a TMDB most nem érhető el: ebben a körben nem próbálkozunk tovább
@@ -139,10 +144,12 @@ export async function POST(request) {
         } catch (err) {
           console.error(err);
           if (err.status === 404) {
-            await checked(t.id); // a TMDB-n már nincs meg: ne ez akassza el a többit
-          } else {
+            // a TMDB-n már nincs meg: ne ez akassza el a többit; a sor updated_at-je változott, vissza kell adni
+            const { error: checkError } = await checked(t.id);
+            if (!checkError) done.push(t.id);
+          } else if (await stillThere(t.id)) {
             failed = true;
-          }
+          } // a közben törölt cím (az RLS miatt elbukott írás) nem állítja meg a köteget (K2.3)
         }
       })
     );

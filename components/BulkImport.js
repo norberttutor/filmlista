@@ -144,7 +144,9 @@ export default function BulkImport({ existingKeys, onAdded, ref }) {
         ref={dialogRef}
         className="editor import-dialog bulk-dialog"
         aria-labelledby="bulk-title"
-        onCancel={(e) => phase === 'adding' && e.preventDefault()} // felvétel közben ne záródjon
+        // felvétel közben az első Esc nem zár; a másodikra (Chrome) bezárul – szándékosan nincs useHoldEscape: a
+        // felvétel a háttérben végigfut (runRef, kódaudit #38; teszt: mukodes/imdb-import-esc)
+        onCancel={(e) => phase === 'adding' && e.preventDefault()}
         onClose={() => runRef.current++}
       >
         <DialogClose dialogRef={dialogRef} canClose={() => phase !== 'adding'} />

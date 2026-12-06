@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { apiGet } from '@/lib/api';
 import { titleKey } from '@/lib/titles';
 import { useBackdropClose } from '@/lib/useBackdropClose';
+import { useHoldEscape } from '@/lib/useHoldEscape';
 import { useSlidingThumb } from '@/lib/useSlidingThumb';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useTheme } from '@/lib/theme';
@@ -132,6 +133,7 @@ export default function ToplistsDialog({ titles, onClose, onPreview, onAdded, re
   const { adding, errors, add } = useAddCredit(onAdded);
   const closing = { onClose: () => dialogRef.current.close(), canClose: () => !adding };
   const backdrop = useBackdropClose(dialogRef, closing);
+  useHoldEscape(Boolean(adding)); // felvétel közben az Esc sem zár (mint a kikattintás)
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;

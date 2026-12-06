@@ -242,7 +242,7 @@ export default function TitleEditor({
   // Asztalon az ablakon kívülre (a sötét háttérre) kattintva bezárul – Norbi kérése. Nyitva marad, ha
   // épp a törlést erősítenéd meg, vagy a Franchise mezőben új nevet / átnevezést gépelsz, vagy
   // épp felveszed a címet (lib/useBackdropClose: a kifelé húzott kijelölés sem zár, telefonon –
-  // alsó lap – a lehúzás zár). Az Esc továbbra is mindig bezárja (onCancel).
+  // alsó lap – a lehúzás zár). Az Esc ezektől függetlenül bezárja (a keydown-figyelő), kivéve felvétel közben.
   const closing = { onClose: close, canClose: () => pageRef.current?.canLeave() ?? true };
   const backdrop = useBackdropClose(dialogRef, closing);
 
@@ -305,6 +305,11 @@ export default function TitleEditor({
       // nyitott lenyíló (base-select, pl. a Franchise): az Esc csak azt csukja be (átnézés 3, R3)
       if (selectOpen(t)) return;
       e.preventDefault();
+      // felvétel közben nem zár (a törlés-megerősítésnél igen – az Esc ott a kilépés útja)
+      if (pageRef.current?.adding?.()) {
+        nudgeDialog(dialogRef.current);
+        return;
+      }
       closeRef.current();
     };
     window.addEventListener('keydown', onKey);
@@ -584,6 +589,8 @@ function TitlePage({
   useImperativeHandle(apiRef, () => ({
     canLeave: () =>
       !busy && (readOnly || (!confirmingDelete && !pageEl.current?.querySelector('.franchise-new, .season-confirm'))),
+    // felvétel folyamatban: az Esc sem zár (bezárva a felvétel hibája nyom nélkül elveszne)
+    adding: () => Boolean(busy),
   }));
 
   // az idővonal pöttyére kattintva a lista az évadhoz görget, és annak első gombja kapja a fókuszt

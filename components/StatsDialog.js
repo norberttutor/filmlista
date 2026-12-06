@@ -142,7 +142,7 @@ export default function StatsDialog({ titles, franchiseName, onClose }) {
                         {formatDate(t.watched_at)}
                       </time>
                       {t.my_rating ? (
-                        <span className="recent-rating" aria-label={`Értékelésed: ${t.my_rating}/10`}>
+                        <span className="recent-rating" role="img" aria-label={`Értékelésed: ${t.my_rating}/10`}>
                           <Star />
                           {t.my_rating}
                           <small>/10</small>
@@ -214,7 +214,7 @@ export default function StatsDialog({ titles, franchiseName, onClose }) {
                     <span className="meter" aria-hidden="true">
                       <i style={{ width: `${x.average * 10}%` }} />
                     </span>
-                    <b aria-label={`átlag ${formatDecimal(x.average)}, ${x.count} cím`}>
+                    <b role="img" aria-label={`átlag ${formatDecimal(x.average)}, ${x.count} cím`}>
                       {formatDecimal(x.average)}
                       <small> · {x.count}</small>
                     </b>

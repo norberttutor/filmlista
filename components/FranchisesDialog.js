@@ -14,6 +14,7 @@ import {
 import { mapLimit } from '@/lib/bulkImport';
 import { fold } from '@/lib/listSearch'; // kis- és nagybetű, ékezet nélkül (a kereséshez)
 import { useBackdropClose } from '@/lib/useBackdropClose';
+import { useHoldEscape } from '@/lib/useHoldEscape';
 import { usePosterColor, ambientProps, franchisePosterPath } from '@/lib/posterColor';
 import { article, franchiseSuggestions } from '@/lib/franchiseSuggest';
 import FranchiseSuggestions from '@/components/FranchiseSuggestions';
@@ -62,6 +63,7 @@ export default function FranchisesDialog({
   const collectionShown = openId != null && loaded.has(openId);
   const closing = { onClose: () => dialogRef.current.close(), canClose: () => !edit && !creating && !collectionShown };
   const backdrop = useBackdropClose(dialogRef, closing);
+  useHoldEscape(Boolean(edit?.busy || creating?.busy)); // mentés közben a második Esc sem zár (K2.4)
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;

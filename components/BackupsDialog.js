@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BACKUP_KINDS, createBackup, listBackups, restoreBackup } from '@/lib/backups';
 import { toast } from '@/lib/toast';
 import { useBackdropClose } from '@/lib/useBackdropClose';
+import { useHoldEscape } from '@/lib/useHoldEscape';
 import DialogClose from '@/components/DialogClose';
 
 const formatWhen = (iso) =>
@@ -29,6 +30,7 @@ export default function BackupsDialog({ titleCount, onRestored, onClose }) {
   // asztalon kikattintásra / „Bezárás”-ra bezárul – mentés / visszaállítás közben és nyitott megerősítésnél nem
   const closing = { onClose: () => dialogRef.current.close(), canClose: () => !busy && confirmId == null };
   const backdrop = useBackdropClose(dialogRef, closing);
+  useHoldEscape(Boolean(busy)); // mentés / visszaállítás közben a második Esc sem zár (K2.4)
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;

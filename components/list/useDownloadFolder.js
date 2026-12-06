@@ -39,6 +39,9 @@ import { dismissNotifications } from '@/lib/notifications';
 
 const AGAIN_MS = 10 * 60 * 1000;
 const OPEN = new Set(['to_watch', 'watching']); // ezeknél jelöl / kérdez (a megnézetthez, abbahagyotthoz nem nyúl)
+const MARK_PARALLEL = 6; // az első ellenőrzés száz találatánál se induljon száz mentés egyszerre
+// a futó ellenőrzés elavult (közben másik mappa / kikapcsolás): nem írhat tovább
+const STALE = Symbol('stale');
 
 // „A, B és C” / „A, B és még 3 film”
 function nameList(titles) {
@@ -58,11 +61,14 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
   const [massGone, setMassGone] = useState(null); // egyszerre eltűnt sorok (a döntésig nem íródnak)
   const [busy, setBusy] = useState(() => new Set()); // épp felvett sorok
   const running = useRef(false);
+  const runP = useRef(null); // a futó ellenőrzés (a mappaváltás / kikapcsolás megvárja)
+  const gen = useRef(0); // mappaváltáskor / kikapcsoláskor lép: a régebbi ellenőrzés nem ír tovább
   const lastRun = useRef(0);
   const handleRef = useRef(null);
   handleRef.current = handle;
 
-  // a tárolt mappa és az utolsó ellenőrzés adatai
+  // a tárolt mappa és az utolsó ellenőrzés adatai; a meglévő kérdések a mappa olvasása nélkül is látszanak
+  // (lejárt engedélynél, leválasztott meghajtónál is megválaszolhatók)
   useEffect(() => {
     if (!folderSupported()) return;
     setSupported(true);
@@ -72,6 +78,12 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
       if (cancelled || !h) return;
       setHandle(h);
       setPermission(await folderPermission(h));
+      const known = await loadFolderRows().catch((err) => {
+        reportError(err);
+        return null;
+      });
+      // ha közben az ellenőrzés már betöltötte (vagy másik mappa jött), az az erősebb
+      if (!cancelled && known && !running.current && handleRef.current === h) setRows((rs) => (rs.length ? rs : known));
     });
     return () => {
       cancelled = true;
@@ -97,8 +109,10 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     );
   }
 
-  // eltűnt sor kérdése: csak ha a film most is a listán, „Letöltve” és nincs megnézve
-  function goneAsk(row) {
+  // eltűnt sor kérdése: csak ha a film most is a listán, „Letöltve” és nincs megnézve – és nincs meg egy másik
+  // mappában (presentIds: a jelen lévő mappák címei; pl. a 1080p eltűnt, de a 2160p megvan)
+  function goneAsk(row, presentIds) {
+    if (row.title_id && presentIds.has(row.title_id)) return null;
     const t = row.title_id && titlesRef.current.find((x) => x.id === row.title_id);
     return t && t.is_downloaded && OPEN.has(t.status) ? 'gone' : null;
   }
@@ -110,25 +124,44 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
       setPermission('prompt');
       return;
     }
+    // az engedély kérdezése alatt indulhatott másik ellenőrzés, vagy jöhetett másik mappa
+    if (running.current || handleRef.current !== h) return;
     running.current = true;
     lastRun.current = Date.now();
     setChecking(true);
-    try {
-      await runCheck(h, quiet);
-      setError(null);
-    } catch (err) {
-      setError(err.message);
-      if (!quiet) toast({ text: err.message });
-      else console.warn('Letöltési mappa:', err.message);
-    } finally {
-      running.current = false;
-      setChecking(false);
-    }
+    const myGen = gen.current;
+    const run = (async () => {
+      try {
+        await runCheck(h, myGen);
+        setError(null);
+      } catch (err) {
+        if (err === STALE) return;
+        setError(err.message);
+        if (!quiet) toast({ text: err.message });
+        else console.warn('Letöltési mappa:', err.message);
+      } finally {
+        running.current = false;
+        setChecking(false);
+      }
+    })();
+    runP.current = run;
+    await run;
   }
 
-  async function runCheck(h, quiet) {
+  // a futó ellenőrzés leállítása (mappaváltás, kikapcsolás előtt): a következő várakozási pontján kilép
+  async function stopCheck() {
+    gen.current++;
+    await runP.current;
+  }
+
+  async function runCheck(h, myGen) {
+    const alive = () => {
+      if (myGen !== gen.current) throw STALE;
+    };
     const names = await readFolderNames(h);
+    alive();
     const known = await loadFolderRows();
+    alive();
     const first = known.length === 0;
     const present = known.filter((r) => !r.gone_at);
     // üres mappa (leválasztott meghajtó?): semmit nem változtat
@@ -141,7 +174,7 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     const { added, gone, back } = diffFolder(names, known);
     const now = new Date().toISOString();
     const write = [];
-    const toMark = [];
+    const toMark = new Map(); // címenként egyszer (ugyanaz a film két változatban is lehet a mappában)
     const toSearch = [];
     let tv = 0;
 
@@ -157,7 +190,7 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
       const hit = matchOnList(parsed, list);
       if (hit?.sure) {
         write.push({ ...base, title_id: hit.sure.id, ask: null });
-        if (OPEN.has(hit.sure.status) && !hit.sure.is_downloaded) toMark.push(hit.sure);
+        if (OPEN.has(hit.sure.status) && !hit.sure.is_downloaded) toMark.set(hit.sure.id, hit.sure);
       } else if (hit?.unsure) {
         write.push({ ...base, title_id: hit.unsure.id, ask: OPEN.has(hit.unsure.status) && !hit.unsure.is_downloaded ? 'unsure' : null });
       } else {
@@ -166,6 +199,7 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     }
     if (toSearch.length) {
       const results = await matchFolders(toSearch.map((b) => ({ query: b.query, year: b.query_year })));
+      alive();
       const byKey = new Map(list.map((t) => [titleKey(t), t]));
       toSearch.forEach((b, i) => {
         const r = results[i];
@@ -188,17 +222,24 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     if (gone.length && !first && isMassGone(gone.length, present.length)) {
       mass = gone;
     } else {
-      for (const r of gone) write.push({ ...r, gone_at: now, ask: goneAsk(r) });
+      const goneNames = new Set(gone.map((r) => r.name));
+      const presentIds = new Set(
+        [...present.filter((r) => !goneNames.has(r.name)), ...write].map((r) => r.title_id).filter(Boolean)
+      );
+      for (const r of gone) write.push({ ...r, gone_at: now, ask: goneAsk(r, presentIds) });
     }
-    setMassGone(mass);
 
+    alive();
+    setMassGone(mass);
     await saveFolderRows(userId, write);
+    alive();
     const byName = new Map(known.map((r) => [r.name, r]));
     for (const w of write) byName.set(w.name, { ...byName.get(w.name), ...w });
     const next = [...byName.values()];
     setRows(next);
 
-    if (toMark.length) await markFound(toMark, first);
+    if (toMark.size) await markFound([...toMark.values()], first);
+    alive();
 
     const films = next.filter((r) => !r.gone_at);
     const nextInfo = {
@@ -214,14 +255,16 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
   // a biztos találatok „Letöltve”; a sáv egy, a harangban filmenként egy bejegyzés (az első ellenőrzésnél nem)
   async function markFound(found, first) {
     const done = [];
-    await Promise.all(
-      found.map((t) =>
-        saveTitle(t, { is_downloaded: true }).then(
+    const queue = [...found];
+    const worker = async () => {
+      for (let t = queue.shift(); t; t = queue.shift()) {
+        await saveTitle(t, { is_downloaded: true }).then(
           () => done.push(t),
           (err) => reportError(err)
-        )
-      )
-    );
+        );
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(MARK_PARALLEL, queue.length) }, worker));
     if (!done.length) return;
     const noteIds = first ? [] : await notifyDownloaded(done.map((t) => t.id));
     if (noteIds.length) reloadNotifications();
@@ -274,6 +317,8 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     if (!picked) return false;
     const old = handleRef.current;
     const same = old ? await old.isSameEntry(picked).catch(() => false) : false;
+    // a régi mappa futó ellenőrzése ne írja vissza a sorait a törlés után
+    await stopCheck();
     if (!same) {
       // másik mappa: a régi sorai nem számítanak (különben mind „eltűntnek” látszana)
       await clearFolderRows();
@@ -300,6 +345,7 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
   }
 
   async function turnOff() {
+    await stopCheck();
     await clearFolderRows();
     await clearHandle(userId);
     saveFolderInfo(userId, null);
@@ -325,6 +371,12 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
       } else if (r.ask === 'unmatched') {
         out.push({ ...r, key: `mappa:${r.name}` });
       } else if (t) {
+        // a kérdés csak addig áll, amíg a feltétele (a létrehozásakori) most is igaz – közben máshol (adatlap,
+        // másik gép) megválaszolódhatott
+        const open = OPEN.has(t.status);
+        if (r.ask === 'unsure' && !(open && !t.is_downloaded)) continue;
+        if (r.ask === 'gone' && !(open && t.is_downloaded)) continue;
+        if (r.ask === 'rate' && t.my_rating) continue;
         out.push({ ...r, key: `mappa:${r.name}`, row: t });
       }
     }
@@ -350,6 +402,22 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
         .catch((err) => toast({ text: err.message }));
   }
 
+  // a kérdés megválaszolása és a cím mentése: ha a mentés elbukik, a kérdés visszajön (az answer hibája már szólt)
+  async function answerAndSave(entry, changes, save) {
+    let undo;
+    try {
+      undo = await answer(entry, changes);
+    } catch {
+      return;
+    }
+    try {
+      await save();
+    } catch (err) {
+      toast({ text: err.message });
+      await undo();
+    }
+  }
+
   const undoToast = (text, undo) =>
     toast({ kind: 'delete', text, action: { label: 'Visszavonás', onClick: undo }, needsNet: 'action' });
 
@@ -368,7 +436,14 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
       setIn(entry.name, true);
       try {
         const added = await addTitle({ media_type: 'movie', tmdb_id: entry.tmdb_id });
-        const row = await updateTitle(added.id, { is_downloaded: true });
+        // a cím már fent van: a „Letöltve” hibája se hagyja ki a listából (különben az újrapróbálás „már a
+        // listádon van” hibát adna)
+        let row = added;
+        try {
+          row = await updateTitle(added.id, { is_downloaded: true });
+        } catch (err) {
+          toast({ text: `${added.title} felkerült a listára, de a „Letöltve” nem mentődött: ${err.message}` });
+        }
         if (posterEl && entry.poster_path) flyToList(posterEl, posterEl.currentSrc || posterEl.src);
         onAdded(row);
         await answer(entry, { ask: null, title_id: row.id });
@@ -384,12 +459,7 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     },
     // bizonytalan találat: „Igen, letöltve” / „Nem ez”
     async confirm(entry) {
-      try {
-        await answer(entry, { ask: null });
-        await saveTitle(entry.row, { is_downloaded: true });
-      } catch (err) {
-        toast({ text: err.message });
-      }
+      await answerAndSave(entry, { ask: null }, () => saveTitle(entry.row, { is_downloaded: true }));
     },
     async notThis(entry) {
       const undo = await answer(entry, { ask: null, title_id: null }).catch(() => null);
@@ -397,32 +467,19 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     },
     // eltűnt: „Megnéztem” (utána csillagok, ha még nincs értékelése) / „Csak töröltem” / „Hagyd”
     async watched(entry) {
-      try {
-        await answer(entry, { ask: entry.row.my_rating ? null : 'rate' });
-        await saveTitle(entry.row, { status: 'watched', watched_at: entry.row.watched_at ?? todayDate() });
-      } catch (err) {
-        toast({ text: err.message });
-      }
+      await answerAndSave(entry, { ask: entry.row.my_rating ? null : 'rate' }, () =>
+        saveTitle(entry.row, { status: 'watched', watched_at: entry.row.watched_at ?? todayDate() })
+      );
     },
     async deleted(entry) {
-      try {
-        await answer(entry, { ask: null });
-        await saveTitle(entry.row, { is_downloaded: false });
-      } catch (err) {
-        toast({ text: err.message });
-      }
+      await answerAndSave(entry, { ask: null }, () => saveTitle(entry.row, { is_downloaded: false }));
     },
     async keep(entry) {
       await answer(entry, { ask: null }).catch(() => {});
     },
     async rate(entry, n) {
       if (!n) return;
-      try {
-        await answer(entry, { ask: null });
-        await saveTitle(entry.row, { my_rating: n });
-      } catch (err) {
-        toast({ text: err.message });
-      }
+      await answerAndSave(entry, { ask: null }, () => saveTitle(entry.row, { my_rating: n }));
     },
     async later(entry) {
       await answer(entry, { ask: null }).catch(() => {});
@@ -435,7 +492,11 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     async massAnswer(askEach) {
       const list = massGone ?? [];
       const now = new Date().toISOString();
-      const write = list.map((r) => ({ ...r, gone_at: now, ask: askEach ? goneAsk(r) : null }));
+      const listNames = new Set(list.map((r) => r.name));
+      const presentIds = new Set(
+        rows.filter((r) => !r.gone_at && !listNames.has(r.name)).map((r) => r.title_id).filter(Boolean)
+      );
+      const write = list.map((r) => ({ ...r, gone_at: now, ask: askEach ? goneAsk(r, presentIds) : null }));
       const names = new Map(write.map((w) => [w.name, w]));
       const before = new Map(list.map((r) => [r.name, r]));
       // egyszerre: a tömeges sor helyén rögtön az egyenkénti kérdések (közte ne legyen üres a tálca)

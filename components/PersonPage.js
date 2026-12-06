@@ -6,6 +6,7 @@ import { addTitle, titleKey, releaseState, todayDate } from '@/lib/titles';
 import { followKey, followPerson, unfollowPerson, useFollowed, PERSON_V } from '@/lib/people';
 import { useSlidingThumb } from '@/lib/useSlidingThumb';
 import OnList from '@/components/OnList';
+import { toast } from '@/lib/toast';
 
 const IMG = 'https://image.tmdb.org/t/p/';
 const REST_SHOWN = 10; // ennyi „további” cím látszik, a többi a „Továbbiak mutatása” után
@@ -44,6 +45,14 @@ export const asItem = (c) => ({
 export function useAddCredit(onAdded) {
   const [adding, setAdding] = useState(null);
   const [errors, setErrors] = useState({});
+  // ha a felvétel alatt az ablak / lap bezárult, a hiba sávban jelenik meg (különben nyom nélkül elveszne)
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const change = (fn) =>
     setAdding((a) => {
       const next = new Map(a ?? []);
@@ -58,7 +67,8 @@ export function useAddCredit(onAdded) {
     try {
       onAdded(await addTitle({ media_type: c.media_type, tmdb_id: c.tmdb_id }, null, { watched }));
     } catch (err) {
-      setErrors((e) => ({ ...e, [key]: err.message }));
+      if (mounted.current) setErrors((e) => ({ ...e, [key]: err.message }));
+      else toast({ text: `${c.title}: ${err.message}` });
     }
     change((m) => m.delete(key));
   }
@@ -101,7 +111,7 @@ export function CreditStatus({ c, row, adding, add, readOnly }) {
     <>
       <OnList item={row}>{row.status === 'watched' ? 'Megnézve' : 'A listán'}</OnList>
       {done && row.my_rating && (
-        <span className="person-rating" aria-label={`Saját értékelés: ${row.my_rating}/10`}>
+        <span className="person-rating" role="img" aria-label={`Saját értékelés: ${row.my_rating}/10`}>
           ★ {row.my_rating}
         </span>
       )}

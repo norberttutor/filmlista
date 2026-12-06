@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ERROR_KINDS, deleteErrors, listErrors, markErrorsSeen } from '@/lib/errorLog';
 import { useBackdropClose } from '@/lib/useBackdropClose';
+import { useHoldEscape } from '@/lib/useHoldEscape';
 import DialogClose from '@/components/DialogClose';
 
 const formatWhen = (iso) =>
@@ -63,6 +64,7 @@ export default function ErrorsDialog({ userId, onClose, onChanged }) {
   const [copied, setCopied] = useState(null); // a vágólapra tett sor id-je, vagy 'all'
   const closing = { onClose: () => dialogRef.current.close(), canClose: () => !busy && !confirmAll };
   const backdrop = useBackdropClose(dialogRef, closing);
+  useHoldEscape(busy); // törlés közben a második Esc sem zár (K2.4)
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -89,7 +91,9 @@ export default function ErrorsDialog({ userId, onClose, onChanged }) {
     load();
   }, []);
 
-  async function remove(ids) {
+  // at: a törölt sor helye – utána a fókusz a helyére lépő sor első gombjára (vagy a címre) kerül, különben a
+  // tiltottá vált, majd eltűnt gombbal a body-ra esne
+  async function remove(ids, at = null) {
     setBusy(true);
     setActionError('');
     try {
@@ -97,6 +101,11 @@ export default function ErrorsDialog({ userId, onClose, onChanged }) {
       setErrors((list) => list.filter((e) => !ids.includes(e.id)));
       setConfirmAll(false);
       onChanged();
+      requestAnimationFrame(() => {
+        const items = dialogRef.current?.querySelectorAll('.error-list > li') ?? [];
+        const next = at != null && items.length ? items[Math.min(at, items.length - 1)].querySelector('button') : null;
+        (next ?? headingRef.current)?.focus();
+      });
     } catch (err) {
       setActionError(err.message);
     }
@@ -149,7 +158,7 @@ export default function ErrorsDialog({ userId, onClose, onChanged }) {
           !loadError && <p>Nincs naplózott hiba.</p>
         ) : (
           <ul className="error-list" aria-label="Naplózott hibák">
-            {errors.map((e) => (
+            {errors.map((e, i) => (
               <li key={e.id} data-kind={e.kind} data-fresh={fresh.has(e.id) ? '' : undefined}>
                 <div className="error-head">
                   <span className="error-kind">{ERROR_KINDS[e.kind] ?? e.kind}</span>
@@ -188,7 +197,7 @@ export default function ErrorsDialog({ userId, onClose, onChanged }) {
                     className="ghost mini"
                     disabled={busy}
                     aria-label={`Törlés: ${e.message}`}
-                    onClick={() => remove([e.id])}
+                    onClick={() => remove([e.id], i)}
                   >
                     Törlés
                   </button>
