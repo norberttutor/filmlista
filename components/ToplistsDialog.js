@@ -16,7 +16,7 @@ import DialogClose from '@/components/DialogClose';
 
 const IMG = 'https://image.tmdb.org/t/p/';
 // a /api/tmdb/toplist válaszának változata – a válasz (mezők, szűrés, rangsor) változásakor emeld
-export const TOPLIST_V = 1;
+export const TOPLIST_V = 2; // 2: IMDb-értékelés az IMDb adatfájljából (terv-3 152)
 const TOP = 100; // a toplista hossza (a szűrők után; Norbi döntése – a 250 talán később)
 const PAGE = 25; // egyszerre ennyi sor, a „Továbbiak mutatása” ennyivel többet hoz
 const SLOW_MS = 2500; // ennyi után szól, hogy az összeállítás eltarthat

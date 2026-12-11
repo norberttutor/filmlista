@@ -248,8 +248,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   fejlécé, a `.tl-*` az évad-idővonalé**). Szűrés (`huOk()`, „laza”): film – angol / magyar eredetinél HU megjelenés
   vagy bármely HU szolgáltató, más nyelvűnél csak HU megjelenés; sorozat – HU streaming; magyar leírás kell;
   dokumentum / hírek / valóságshow / szappanopera / talkshow / koncertfilm nincs, **az animáció benne van**.
-  IMDb-értékelés: `imdb_ratings` (30 nap) → saját lista → OMDb, napi keret 400 (`DAILY_OMDB`, párhuzamos
-  összeállításnál sem lépi túl). Lista 7 napig tárolva (`toplists`); első összeállítás 10–30 mp (`maxDuration = 60`).
+  IMDb-értékelés (`ratingsFor`, a „Döntésre vár” is): az IMDb adatfájljából; ha az nem érhető el, tartalékként
+  `imdb_ratings` (30 nap) → saját lista → OMDb, napi keret 400 (`DAILY_OMDB`, párhuzamos összeállításnál sem lépi túl). Lista 7 napig tárolva (`toplists`); első összeállítás 10–30 mp (`maxDuration = 60`).
 - **Színészek és rendezők**: `lib/people.js` (`followPerson` – követéskor rögtön `refreshPeople`, az első ellenőrzés
   csak megjegyez). `PeopleDialog`: az Esc / Vissza az idővonalról a csempékhez lép. `FollowSuggestions`
   (`/api/people/suggest`): elrejtés `localStorage`-ban.
