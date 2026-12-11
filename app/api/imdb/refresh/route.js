@@ -1,80 +1,128 @@
 import { checkAuth, supabaseAsUser } from '@/lib/server/auth';
 import { omdbEnabled, fetchImdbRating } from '@/lib/server/omdb';
-import { IMDB_REFRESH_DAYS } from '@/lib/refreshDue';
-const BATCH = 25; // egy kérésben legfeljebb ennyi cím (a szerverfüggvény időkorlátja miatt)
-const PARALLEL = 5;
-// az app saját frissítésének kerete az utolsó 24 órában (átnézés 3, R20): az OMDb ingyen napi 1000-et ad, a toplisták
+import { imdbDatasetRatings } from '@/lib/server/imdbDataset';
+import { budapestToday, imdbDue, mcDue } from '@/lib/refreshDue';
+import { afterId, fetchAll } from '@/lib/fetchAll';
+
+export const maxDuration = 60; // az adatfájl letöltése + kicsomagolása néhány másodperc
+const BATCH = 200; // egy kérésben legfeljebb ennyi értékelés (az adatfájlból – nem kér címenként)
+const PARALLEL = 10; // párhuzamos adatbázis-írás
+const MC_BATCH = 25; // egy kérésben legfeljebb ennyi OMDb-kérés (a Metacritic-számhoz)
+const MC_PARALLEL = 5;
+// az app saját OMDb-kerete az utolsó 24 órában (átnézés 3, R20): az OMDb ingyen napi 1000-et ad, a toplisták
 // 400-at vihetnek (lib/server/toplists.js DAILY_OMDB) – torlódáskor (pl. sok új cím) ez se vigye el a teljes keretet
 const DAILY_OMDB = 500;
+const DUE_FIELDS = 'id, imdb_id, imdb_rating, release_date, imdb_rating_updated_at, mc_checked_at'; // = imdbDue / mcDue mezői
+const oldestFirst = (at) => (a, b) => (at(a) ?? '').localeCompare(at(b) ?? '');
 
 // POST /api/imdb/refresh
-// A belépett felhasználó címei közül azoknál, ahol hiányzik vagy 14 napnál régebbi az
-// IMDb-értékelés, lekéri az OMDb-ből és elmenti (a felhasználó jogosultságaival, RLS-sel) – ugyanabból a
-// válaszból a Metacritic számát is (terv-3 127).
-// Válasz: { updated: [{ id, imdb_rating, imdb_votes, mc_rating, imdb_rating_updated_at }], remaining }
+// A belépett felhasználó esedékes címeinél (lib/refreshDue.js – a böngésző is azzal dönti el, hív-e), a felhasználó
+// jogosultságaival (RLS):
+//   - IMDb-értékelés + szavazatszám az IMDb napi adatfájljából (imdbDue: az értékelés nélküli / friss cím naponta);
+//     ami nincs benne (még nincs értékelése), annál a meglévő érték marad, csak az időbélyeg frissül;
+//   - Metacritic-szám az OMDb-ből (mcDue: 14 naponta, napi kerettel); ha az OMDb most nem ad, a meglévő marad.
+// Az adatfájl hibájánál az értékelések most kimaradnak (a következő betöltés újra próbálja), az OMDb hibájánál
+// (pl. elfogyott a napi keret) ma már nem kérdezünk tovább.
+// Válasz: { updated: [{ id, updated_at, ...a változott mezők }], remaining }
 export async function POST(request) {
   const auth = await checkAuth(request);
   if (auth.response) return auth.response;
-  if (!omdbEnabled()) return Response.json({ updated: [], remaining: 0, disabled: true });
-
   const db = supabaseAsUser(request);
-  // esedékes: ugyanaz, mint a lib/refreshDue.js imdbDue()-ja (a böngésző azzal dönti el, hív-e)
-  const cutoff = new Date(Date.now() - IMDB_REFRESH_DAYS * 24 * 60 * 60 * 1000).toISOString();
-  const due = (query) =>
-    query
-      .not('imdb_id', 'is', null)
-      .or(`imdb_rating_updated_at.is.null,imdb_rating_updated_at.lt."${cutoff}"`);
 
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { count: used, error: usedError } = await db
-    .from('titles')
-    .select('id', { count: 'exact', head: true })
-    .gte('imdb_rating_updated_at', since);
-  if (usedError) {
-    console.error(usedError);
-    return Response.json({ error: 'Nem sikerült lekérdezni a címeket.' }, { status: 500 });
-  }
-  const budget = Math.min(BATCH, Math.max(0, DAILY_OMDB - (used ?? 0)));
-  if (budget === 0) return Response.json({ updated: [], remaining: 0 }); // holnap folytatja
-
-  const { data: batch, error } = await due(db.from('titles').select('id, imdb_id'))
-    .order('imdb_rating_updated_at', { ascending: true, nullsFirst: true })
-    .limit(budget);
+  const { data: titles, error } = await fetchAll(() => db.from('titles').select(DUE_FIELDS).order('id'), afterId);
   if (error) {
     console.error(error);
     return Response.json({ error: 'Nem sikerült lekérdezni a címeket.' }, { status: 500 });
   }
+  const today = budapestToday();
+  const now = Date.now();
+  const dueRatings = titles.filter((t) => imdbDue(t, today, now)).sort(oldestFirst((t) => t.imdb_rating_updated_at));
+  const dueMc = omdbEnabled()
+    ? titles.filter((t) => mcDue(t, now)).sort(oldestFirst((t) => t.mc_checked_at ?? t.imdb_rating_updated_at))
+    : [];
 
-  const updated = [];
-  let failed = false; // pl. elfogyott a napi OMDb-keret: ma már nem próbálkozunk tovább
-  for (let i = 0; i < batch.length && !failed; i += PARALLEL) {
+  let mcBudget = 0;
+  if (dueMc.length) {
+    const since = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+    const { count: used, error: usedError } = await db
+      .from('titles')
+      .select('id', { count: 'exact', head: true })
+      .gte('mc_checked_at', since);
+    if (usedError) {
+      console.error(usedError);
+      return Response.json({ error: 'Nem sikerült lekérdezni a címeket.' }, { status: 500 });
+    }
+    mcBudget = Math.min(MC_BATCH, Math.max(0, DAILY_OMDB - (used ?? 0))); // 0: holnap folytatja
+  }
+
+  const fields = new Map(); // címazonosító → írandó mezők
+  const add = (id, f) => fields.set(id, { ...fields.get(id), ...f });
+
+  // 1. IMDb-értékelések az adatfájlból
+  const ratingBatch = dueRatings.slice(0, BATCH);
+  let ratingsFailed = false;
+  if (ratingBatch.length) {
+    try {
+      const found = await imdbDatasetRatings(ratingBatch.map((t) => t.imdb_id));
+      const stamp = new Date().toISOString();
+      for (const t of ratingBatch) {
+        const r = found.get(t.imdb_id);
+        add(t.id, {
+          ...(r && { imdb_rating: r.rating, imdb_votes: r.votes }),
+          imdb_rating_updated_at: stamp,
+          // a 40_mc_checked.sql előtti sor: az MC eddigi ideje az értékelésé volt – átvesszük, mert az értékelés
+          // ideje mostantól (a friss címeknél naponta) lép, és az MC soha nem lenne esedékes
+          ...(t.mc_checked_at == null && t.imdb_rating_updated_at && { mc_checked_at: t.imdb_rating_updated_at }),
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      ratingsFailed = true;
+    }
+  }
+
+  // 2. Metacritic-szám az OMDb-ből
+  const mcBatch = dueMc.slice(0, mcBudget);
+  let mcFailed = false;
+  for (let i = 0; i < mcBatch.length && !mcFailed; i += MC_PARALLEL) {
     await Promise.all(
-      batch.slice(i, i + PARALLEL).map(async (t) => {
+      mcBatch.slice(i, i + MC_PARALLEL).map(async (t) => {
         try {
-          const rating = await fetchImdbRating(t.imdb_id);
-          // ha most nincs adat (a cím hibája, kódaudit #10), a meglévő értékelés marad; csak az
-          // időbélyeg frissül, hogy a cím 14 napig ne legyen újra esedékes
-          const fields = {
-            ...(Object.values(rating).some((x) => x != null) ? rating : {}),
-            imdb_rating_updated_at: new Date().toISOString(),
-          };
-          // az új updated_at is visszamegy: e nélkül a helyben tárolt lista leírása elavultnak látszana (R29)
-          const { data: row, error: updateError } = await db
-            .from('titles')
-            .update(fields)
-            .eq('id', t.id)
-            .select('updated_at')
-            .maybeSingle(); // a közben törölt cím: nincs sora, kimarad (K2.3 – a .single() hibája leállította a frissítőt)
-          if (updateError) throw updateError;
-          if (row) updated.push({ id: t.id, ...fields, updated_at: row.updated_at });
+          const { mc_rating } = await fetchImdbRating(t.imdb_id);
+          add(t.id, { ...(mc_rating != null && { mc_rating }), mc_checked_at: new Date().toISOString() });
         } catch (err) {
           console.error(err);
-          failed = true;
+          mcFailed = true;
         }
       })
     );
   }
 
-  const { count } = await due(db.from('titles').select('id', { count: 'exact', head: true }));
-  return Response.json({ updated, remaining: failed ? 0 : (count ?? 0) });
+  // 3. írás – az új updated_at is visszamegy: e nélkül a helyben tárolt lista leírása elavultnak látszana (R29)
+  const updated = [];
+  const entries = [...fields];
+  let writeFailed = false;
+  for (let i = 0; i < entries.length && !writeFailed; i += PARALLEL) {
+    await Promise.all(
+      entries.slice(i, i + PARALLEL).map(async ([id, f]) => {
+        const { data: row, error: updateError } = await db
+          .from('titles')
+          .update(f)
+          .eq('id', id)
+          .select('updated_at')
+          .maybeSingle(); // a közben törölt cím: nincs sora, kimarad (K2.3)
+        if (updateError) {
+          console.error(updateError);
+          writeFailed = true;
+        } else if (row) updated.push({ id, ...f, updated_at: row.updated_at });
+      })
+    );
+  }
+
+  const remaining =
+    writeFailed
+      ? 0
+      : (ratingsFailed ? 0 : dueRatings.length - ratingBatch.length) +
+        (mcFailed || mcBudget < MC_BATCH ? 0 : dueMc.length - mcBatch.length);
+  return Response.json({ updated, remaining });
 }

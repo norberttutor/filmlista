@@ -11,7 +11,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 ## Technológia
 - **Next.js 16** (App Router), **JavaScript** (nem TypeScript), React 19. **Supabase** (PostgreSQL + Auth +
   Realtime, kliensoldali `@supabase/supabase-js`). **Vercel**: a `main` minden push-a élesít (repó
-  `norberttutor/filmlista`, privát; https://filmlista-six.vercel.app/). **TMDB API** (`language=hu-HU`), OMDb.
+  `norberttutor/filmlista`, privát; https://filmlista-six.vercel.app/). **TMDB API** (`language=hu-HU`), OMDb,
+  IMDb napi adatfájl.
 - Sima CSS változókkal (nincs Tailwind): `app/styles/NN-<téma>.css`, az `app/globals.css` csak `@import`-okkal
   sorolja fel őket. **A sorrend számít** (azonos erősségnél a későbbi győz): új fájl a helyére kerüljön, ne a végére.
 - Képekhez sima `<img>`, nem `next/image`. Nincs middleware / proxy; az auth kliensoldali.
@@ -20,7 +21,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 `.env.local` (helyben) és Vercel → Settings → Environment Variables:
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_KEY` (anon kulcs, a böngészőbe kerül, RLS véd). A secret /
   service_role kulcs soha nem kerül a kliensbe.
-- `TMDB_READ_TOKEN`, `OMDB_API_KEY` (napi 1000 kérés; hiányában értékelés nélkül megy) – **csak szerveroldalon**,
+- `TMDB_READ_TOKEN`, `OMDB_API_KEY` (napi 1000 kérés; hiányában Metacritic nélkül megy) – **csak szerveroldalon**,
   soha nem kapnak `NEXT_PUBLIC_` előtagot.
 - `NCORE_RSS_URL`: Norbi ncore-könyvjelző-csoportjának titkos hírcsatornája – **csak szerveroldalon, soha ne írd ki,
   ne naplózd, ne kerüljön adatbázisba / válaszba**; a tételek linkjében a személyes letöltési kulcs van (ahhoz a kód
@@ -263,7 +264,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   `log_client_error` RPC; a hálózati hibát, megszakítást, böngészőzajt kihagyja). Új hibafajtához a
   `client_errors` ellenőrzése és a `log_client_error()` fajtalistája is kell (SQL).
 - **Külső források figyelése** (`lib/sourceCheck.js`, `/api/sources/check`, `lib/server/sourceCheck.js`):
-  eszközönként naponta egyszer (`filmlista-forrasok:<userId>`) próbacímeken nézi a TMDB / OMDb mezőit; a hiány a ⋮
+  eszközönként naponta egyszer (`filmlista-forrasok:<userId>`) próbacímeken nézi a TMDB / OMDb mezőit és az IMDb adatfájlját; a hiány a ⋮
   „Hibák”-ba (`source`). A szerver 6 óráig megjegyzi. **Ha az app új külső mezőre épít, a próbába is vedd fel.**
 - `PasswordDialog`: a jelenlegi jelszót **külön, nem tároló Supabase-kliens** ellenőrzi (`persistSession: false`,
   saját `storageKey`, utána `signOut({ scope: 'local' })`); hibakódok: `lib/authErrors.js`. A tesztje a tesztfiók
@@ -347,7 +348,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - Lekérő route-ok (`app/api/tmdb/…`, GET): ha a cím már nincs a TMDB-n, üres / null. A `details`-ben az OMDb hibája
   nem akadályozza a felvételt. `similar`: ≥ 2000, TMDB ≥ 6,0, ≥ 50 szavazat, animáció nélkül.
 - Háttérfrissítő `POST` route-ok (a felhasználó jogaival, kötegekben, a `Watchlist` hívja betöltéskor): `imdb/refresh`
-  (MC is), `tmdb/seasons`, `backdrops`, `releases`, `title-collections`, `collection-parts`, `details-refresh`,
+  (lent), `tmdb/seasons`, `backdrops`, `releases`, `title-collections`, `collection-parts`, `details-refresh`,
   `watch-providers` (megnézendőnél hetente, megnézettnél havonta), `franchises/logos`, `people/refresh`. Szabályok:
   - **A címet író frissítő az új `updated_at`-et is visszaadja** (a `details-refresh` a csak ellenőrzöttekét is,
     `checked`) – különben a tárolt leírás elavultnak látszik, és újra letöltődik.
@@ -355,6 +356,11 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
     első ellenőrzéskor csak megjegyeznek; le nem tölthető gyűjteményt nem jelölnek ellenőrzöttnek.
   - A `tmdb/seasons` az állapothoz nem nyúl, kivéve az első kitöltést (az évad nélkül kézzel beállított állapot /
     „Letöltve” a megjelent évadokra kerül); a `series_status` / `runtime` itt frissül, a megnézett sorozatoknál is.
+  - **IMDb-értékelés: az IMDb napi adatfájljából** (`title.ratings.tsv.gz`, `lib/server/imdbDataset.js`, 6 óráig a
+    memóriában), **nem az OMDb-ből** – az a friss filmeknél hónapokig „N/A”-t vagy a megjelenés utáni első napok számát
+    adja. Az OMDb csak a Metacriticet (saját ütem: `mc_checked_at`, napi keret) és a felvételkori értéket adja (ha nincs
+    értékelés, az `imdb_rating_updated_at` üres – a következő betöltés pótolja). Ami nincs az adatfájlban, annál a
+    meglévő érték marad. Ütem: `imdbRefreshDays()`.
   - A `details-refresh` a címet **csak akkor** cseréli magyarra, ha most az eredeti áll ott; a saját adatokhoz nem nyúl.
 - `app/api/keepalive` + `vercel.json`: napi cron, a Supabase ingyenes projekt ébren tartása.
 - `.github/workflows/mentes.yml`: heti külső mentés (`BACKUP_DB_URL`), 8 napnál régebbi mentésnél hibával áll le.
@@ -369,7 +375,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   'interested' | 'declined' | 'received'. `franchise_id` on delete set null. `my_rating` 1–10. `release_date`
   sorozatnál `first_air_date`. `runtime` perc, sorozatnál a legutóbbi részé (a TMDB `episode_run_time` szinte mindig
   üres). `series_status` a TMDB `status` szövege (a kliens fordítja). `mc_rating` 0–100 (sorozatnál gyakran
-  nincs); az `rt_rating` (Rotten Tomatoes) oszlop a régi értékekkel megmaradt, de az OMDb már nem adja – semmi nem írja
+  nincs; `mc_checked_at` NULL → az `imdb_rating_updated_at` számít); az `rt_rating` (Rotten Tomatoes) oszlop a régi értékekkel megmaradt, de az OMDb már nem adja – semmi nem írja
   / olvassa. `watch_providers` int[] (`[]` sehol, NULL még nem néztük). `*_checked_at` ellenőrzési időbélyegek.
 - Triggerek: „Megnézve”-re váltáskor `is_downloaded` hamis (utána kézzel bejelölhető; a felület is leveszi).
   `title_seasons` (PK `(title_id, season_number)`): a sorozat `status` / `is_downloaded` / `watched_at` az évadokból

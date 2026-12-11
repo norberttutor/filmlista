@@ -5,16 +5,20 @@ const HOUR = HOUR_S * 1000;
 import { omdbEnabled, fetchImdbRating } from '@/lib/server/omdb';
 import { providerIds } from '@/lib/providers';
 
-// IMDb-értékelés az OMDb-ből (1 óráig tárolva – az OMDb napi kerete véges; a hibás válasz nem
+// IMDb-értékelés + Metacritic az OMDb-ből (1 óráig tárolva – az OMDb napi kerete véges; a hibás válasz nem
 // tárolódik); ha nem sikerül, a cím attól még felvehető, a hiányzó értékelést a
 // /api/imdb/refresh később pótolja. Hibánál null (a válasz ilyenkor nem tárolható).
+// Az OMDb a friss filmeknél gyakran nem ad értékelést: ilyenkor az imdb_rating_updated_at üres, így a felvett cím a
+// következő betöltéskor az IMDb adatfájljából kapja (lib/server/imdbDataset.js); ha ad, az elavult is lehet – a friss
+// filmet az adatfájl másnap pontosítja (lib/refreshDue.js imdbRefreshDays).
 async function imdbFields(imdbId) {
   if (!imdbId || !omdbEnabled()) return {};
   try {
-    return await cached(`omdb:${imdbId}`, HOUR, async () => ({
-      ...(await fetchImdbRating(imdbId)),
-      imdb_rating_updated_at: new Date().toISOString(),
-    }));
+    return await cached(`omdb:${imdbId}`, HOUR, async () => {
+      const rating = await fetchImdbRating(imdbId);
+      const now = new Date().toISOString();
+      return { ...rating, imdb_rating_updated_at: rating.imdb_rating == null ? null : now, mc_checked_at: now };
+    });
   } catch (err) {
     console.error(err);
     return null;
