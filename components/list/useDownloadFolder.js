@@ -186,7 +186,8 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
         tv++;
         continue;
       }
-      const base = { name, query: parsed.query, query_year: parsed.year, seen_at: now, gone_at: null, tmdb_id: null, title: null, poster_path: null, release_year: null };
+      // (a visszatért mappa korábbi kézi javítása is törlődik: a párosítás újra fut)
+      const base = { name, query: parsed.query, query_year: parsed.year, seen_at: now, gone_at: null, tmdb_id: null, title: null, poster_path: null, release_year: null, corrected_at: null };
       const hit = matchOnList(parsed, list);
       if (hit?.sure) {
         write.push({ ...base, title_id: hit.sure.id, ask: null });
@@ -487,6 +488,77 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     async dismiss(entry) {
       const undo = await answer(entry, { ask: null }).catch(() => null);
       if (undo) undoToast('Elvetve.', undo);
+    },
+    // „Nem ez?” (terv-3 153; az „ez az?” kérdés „Nem ez”-je is): a mappa filmje a választott film (csak film). Ha az
+    // a listán van: a mappa hozzá kötődik, és ha megnézendő / folyamatban, „Letöltve” – sáv „Visszavonás”-sal; ha
+    // nincs: „új a mappában” kérdés lesz, „javítva” jelöléssel (Norbi döntése: a tálcán dönt róla). Hibánál dob (a
+    // választó mutatja). → a sor kulcsa
+    async repoint(entry, pick) {
+      const before = {
+        ask: entry.ask,
+        title_id: entry.title_id ?? null,
+        tmdb_id: entry.tmdb_id ?? null,
+        title: entry.title ?? null,
+        poster_path: entry.poster_path ?? null,
+        release_year: entry.release_year ?? null,
+        corrected_at: entry.corrected_at ?? null,
+      };
+      const corrected_at = new Date().toISOString();
+      const onList = titlesRef.current.find((t) => t.media_type === 'movie' && t.tmdb_id === pick.tmdb_id);
+      if (!onList) {
+        const changes = {
+          ask: 'new',
+          title_id: null,
+          tmdb_id: pick.tmdb_id,
+          title: pick.title ?? null,
+          poster_path: pick.poster_path ?? null,
+          release_year: pick.release_year ?? null,
+          corrected_at,
+        };
+        await updateFolderRow(entry.name, changes);
+        setRow(entry.name, changes);
+        return entry.key;
+      }
+      const changes = { ask: null, title_id: onList.id, tmdb_id: null, title: null, poster_path: null, release_year: null, corrected_at };
+      await updateFolderRow(entry.name, changes);
+      setRow(entry.name, changes);
+      const restore = () =>
+        updateFolderRow(entry.name, before)
+          .then(() => setRow(entry.name, before))
+          .catch((err) => toast({ text: err.message }));
+      if (!(OPEN.has(onList.status) && !onList.is_downloaded)) {
+        toast({ text: `${onList.title} – megvan a listádon, a mappa hozzá tartozik.` });
+        return entry.key;
+      }
+      try {
+        await saveTitle(onList, { is_downloaded: true });
+      } catch (err) {
+        toast({ text: err.message });
+        await restore();
+        return entry.key;
+      }
+      toast({
+        kind: 'downloaded',
+        text: (
+          <>
+            Letöltve jelölve: <b>{onList.title}</b>.
+          </>
+        ),
+        action: {
+          label: 'Visszavonás',
+          onClick: async () => {
+            try {
+              await saveTitle(onList, { is_downloaded: false });
+            } catch (err) {
+              toast({ text: err.message });
+              return;
+            }
+            await restore();
+          },
+        },
+        needsNet: 'action',
+      });
+      return entry.key;
     },
     // egyszerre sok eltűnt mappa: egyenként kérdez, vagy mind kérdés nélkül eltűntnek számít
     async massAnswer(askEach) {

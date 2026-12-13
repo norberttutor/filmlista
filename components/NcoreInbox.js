@@ -4,8 +4,9 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { popupSide } from '@/lib/popupSide';
 import { usePhonePopup } from '@/lib/usePhonePopup';
 import { useBackLayer } from '@/lib/backClose';
-import { budapestDay, formatDate, todayDate } from '@/lib/titles';
+import { budapestDay, formatDate, titleKey, todayDate } from '@/lib/titles';
 import StarRating from '@/components/StarRating';
+import MatchPicker from '@/components/MatchPicker';
 
 const THUMB_BASE = 'https://image.tmdb.org/t/p/w92';
 const PANEL_W = 432; // a lista szélessége (27rem) – a popupSide-hoz
@@ -35,6 +36,41 @@ const FOLDER = (
   </svg>
 );
 
+// könyvjelző: az ncore-feltöltés neve a „Nem ez?” választóban
+const BOOKMARK = (
+  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+  </svg>
+);
+
+// „javítva” a kézzel javított sor adatsorában (terv-3 153), amíg nem döntött róla
+const FIXED = (
+  <>
+    {' · '}
+    <span className="inbox-fixed">javítva</span>
+  </>
+);
+
+// a cím sora: a cím (adatlap) és jobbra a „Nem ez?” – a sor alatt kinyíló választóhoz (terv-3 153)
+function TitleLine({ title, onOpen, picking, onNotThis }) {
+  return (
+    <span className="inbox-titleline">
+      <button type="button" className="inbox-title" onClick={onOpen}>
+        {title}
+      </button>
+      <button
+        type="button"
+        className="inbox-notthis"
+        aria-expanded={picking}
+        aria-label={`Nem ez? Másik film választása: ${title}`}
+        onClick={onNotThis}
+      >
+        Nem ez?
+      </button>
+    </span>
+  );
+}
+
 // „Döntésre vár” (terv-3 150, Norbi választása: „A”, 2026-11-28 – látványterv:
 // https://claude.ai/artifact/9iUvJAgNCE1SxdSs8wxAdT): tálca-ikon a harang előtt, a döntésre váró filmek számával;
 // kinyitva a harang paneljének mintájára a lista – filmenként borító, cím, év · fajta · IMDb · a könyvjelzőzés
@@ -44,11 +80,14 @@ const FOLDER = (
 // A letöltési mappa kérdései (terv-3 151, Norbi választása: „A” – egy lista két szakasszal, látványterv:
 // https://claude.ai/artifact/TGU83bVQHr2gs5qmbSmfM2): „Az ncore-ról · N” és „A mappából · N”; ha csak az ncore-ról
 // van, szakaszcím nélkül (mint eddig). A gomb száma a kettő összege.
+// „Nem ez?” (terv-3 153, Norbi választása: „A”): a felismert sor (ncore, mappa „új”; az „ez az?” kérdés „Nem ez”-je)
+// alatt kinyíló választó (MatchPicker); a választott film a rossz helyére kerül „javítva” jelöléssel, és ott dönt róla.
 // inbox: useNcoreInbox (enabled: van hírcsatornája); folder: useDownloadFolder
 export default function NcoreInbox({ inbox, folder, onOpenTitle, onSearch }) {
   const ncore = inbox.enabled ? inbox.entries : [];
   const { busy } = inbox;
   const [open, setOpen] = useState(false);
+  const [picking, setPicking] = useState(null); // a sor kulcsa, amelyiknél a „Nem ez?” választó nyitva van
   const [side, setSide] = useState('left');
   const panelId = useId();
   const rootRef = useRef(null);
@@ -56,17 +95,23 @@ export default function NcoreInbox({ inbox, folder, onOpenTitle, onSearch }) {
   const listRef = useRef(null);
   const panelRef = useRef(null);
 
+  const close = () => {
+    setOpen(false);
+    setPicking(null);
+  };
+
   useEffect(() => {
     if (!open) return;
     const onDown = (e) => {
-      if (!rootRef.current?.contains(e.target) && !panelRef.current?.contains(e.target)) setOpen(false);
+      if (!rootRef.current?.contains(e.target) && !panelRef.current?.contains(e.target)) close();
     };
     // Esc: bárhol a fókusz (a döntés után a megnyomott gomb a sorával együtt eltűnik – a fókusz a body-ra esik,
-    // mielőtt a következő sorra kerülne); nyitott ablak (előnézet) fölött nem a miénk
+    // mielőtt a következő sorra kerülne); nyitott ablak (előnézet) fölött nem a miénk; a nyitott választó a sajátját
+    // előbb kapja (defaultPrevented)
     const onKey = (e) => {
       if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return;
       e.preventDefault();
-      setOpen(false);
+      close();
       buttonRef.current?.focus();
     };
     document.addEventListener('mousedown', onDown);
@@ -77,7 +122,7 @@ export default function NcoreInbox({ inbox, folder, onOpenTitle, onSearch }) {
     };
   }, [open]);
 
-  useBackLayer(open, () => setOpen(false));
+  useBackLayer(open, close);
   const phonePopup = usePhonePopup(open, buttonRef);
 
   const inFolder = folder.waiting;
@@ -86,7 +131,7 @@ export default function NcoreInbox({ inbox, folder, onOpenTitle, onSearch }) {
 
   function toggle() {
     if (open) {
-      setOpen(false);
+      close();
       return;
     }
     setSide(popupSide(buttonRef.current, PANEL_W, 'left'));
@@ -102,8 +147,41 @@ export default function NcoreInbox({ inbox, folder, onOpenTitle, onSearch }) {
     });
   }
 
+  // a választó bezárása után a fókusz a sorra: javítás után az (új kulcsú) sor első döntőgombjára, „Mégse” után a
+  // „Nem ez?” gombjára; ha a sor közben eltűnt (pl. a választott film már a listán van), a decided szerint
+  function focusRow(key, sel, index) {
+    requestAnimationFrame(() => {
+      const row = [...(listRef.current?.querySelectorAll('.inbox-item') ?? [])].find((li) => li.dataset.key === key);
+      const target = row?.querySelector(sel);
+      if (target) target.focus();
+      else decided(index);
+    });
+  }
+
+  // a „Nem ez?” választó egy sorhoz (terv-3 153)
+  function picker(e, index, { current, movieOnly, icon, repoint, extra }) {
+    return (
+      <MatchPicker
+        query={e.query}
+        current={current}
+        movieOnly={movieOnly}
+        source={{ icon, name: e.name }}
+        extra={extra}
+        onCancel={() => {
+          setPicking(null);
+          focusRow(e.key, '.inbox-notthis, .inbox-no', index);
+        }}
+        onPick={async (c) => {
+          const key = await repoint(c);
+          setPicking(null);
+          focusRow(key, '.inbox-actions button', index);
+        }}
+      />
+    );
+  }
+
   const openTitle = (t) => {
-    setOpen(false);
+    close();
     onOpenTitle(t);
   };
 
@@ -183,7 +261,7 @@ export default function NcoreInbox({ inbox, folder, onOpenTitle, onSearch }) {
                             type="button"
                             className="inbox-yes"
                             onClick={() => {
-                              setOpen(false);
+                              close();
                               onSearch(e.query ?? e.name);
                             }}
                           >
@@ -215,16 +293,23 @@ export default function NcoreInbox({ inbox, folder, onOpenTitle, onSearch }) {
                     .filter(Boolean)
                     .join(' · ');
                   const adding = busy.has(e.key);
+                  const isPicking = picking === e.key;
                   return (
-                    <li key={e.key} className="inbox-item" data-key={e.key}>
+                    <li key={e.key} className="inbox-item" data-key={e.key} data-picking={isPicking ? '' : undefined}>
                       <button type="button" className="notif-thumb inbox-thumb" tabIndex={-1} aria-hidden="true" onClick={() => openTitle(item)}>
                         {e.poster_path && <img src={THUMB_BASE + e.poster_path} alt="" loading="lazy" />}
                       </button>
                       <span className="inbox-text">
-                        <button type="button" className="inbox-title" onClick={() => openTitle(item)}>
-                          {e.title}
-                        </button>
-                        <span className="inbox-meta">{meta}</span>
+                        <TitleLine
+                          title={e.title}
+                          onOpen={() => openTitle(item)}
+                          picking={isPicking}
+                          onNotThis={() => setPicking(isPicking ? null : e.key)}
+                        />
+                        <span className="inbox-meta">
+                          {meta}
+                          {e.corrected && FIXED}
+                        </span>
                       </span>
                       <span className="inbox-actions">
                         <button
@@ -253,6 +338,13 @@ export default function NcoreInbox({ inbox, folder, onOpenTitle, onSearch }) {
                           Nem érdekel
                         </button>
                       </span>
+                      {isPicking &&
+                        picker(e, index, {
+                          current: e.key,
+                          movieOnly: false,
+                          icon: BOOKMARK,
+                          repoint: (c) => inbox.repoint(e, c),
+                        })}
                     </li>
                   );
                 })}
@@ -297,19 +389,27 @@ export default function NcoreInbox({ inbox, folder, onOpenTitle, onSearch }) {
                     </span>
                   </li>
                 )}
-                {folder.entries.map((e, i) => (
-                  <FolderItem
-                    key={e.key}
-                    entry={e}
-                    folder={folder}
-                    openTitle={openTitle}
-                    onSearch={(q) => {
-                      setOpen(false);
-                      onSearch(q);
-                    }}
-                    decided={() => decided(ncore.length + (folder.massGone > 0 ? 1 : 0) + i)}
-                  />
-                ))}
+                {folder.entries.map((e, i) => {
+                  const index = ncore.length + (folder.massGone > 0 ? 1 : 0) + i;
+                  return (
+                    <FolderItem
+                      key={e.key}
+                      entry={e}
+                      folder={folder}
+                      openTitle={openTitle}
+                      onSearch={(q) => {
+                        close();
+                        onSearch(q);
+                      }}
+                      decided={() => decided(index)}
+                      picking={picking === e.key}
+                      setPicking={(on) => setPicking(on ? e.key : null)}
+                      renderPicker={(opts) =>
+                        picker(e, index, { movieOnly: true, icon: FOLDER, repoint: (c) => folder.repoint(e, c), ...opts })
+                      }
+                    />
+                  );
+                })}
               </ul>
             )}
           </div>
@@ -319,8 +419,8 @@ export default function NcoreInbox({ inbox, folder, onOpenTitle, onSearch }) {
   );
 }
 
-// a letöltési mappa egy kérdése (terv-3 151)
-function FolderItem({ entry: e, folder, openTitle, onSearch, decided }) {
+// a letöltési mappa egy kérdése (terv-3 151); az „új” és az „ez az?” kérdésnél a „Nem ez?” választó (terv-3 153)
+function FolderItem({ entry: e, folder, openTitle, onSearch, decided, picking, setPicking, renderPicker }) {
   const t = e.row; // a listán lévő film (új / a TMDB-n nem találtnál nincs)
   const folderLine = (
     <span className="inbox-folder" title={e.name}>
@@ -373,16 +473,15 @@ function FolderItem({ entry: e, folder, openTitle, onSearch, decided }) {
     const item = { media_type: 'movie', tmdb_id: e.tmdb_id, title: e.title, poster_path: e.poster_path, release_year: e.release_year };
     const adding = folder.busy.has(e.name);
     return (
-      <li className="inbox-item" data-key={e.key} data-folder="new">
+      <li className="inbox-item" data-key={e.key} data-folder="new" data-picking={picking ? '' : undefined}>
         <button type="button" className="notif-thumb inbox-thumb" tabIndex={-1} aria-hidden="true" onClick={() => openTitle(item)}>
           {e.poster_path && <img src={THUMB_BASE + e.poster_path} alt="" loading="lazy" />}
         </button>
         <span className="inbox-text">
-          <button type="button" className="inbox-title" onClick={() => openTitle(item)}>
-            {e.title}
-          </button>
+          <TitleLine title={e.title} onOpen={() => openTitle(item)} picking={picking} onNotThis={() => setPicking(!picking)} />
           <span className="inbox-meta">
             {e.release_year ? `${e.release_year} · ` : ''}Film · <span className="inbox-kind">új a mappában, nincs a listádon</span>
+            {e.corrected_at && FIXED}
           </span>
           {folderLine}
         </span>
@@ -403,6 +502,7 @@ function FolderItem({ entry: e, folder, openTitle, onSearch, decided }) {
           </button>
           {no('Kihagyás', folder.skip, `Kihagyás: ${e.title}`)}
         </span>
+        {picking && renderPicker({ current: titleKey(item) })}
       </li>
     );
   }
@@ -418,9 +518,10 @@ function FolderItem({ entry: e, folder, openTitle, onSearch, decided }) {
     </button>
   );
 
+  // „Nem ez” → a választó (terv-3 153); benne „Egyik sem”: a régi „Nem ez” (a kérdés elvetése, visszavonható)
   if (e.ask === 'unsure') {
     return (
-      <li className="inbox-item" data-key={e.key} data-folder="unsure">
+      <li className="inbox-item" data-key={e.key} data-folder="unsure" data-picking={picking ? '' : undefined}>
         {thumb}
         <span className="inbox-text">
           {title}
@@ -431,8 +532,22 @@ function FolderItem({ entry: e, folder, openTitle, onSearch, decided }) {
         </span>
         <span className="inbox-actions">
           {yes('Igen, letöltve', folder.confirm, `Igen, letöltve: ${t.title}`)}
-          {no('Nem ez', folder.notThis, `Nem ez: ${t.title}`)}
+          <button type="button" className="inbox-no" aria-expanded={picking} aria-label={`Nem ez: ${t.title} – másik film választása`} onClick={() => setPicking(true)}>
+            Nem ez
+          </button>
         </span>
+        {picking &&
+          renderPicker({
+            current: titleKey(t),
+            extra: {
+              label: 'Egyik sem',
+              onClick: () => {
+                setPicking(false);
+                folder.notThis(e);
+                decided();
+              },
+            },
+          })}
       </li>
     );
   }

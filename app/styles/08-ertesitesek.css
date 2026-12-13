@@ -607,3 +607,215 @@ button.inbox-title:hover {
 .inbox-rate .stars {
   font-size: 0.9rem;
 }
+
+/* ---------- „Nem ez?”: a rossz párosítás javítása (terv-3 153, Norbi választása: „A”) ----------
+   A felismert sor címe mellett jobbra halk szöveges gomb; rá a sor alatt kinyílik a választó (MatchPicker): fejléc
+   „Mégse”-vel, a feltöltés / mappa neve, kereső, alatta a jelöltek kis borítóval. A sor döntőgombjai közben rejtve.
+   A javított sor adatsorában türkiz „javítva”, amíg nem döntött. */
+.inbox-titleline {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.inbox-titleline .inbox-title {
+  min-width: 0;
+}
+
+.inbox-notthis {
+  flex: none;
+  margin-left: auto;
+  padding: 0 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.inbox-notthis:hover,
+.inbox-notthis[aria-expanded='true'] {
+  color: var(--accent);
+}
+
+.inbox-fixed {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.inbox-item[data-picking] {
+  background-color: var(--hover-tint);
+}
+
+.inbox-item[data-picking] .inbox-actions {
+  display: none;
+}
+
+.match-pick {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.65rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.match-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.match-head b {
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.match-head-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.match-src {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  margin: -0.2rem 0 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.match-src svg {
+  flex: none;
+}
+
+.match-src span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.match-pick .match-q {
+  width: 100%;
+  font-size: 0.88rem;
+}
+
+.match-msg {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.match-error {
+  color: var(--danger);
+}
+
+.match-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.match-cand {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.3rem 0.4rem;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+}
+
+.match-cand:hover,
+.match-cand:focus-visible {
+  background-color: var(--hover-tint);
+}
+
+.match-cand img,
+.match-noimg {
+  display: block;
+  width: 2rem;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: rgb(var(--tint) / 0.08);
+  border-radius: 4px;
+}
+
+.match-text {
+  display: grid;
+  min-width: 0;
+}
+
+.match-text b,
+.match-text small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.match-text b {
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.match-text small {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.match-tag {
+  padding: 0.05rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.match-cand .match-ok {
+  padding: 0.2rem 0.7rem;
+  font-size: 0.78rem;
+}
+
+/* az „Ez az” rámutatva / fókuszban / mentés közben; érintőképernyőn mindig (ott nincs rámutatás) */
+@media (hover: hover) {
+  .match-cand:not(:hover, :focus-visible, [data-saving]) .match-ok {
+    visibility: hidden;
+  }
+}
+
+.match-cand[data-current] {
+  cursor: default;
+}
+
+.match-cand[data-current]:hover {
+  background: none;
+}
+
+/* a mostani találat tompítva (a szöveg a halvány szín – olvasható marad) */
+.match-cand[data-current] b {
+  color: var(--muted);
+}
+
+.match-cand[data-current] img {
+  opacity: 0.7;
+}
+
+.match-cand[aria-disabled='true']:not([data-current]) {
+  cursor: wait;
+}

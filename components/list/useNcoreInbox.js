@@ -3,9 +3,9 @@
 // „Döntésre vár” (terv-3 150) a fő listán: az ncore-könyvjelzők beolvasása az app megnyitásakor (és ha a lap
 // legalább 10 percig rejtve volt), a gyűjtő sorai és a két döntés. A felülete: components/NcoreInbox.js.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { addTitle } from '@/lib/titles';
+import { addTitle, titleKey } from '@/lib/titles';
 import { hideSuggestion, unhideSuggestion, useHiddenSuggestions } from '@/lib/hiddenSuggestions';
-import { inboxEntries, loadNcoreItems, markDecided, syncNcore } from '@/lib/ncore';
+import { inboxEntries, loadNcoreItems, markDecided, repointNcore, syncNcore } from '@/lib/ncore';
 import { flyToList } from '@/lib/flyPoster';
 import { toast } from '@/lib/toast';
 
@@ -125,6 +125,22 @@ export function useNcoreInbox({ ready, existingKeys, onAdded }) {
     });
   }
 
+  // „Nem ez?” (terv-3 153): a sor a választott filmre vált, és a tálcán marad („javítva”) – Norbi döntése: ott dönt
+  // róla. Ha a választott film már a listán van, a sor eldöntött; ha korábban „Nem érdekel” volt, a választás feloldja
+  // (épp most mondta, hogy ezt könyvjelzőzte). Hibánál dob (a választó mutatja). → az új sor kulcsa
+  async function repoint(entry, pick) {
+    const item = await repointNcore(entry, pick);
+    const ids = new Set(entry.ncoreIds);
+    setItems((list) => list.map((it) => (ids.has(it.ncore_id) ? { ...it, ...item } : it)));
+    const key = titleKey(item);
+    if (hidden.has(key)) await unhideSuggestion(item).catch((err) => toast({ text: err.message }));
+    if (existingKeys.has(key)) {
+      markDecided({ matched: true, ...item }).catch((err) => console.warn(err.message));
+      toast({ text: `${item.title} már a listádon van.` });
+    }
+    return key;
+  }
+
   // a TMDB-n nem talált feltöltés elvetése
   async function dismiss(entry) {
     setIn(setGone, entry.key, true);
@@ -153,5 +169,5 @@ export function useNcoreInbox({ ready, existingKeys, onAdded }) {
     });
   }
 
-  return { enabled, entries, busy, interested, notInterested, dismiss };
+  return { enabled, entries, busy, interested, notInterested, dismiss, repoint };
 }

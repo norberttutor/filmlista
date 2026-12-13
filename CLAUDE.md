@@ -215,7 +215,10 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   több változatban is fent lehet); sorozatrész → a sorozat, egyszer. Kimarad a listán lévő és a „Nem érdekel”; a
   máshonnan listára vett film tételei a szinkronkor eldöntöttek lesznek (törlés után sem jönnek vissza).
   „Érdekel” → `addTitle`, „Nem érdekel” → `hideSuggestion`; a TMDB-n nem találtnál „Keresés” / „Elvetés”. Csak
-  írható listán; ha nincs döntésre váró, a gomb nincs. A tálca a letöltési mappa kérdéseit is mutatja (egy lista két
+  írható listán; ha nincs döntésre váró, a gomb nincs. **„Nem ez?”** (`MatchPicker`, a sor alatt; a mappás „új” és
+  „ez az?” kérdésnél is): a választott film a rossz helyére kerül „javítva” jelöléssel, ott dönt – a rosszat nem
+  rejti el; a választott „Nem érdekel”-t feloldja. ncore: `POST /api/ncore/repoint` (a film minden döntésre váró
+  feltöltése), és a szinkron az azonos kinyert cím + év új feltöltésénél a javított filmet veszi (`corrected_at`). A tálca a letöltési mappa kérdéseit is mutatja (egy lista két
   szakasszal; csak ncore-ral szakaszcím nélkül); a szám a kettő összege.
 - **Letöltési mappa** (`components/list/useDownloadFolder.js`, `lib/downloadFolder.js`, `lib/folderName.js`; ⋮
   „Letöltési mappa” → `DownloadFolderDialog`, mappa nélkül rögtön a választó): asztali Chrome-ban (File System Access
@@ -393,11 +396,12 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - `ncore_feeds (user_id, feed)`: kinek van ncore-hírcsatornája – a `feed` a környezeti változó **neve**
   (`NCORE_RSS_URL` | `NCORE_TEST_RSS_URL`), a cím soha; írni csak SQL-ből (Norbi sora fent van, a tesztfiókét a
   teszt teszi fel és veszi le). `ncore_items` (PK `(user_id, ncore_id)`): a feldolgozott feltöltések (név, kinyert cím
-  + év, TMDB-találat vagy NULL, megjelenítendő adatok, `bookmarked_at`, `decided_at` – NULL: döntésre vár); csak
-  hírcsatornás fiók írhat bele.
+  + év, TMDB-találat vagy NULL, megjelenítendő adatok, `bookmarked_at`, `decided_at` – NULL: döntésre vár,
+  `corrected_at` – kézzel javított párosítás); csak hírcsatornás fiók írhat bele.
 - `folder_items` (PK `(user_id, name)`): a letöltési mappa látott almappái (kinyert cím + év, a listán lévő cím
   `title_id`-ja – törléskor NULL –, vagy a TMDB-találat), `ask` (NULL | 'new' | 'unsure' | 'gone' | 'rate' |
-  'unmatched'), `gone_at`. A sorozat- és a nem bontható mappa nem tárolódik. Mentés visszaállításakor a címek
+  'unmatched'), `gone_at`, `corrected_at` („Nem ez?”-vel javítva; a visszatért mappánál törlődik). A sorozat- és a
+  nem bontható mappa nem tárolódik. Mentés visszaállításakor a címek
   törlődnek és újratöltődnek, így a `title_id` mindenhol NULL lesz, és a már látott mappáké nem épül újra (eltűnésükkor
   nincs „Megnézted?”) – elfogadott, ritka.
 - `notifications.kind`: 'season_announced' | 'season_aired' | 'movie_digital' | 'mama_interested' | 'collection_new' |
