@@ -1,12 +1,12 @@
 import { checkAuth, supabaseAsUser } from '@/lib/server/auth';
 import { omdbEnabled, fetchImdbRating } from '@/lib/server/omdb';
 import { imdbDatasetRatings } from '@/lib/server/imdbDataset';
+import { writeChecked } from '@/lib/server/titleWrites';
 import { budapestToday, imdbDue, mcDue } from '@/lib/refreshDue';
 import { afterId, fetchAll } from '@/lib/fetchAll';
 
 export const maxDuration = 60; // az adatfájl letöltése + kicsomagolása néhány másodperc
 const BATCH = 200; // egy kérésben legfeljebb ennyi értékelés (az adatfájlból – nem kér címenként)
-const PARALLEL = 10; // párhuzamos adatbázis-írás
 const MC_BATCH = 25; // egy kérésben legfeljebb ennyi OMDb-kérés (a Metacritic-számhoz)
 const MC_PARALLEL = 5;
 // az app saját OMDb-kerete az utolsó 24 órában (átnézés 3, R20): az OMDb ingyen napi 1000-et ad, a toplisták
@@ -98,25 +98,14 @@ export async function POST(request) {
     );
   }
 
-  // 3. írás – az új updated_at is visszamegy: e nélkül a helyben tárolt lista leírása elavultnak látszana (R29)
-  const updated = [];
-  const entries = [...fields];
+  // 3. írás, egyben
+  let updated = [];
   let writeFailed = false;
-  for (let i = 0; i < entries.length && !writeFailed; i += PARALLEL) {
-    await Promise.all(
-      entries.slice(i, i + PARALLEL).map(async ([id, f]) => {
-        const { data: row, error: updateError } = await db
-          .from('titles')
-          .update(f)
-          .eq('id', id)
-          .select('updated_at')
-          .maybeSingle(); // a közben törölt cím: nincs sora, kimarad (K2.3)
-        if (updateError) {
-          console.error(updateError);
-          writeFailed = true;
-        } else if (row) updated.push({ id, ...f, updated_at: row.updated_at });
-      })
-    );
+  try {
+    updated = await writeChecked(db, [...fields].map(([id, f]) => ({ id, ...f })));
+  } catch (err) {
+    console.error(err);
+    writeFailed = true;
   }
 
   const remaining =

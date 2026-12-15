@@ -1,4 +1,5 @@
 import { checkAuth, supabaseAsUser } from '@/lib/server/auth';
+import { writeChecked } from '@/lib/server/titleWrites';
 import { tmdbFetch } from '@/lib/server/tmdb';
 import { providerIds } from '@/lib/providers';
 import { PROVIDERS_REFRESH_DAYS, PROVIDERS_REFRESH_DONE_DAYS } from '@/lib/refreshDue';
@@ -41,7 +42,7 @@ export async function POST(request) {
     return Response.json({ error: 'Nem sikerült lekérdezni a címeket.' }, { status: 500 });
   }
 
-  const updated = [];
+  const rows = []; // a lekért mezők, címenként
   let failed = false; // pl. a TMDB nem elérhető: most nem próbálkozunk tovább
   for (let i = 0; i < batch.length && !failed; i += PARALLEL) {
     await Promise.all(
@@ -54,22 +55,22 @@ export async function POST(request) {
           } catch (err) {
             if (err.status !== 404) throw err; // a TMDB-n már nincs meg: sehol nem nézhető
           }
-          const fields = { watch_providers: ids, providers_checked_at: new Date().toISOString() };
-          // az új updated_at is visszamegy: e nélkül a helyben tárolt lista leírása elavultnak látszana (R29)
-          const { data: row, error: updateError } = await db
-            .from('titles')
-            .update(fields)
-            .eq('id', t.id)
-            .select('updated_at')
-            .maybeSingle(); // a közben törölt cím: nincs sora, kimarad (K2.3 – a .single() hibája leállította a frissítőt)
-          if (updateError) throw updateError;
-          if (row) updated.push({ id: t.id, ...fields, updated_at: row.updated_at });
+          rows.push({ id: t.id, watch_providers: ids, providers_checked_at: new Date().toISOString() });
         } catch (err) {
           console.error(err);
           failed = true;
         }
       })
     );
+  }
+
+  // az adag egyben íródik (TMDB-hibánál az addig lekértek is)
+  let updated = [];
+  try {
+    updated = await writeChecked(db, rows);
+  } catch (err) {
+    console.error(err);
+    failed = true;
   }
 
   const { count } = await todo(db.from('titles').select('id', { count: 'exact', head: true }));

@@ -1,4 +1,5 @@
 import { checkAuth, supabaseAsUser } from '@/lib/server/auth';
+import { writeChecked } from '@/lib/server/titleWrites';
 import { tmdbFetch, yearOf, pickOverview, pickFacts } from '@/lib/server/tmdb';
 import { budapestToday, detailsDue } from '@/lib/refreshDue';
 import { afterId, fetchAll } from '@/lib/fetchAll';
@@ -77,16 +78,15 @@ export async function POST(request) {
 
   const changedIds = [];
   const goneIds = [];
-  // a nem változott, csak ellenőrzött címek új updated_at-je (R29: e nélkül a helyben tárolt leírás elavultnak látszana)
-  const checked = [];
+  const unchanged = []; // a nem változott, csak ellenőrzött címek – az időbélyegük a végén, egyben íródik
   let failed = false; // pl. a TMDB nem elérhető: most nem próbálkozunk tovább
   for (let i = 0; i < batch.length && !failed; i += PARALLEL) {
     await Promise.all(
       batch.slice(i, i + PARALLEL).map(async (t) => {
         try {
-          const { changed, gone, stamp } = await refreshOne(db, t, genresOf.get(t.id));
+          const { changed, gone, checked_at } = await refreshOne(db, t, genresOf.get(t.id));
           if (changed) changedIds.push(t.id);
-          else if (stamp) checked.push({ id: t.id, ...stamp });
+          else if (checked_at) unchanged.push({ id: t.id, details_checked_at: checked_at });
           if (gone) goneIds.push(t.id);
         } catch (err) {
           console.error(err);
@@ -94,6 +94,14 @@ export async function POST(request) {
         }
       })
     );
+  }
+
+  let checked = [];
+  try {
+    checked = await writeChecked(db, unchanged);
+  } catch (err) {
+    console.error(err);
+    failed = true;
   }
 
   let rows = [];
@@ -114,8 +122,8 @@ export async function POST(request) {
   return Response.json({ updated: rows, checked, remaining: failed ? 0 : batch.remaining });
 }
 
-// egy cím frissítése → { changed: valami változott, gone: a TMDB-n már nincs meg, stamp: { updated_at,
-// details_checked_at } } (a details_checked_at mindig bekerül)
+// egy cím frissítése → { changed: valami változott (a sor a details_checked_at-tel együtt megíródott), gone: a TMDB-n
+// már nincs meg, checked_at: ha nem változott, a hívó írja be details_checked_at-nek }
 async function refreshOne(db, t, genreIds) {
   let data = null;
   try {
@@ -155,18 +163,19 @@ async function refreshOne(db, t, genreIds) {
     if (insError) {
       // a közben törölt cím (az RLS a beszúrást elutasítja) kimarad, nem állítja meg a frissítőt (K2.3)
       const { data: still, error: stillError } = await db.from('titles').select('id').eq('id', t.id).maybeSingle();
-      if (!stillError && !still) return { changed: false, gone: false, stamp: null };
+      if (!stillError && !still) return { changed: false, gone: false };
       throw insError;
     }
   }
 
-  const { data: stamp, error } = await db
+  const checked_at = new Date().toISOString();
+  if (!genresChanged && Object.keys(changes).length === 0) return { changed: false, gone: !data, checked_at };
+  const { data: row, error } = await db
     .from('titles')
-    .update({ ...changes, details_checked_at: new Date().toISOString() })
+    .update({ ...changes, details_checked_at: checked_at })
     .eq('id', t.id)
-    .select('updated_at, details_checked_at')
+    .select('id')
     .maybeSingle(); // a közben törölt cím: nincs sora, kimarad (K2.3 – a .single() hibája leállította a frissítőt)
   if (error) throw error;
-  if (!stamp) return { changed: false, gone: false, stamp: null };
-  return { changed: genresChanged || Object.keys(changes).length > 0, gone: !data, stamp };
+  return { changed: Boolean(row), gone: false };
 }

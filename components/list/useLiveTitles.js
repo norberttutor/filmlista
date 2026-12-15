@@ -11,6 +11,7 @@ import { loadNotifications } from '@/lib/notifications';
 import { useLiveSync } from '@/lib/liveSync';
 import { hasPendingSave, noteLocalWrite, writeMark, writtenSince } from '@/lib/rowSaves';
 import { byName, loadFranchises } from '@/components/list/useListData';
+import { LIST_COLUMNS, loadOverviews, withOverviews } from '@/components/list/overviews';
 
 // az élő szinkron egy kérésben legfeljebb ennyi címet tölt újra (S8)
 const SYNC_CHUNK = 500;
@@ -72,7 +73,14 @@ export function useLiveTitles(enabled, userId, { data, notes, replaceTitle }) {
     // túlnövelné (pl. mentés visszaállításakor a másik gépen)
     for (let i = 0; i < wanted.length; i += SYNC_CHUNK) {
       const part = wanted.slice(i, i + SYNC_CHUNK);
-      const { data, error } = await supabase.from('titles_with_genres').select('*').in('id', part);
+      // a leírás nélkül (a legtöbb jelzés a háttérfrissítők visszhangja); csak az új vagy változott leírás jön külön
+      let { data, error } = await supabase.from('titles_with_genres').select(LIST_COLUMNS).in('id', part);
+      if (!error) {
+        const { rows: filled, missing } = withOverviews(data, titlesRef.current);
+        const texts = missing.length ? await loadOverviews(missing) : { data: new Map(), error: null };
+        error = texts.error;
+        if (!error) data = filled.map((r) => (texts.data.has(r.id) ? { ...r, overview: texts.data.get(r.id) } : r));
+      }
       if (error) {
         console.warn('Élő szinkron: a címek újratöltése sikertelen:', error.message);
         if (!enabledRef.current) return;

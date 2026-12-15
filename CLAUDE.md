@@ -93,7 +93,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   `openDialog`).
 - **Betöltés**: `titles_with_genres` nézet (`loadTitles()`, `fetchAll`) **a leírás (`overview`) nélkül**
   (`LIST_COLUMNS` a `components/list/overviews.js`-ben – **a nézet új oszlopát ide is fel kell venni**). A leírást a
-  helyben meglévő, azonos `updated_at`-ű sorból veszi át, a hiányzókat a háttérben (`fillOverviews`) – a sorban ezért
+  helyben meglévő, azonos `overview_hash`-ű sorból veszi át (nem az `updated_at` dönt – azt a háttérfrissítők pusztán
+  ellenőrzéskor is léptetik), a hiányzókat a háttérben (`fillOverviews`) – a sorban ezért
   átmenetileg nincs `overview` kulcs. Háttérfrissítés csak esedékes címnél (`lib/refreshDue.js`). Csendes újratöltés
   (`reloadKey`; szűrők / lapozás / adatlap marad): visszatéréskor, lehúzásra, élő szinkron újrakapcsolódásakor.
 - **Offline / csak olvasható**: induláskor a helyben tárolt lista (`stale`), a friss a háttérben; a változás 1,5 mp
@@ -353,8 +354,10 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - Háttérfrissítő `POST` route-ok (a felhasználó jogaival, kötegekben, a `Watchlist` hívja betöltéskor): `imdb/refresh`
   (lent), `tmdb/seasons`, `backdrops`, `releases`, `title-collections`, `collection-parts`, `details-refresh`,
   `watch-providers` (megnézendőnél hetente, megnézettnél havonta), `franchises/logos`, `people/refresh`. Szabályok:
-  - **A címet író frissítő az új `updated_at`-et is visszaadja** (a `details-refresh` a csak ellenőrzöttekét is,
-    `checked`) – különben a tárolt leírás elavultnak látszik, és újra letöltődik.
+  - **A címeket a frissítő egyben írja**: `writeChecked()` (`lib/server/titleWrites.js` → `update_titles_checked()`
+    SQL-függvény) – **új írandó mezőt az SQL-függvény listájába is fel kell venni** (ismeretlen mezőnél hibát ad). Az új
+    `updated_at`-et is visszaadja (a `details-refresh` a csak ellenőrzöttekét is, `checked`). Kivétel: `seasons`, és a
+    `details-refresh` változott címei.
   - Az értesítést írók (`collection-parts`, `people/refresh`) **előbb az értesítést, utána az ismerteket írják**, és
     első ellenőrzéskor csak megjegyeznek; le nem tölthető gyűjteményt nem jelölnek ellenőrzöttnek.
   - A `tmdb/seasons` az állapothoz nem nyúl, kivéve az első kitöltést (az évad nélkül kézzel beállított állapot /
@@ -425,7 +428,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   SQL-ben – ha az egyik változik, a másikat is.**
 - `client_errors`: írni csak a `log_client_error()`; Mamánál a gazda naplójába kerül. `imdb_ratings`, `toplists`:
   **közös** gyorsítótár, írni csak a `store_*` függvények; a közös táblákat (`genres` is) a néző nem írhatja.
-- `titles_with_genres` nézet (`security_invoker`): `titles.*` + `status_name` + `genres` + `seasons`. Realtime:
+- `titles_with_genres` nézet (`security_invoker`): `titles.*` + `status_name` + `genres` + `seasons` + `overview_hash`. Realtime:
   `titles`, `title_seasons`, `notifications`, `franchises`.
 - Minden táblán RLS (csak a saját sorok); az `anon` csak olvashat, TRUNCATE senkinek (az új táblákra is így).
 - **Szabályok:**
