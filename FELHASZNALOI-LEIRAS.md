@@ -7,7 +7,7 @@ elolvasni – ugorj oda, ami épp érdekel. Ahol egy képen sok minden van, kis 
 Időről időre frissül, nem minden apró változás után – így előfordulhat, hogy a felület már egy
 kicsit előrébb jár. A nagyobb állomásokat a végén, a **Mérföldkövek** között találod.
 
-Utolsó frissítés: 2026. 11. 15. · Élő oldal: https://filmlista-six.vercel.app/
+Utolsó frissítés: 2026. 12. 19. · Élő oldal: https://filmlista-six.vercel.app/
 
 > Tipp: VS Code-ban a **Ctrl+Shift+V** formázott előnézetben nyitja meg ezt a leírást – így a képek
 > is látszanak.
@@ -47,10 +47,17 @@ is működik (ilyenkor helyben léptet ki, pár másodperc alatt). (Mama a sajá
 fiókjával lép be, és nem a listádat, hanem a saját, egyszerű oldalát látja – lásd
 [10.](#10-mama-jelölések).)
 
-**Jelszó módosítása:** kattints a fejlécben az e-mail-címedre (vagy ⋮ menü → **Jelszó módosítása**).
-Írd be a jelenlegi jelszavadat, aztán kétszer az újat (legalább 8 karakter), és **Jelszó mentése**. Az
-app előbb ellenőrzi a régit, és ha minden rendben, „A jelszavad megváltozott” – bejelentkezve maradsz.
-Elfelejtett jelszót itt nem lehet kérni.
+**Kilépés minden eszközről:** ha egy idegen gépen bent maradtál, ⋮ menü → **Beállítások** → **Fiók** →
+**Kilépés mindenhol…**, és a megerősítés után a **Kilépés mindenhol**. Ezen az eszközön azonnal kilép, a
+többin (számítógép, telefon, bárhol) legfeljebb egy órán belül – utána mindenhol újra be kell lépned.
+Net nélkül nem érhető el.
+
+**Jelszó módosítása:** kattints a fejlécben az e-mail-címedre – ez a Beállítások ablak **Fiók**
+szakaszát nyitja (vagy ⋮ menü → **Beállítások** → **Fiók**). Írd be a jelenlegi jelszavadat, aztán
+kétszer az újat (legalább 8 karakter), és **Jelszó mentése**. Az app előbb ellenőrzi a régit, és ha
+minden rendben: „A jelszavad megváltozott. Legközelebb már az újjal lépj be.” – bejelentkezve maradsz.
+Ha már beírtál új jelszót, az ablak kikattintásra nem zárul be (nehogy elvesszen); amit a böngésző magától
+írt a „Jelenlegi jelszó” mezőbe, az nem tartja nyitva. Elfelejtett jelszót itt nem lehet kérni.
 
 **Legyen saját ablaka!** Az app telepíthető, mintha rendes program lenne:
 - *Számítógépen (Chrome / Edge):* a címsor jobb szélén a „Telepítés” ikon. Utána a Start menüből és
@@ -75,8 +82,9 @@ mutatja; most csak nézelődni lehet. Ha visszajön a net, magától frissül.�
 szűrni, keresni és az adatlapokat nézegetni lehet, módosítani viszont nem: a **Cím hozzáadása** gomb
 és a lista vezérlői halványan, tiltva látszanak, az adatlap mezői fölött pedig ott áll: „Kapcsolat
 nélkül csak nézelődni lehet.” A Hasonló címeknél, a gyűjtemény-ablakban és a Franchise-ok ablakban
-sincs felvétel vagy átnevezés, a ⋮ menüből pedig kimarad a Színészek és rendezők, a Toplisták, az
-IMDb import, a Tömeges import, a Mentések, a Hibák és a Jelszó módosítása. Amint visszajön a net, a
+sincs felvétel vagy átnevezés, a ⋮ menüből kimarad a Színészek és rendezők, a Toplisták és a Hibák, a
+fejlécből a „Döntésre vár” tálca. A Beállítások ablakban, ami net nélkül nem működik (importok, mentések,
+jelszó, ajánlások, értesítések…), az tiltva látszik, és alatta ott áll, miért. Amint visszajön a net, a
 sáv eltűnik, és minden újra a régi. (Ez a borítókra is igaz, amiket már láttál – a listád borítói
 net nélkül is megmaradnak; a még sosem látott képek helyén üres hely lesz.)
 
@@ -99,10 +107,12 @@ akkor csinálja, ha az app látszik, és nincs nyitva ablak – legörgetve a ki
 
 A fejlécben:
 - ① **Cím hozzáadása** – új film vagy sorozat felvétele (lásd [4.](#4-címek-felvétele));
+- előtte, ha van döntésre váró film, a **Döntésre vár** tálca, a számukkal – az ncore-könyvjelzőid
+  és a letöltési mappád új filmjei (lásd [4.](#4-címek-felvétele));
 - ② a **harang** – értesítések új évadokról, megjelenésekről, követett színészekről (lásd
   [11.](#11-értesítések));
-- mellette az e-mail-címed (rákattintva jelszót módosíthatsz – lásd [1.](#1-belépés-és-telepítés))
-  és a **Kilépés**;
+- mellette az e-mail-címed (rákattintva a Beállítások **Fiók** szakasza nyílik: jelszó, kilépés
+  mindenhol – lásd [1.](#1-belépés-és-telepítés)) és a **Kilépés**;
 - ③ a **téma** váltógombja – nap: világos téma, hold: sötét; váltáskor a nap és a hold átfordul
   (lásd lent);
 - ④ a **⋮ További műveletek** menü – a ritkábban kellő dolgok gyűjtőhelye.
@@ -111,15 +121,16 @@ A fejlécben:
 
 A ⋮ menüben minden pont alatt rövid leírás is áll, hogy ne kelljen találgatnod: **A nap filmje**
 (lásd lent), **Statisztika**, **Franchise-ok**, **Színészek és rendezők** (lásd
-[5.](#5-egy-cím-adatlapja-és-szerkesztése)), **Toplisták** (lásd [4.](#4-címek-felvétele)), **IMDb
-import**, **Tömeges import**, **Mentés letöltése**, **Kinézet** (lásd lent), **Mentések**, **Jelszó
-módosítása**, a **Felhasználói leírás** – ez a kézikönyv, az appon belül, egy ablakban (telefonon és
-net nélkül is) –, és ha valami elromlott, a végén a **Hibák** (lásd
+[5.](#5-egy-cím-adatlapja-és-szerkesztése)), **Toplisták** (lásd [4.](#4-címek-felvétele)), a
+**Beállítások** (lásd lent), a **Felhasználói leírás** – ez a kézikönyv, az appon belül, egy ablakban
+(telefonon és net nélkül is) –, és ha valami elromlott, a végén a **Hibák** (lásd
 [14.](#14-mentések-és-adatbiztonság)). Ha egy pont épp nem használható, halványan látszik, és a leírása
 megmondja, miért.
 
 **A nap filmje – ha nem tudod eldönteni, mit nézz:** a ⋮ menü első pontja (vagy a gyorsindító – lásd
-[1.](#1-belépés-és-telepítés)) sorsol neked egy filmet a **letöltött, megnézendő** filmjeid közül.
+[1.](#1-belépés-és-telepítés)) sorsol neked egy filmet a **letöltött, megnézendő** filmjeid közül (ha
+inkább az összes megnézendő filmedből sorsolna: Beállítások → **Ajánlások** → A nap filmje → **Minden
+megnézendő film** – a gombokon az is látszik, most hány film közül választ).
 A borítóik végigpörögnek, és megállnak a nap filmjén; utána az ablak kinő a film adatlapjává (a
 „kevesebb mozgás” beállításnál rögtön az adatlap jön).
 
@@ -150,9 +161,35 @@ világos az alap, és az ő oldalán felirat is van a gombon: „Világos” / �
 
 ![A lista világos témában](docs/kepek/02-vilagos.jpg)
 
-**Kinézet – téma és színek egy helyen** (⋮ menü → **Kinézet**):
+**Beállítások – minden, amit a magad ízlésére állíthatsz** (⋮ menü → **Beállítások**):
 
-<img src="docs/kepek/02-kinezet.jpg" width="420" alt="A Kinézet ablak: fent a Téma (Sötét / Világos / OLED / Videotéka), alatta a Színpár öt gombja színes pöttyökkel">
+![A Beállítások ablak: balra a szakaszok listája, jobbra a Kinézet szakasz – Téma, Színpár soronként a pár színeivel rajzolt mintával, alul a Mozgás](docs/kepek/02-beallitasok.jpg)
+
+Asztalon balra a szakaszok, jobbra a kiválasztott szakasz; telefonon előbb a szakaszok listája (mindegyik
+alatt egy sor, mi van benne), egy koppintással a szakasz, a **‹ Beállítások** gomb (vagy a Vissza / Esc)
+visz vissza a listára. Minden kattintásra rögtön érvényes és mentődik – nincs Mentés gomb. Ami az adott
+helyen nem működik (telefonon, keskeny ablakban, net nélkül, nem Chrome-ban), az nem tűnik el, hanem
+halványan, tiltva látszik, és egy kis ⓘ mellett ott áll, miért. A szakaszok:
+
+| Szakasz | Mi van benne | Hol írja le ez a leírás |
+|---|---|---|
+| **Kinézet** | téma, színpár, animációk | itt, lent |
+| **Lista** | sűrűség, címek egy oldalon, alapszűrő | lent; az alapszűrő: [3.](#3-szűrés-keresés-rendezés) |
+| **Ajánlások** | mit ajánljon a Felfedezés, miből sorsoljon A nap filmje | [4.](#4-címek-felvétele), fent |
+| **Értesítések** | mit jelezzen a harang, fajtánként előzménnyel | [11.](#11-értesítések) |
+| **Letöltési mappa** | a letöltött filmjeid mappájának figyelése | [6.](#6-állapotok-letöltve-értékelések) |
+| **Adatok** | IMDb import, Tömeges import, Mentés letöltése, Mentések, helyben tárolt adatok | [12.](#12-imdb), [4.](#4-címek-felvétele), [14.](#14-mentések-és-adatbiztonság) |
+| **Fiók** | jelszó módosítása, kilépés minden eszközről | [1.](#1-belépés-és-telepítés) |
+| **Névjegy** | a futó változat és a kiadás ideje, adatforrások, a Felhasználói leírás és a Hibák | [17.](#17-honnan-jönnek-az-adatok) |
+
+Ami a kinézettel, a lista méretével jár (téma, színpár, animációk, sűrűség, címek egy oldalon), az
+**eszközönként** külön állítható – más a telefon, más a nagy monitor. Az alapszűrő, az ajánlások és az
+értesítések a **fiókodhoz** tartoznak: minden gépeden ugyanazok.
+
+Az ablak kikattintásra bezárul – kivéve, ha épp megerősítenél valamit, új jelszót írtál be, vagy
+mentés, visszaállítás fut (ilyenkor szakaszt sem lehet váltani, az ablak megbillen).
+
+**Kinézet – téma, színek, mozgás** (Beállítások → **Kinézet**, a fenti kép):
 
 - **Téma:** **Sötét**, **Világos**, **OLED** vagy **Videotéka**. Az **OLED** a sötét még sötétebb
   változata: a háttér tiszta fekete, a panelek szinte feketék, nincs derengés és filmszemcse – OLED
@@ -161,13 +198,29 @@ világos az alap, és az ő oldalán felirat is van a gombon: „Világos” / �
 - **Színpár:** a gombok, a neonfelirat és a saját jelöléseid (csillagok, Mama) színe – öt kimért pár
   közül választhatsz: **Alap** (neon türkiz, lila és borostyán), **Mérgező** (lime és lila),
   **Vaporwave** (rózsaszín, cián és napsárga), **Mélytenger** (elektromos kék, aqua és citrom) és
-  **Zöld + sárga** (neonzöld és neonsárga). Mindegyik jól olvasható sötétben és világosban is; a
-  pöttyök megmutatják a pár színeit. Váltáskor a neonfelirat újra felkapcsol. A videotéka-témának
-  saját színei vannak, ott a színpár nem választható.
-- Az ablak mindig bezárul kikattintásra – itt nincs mit elveszíteni. A választást a böngésző
-  megjegyzi.
+  **Zöld + sárga** (neonzöld és neonsárga). Soronként egy pár: a neve, a színei szavakkal, jobbra
+  pedig egy kis minta, a pár saját színeivel rajzolva – a neonfelirat két csöve, egy gomb, a csillagok és
+  a Mama-jelölés (világos témában a világos változatuk). A kiválasztott soron pipa, a kijelölés
+  váltáskor átsiklik az újra. Mindegyik jól olvasható sötétben és világosban is. Váltáskor a
+  neonfelirat újra felkapcsol. A videotéka-témának saját színei vannak, ott a színpár nem
+  választható.
+- **Mozgás → Animációk: Be / Ki.** Kikapcsolva minden azonnal vált – nincs átmenet, átsikló borító,
+  felvillanó neon. Csak ezen az eszközön. Ha a gépeden (Windows: Akadálymentesség → Vizuális
+  effektusok) be van kapcsolva a „Kevesebb mozgás”, a kapcsoló tiltva, és ezt ki is írja – ilyenkor az
+  app amúgy sem animál.
 
-**Videotéka-téma – egy kis nosztalgia:** a Kinézet ablak **Videotéka** témájával a 90-es évek
+**Lista – sűrűség és lapméret** (Beállítások → **Lista**):
+
+<img src="docs/kepek/02-lista-szakasz.jpg" width="560" alt="A Beállítások Lista szakasza: Sűrűség (Sűrű / Alap / Tágas), Címek egy oldalon (Rácsnézet 2–5 sor, Listanézet 10–30), alatta az Alapszűrő">
+
+- **Sűrűség: Sűrű – Alap – Tágas.** Mennyire szorosan álljanak a címek, a rácsban és a listában is.
+  Sűrűn több kártya fér egy sorba (telefonon 4, Alapban 3, Tágasan 2), és a másodlagos sorok –
+  eredeti cím, műfajok, „Hozzáadva”, a listában a leírás – elmaradnak; az adatlapon persze minden
+  látszik. Az **Alap** a megszokott kinézet.
+- **Címek egy oldalon** – lásd lent, a **Lapozás**-nál.
+- **Alapszűrő** – mi álljon be induláskor és a ↺ gombra (lásd [3.](#3-szűrés-keresés-rendezés)).
+
+**Videotéka-téma – egy kis nosztalgia:** a Kinézet szakasz **Videotéka** témájával a 90-es évek
 tékájába csöppensz. Éjszakai lilás-fekete háttér halvány képcsíkokkal, rózsaszín-sárga neonfelirat,
 a borítók fekete kazettatokban, alul a műfaj nagybetűs „kategóriacímkéje” (AKCIÓ, DRÁMA…), az
 elmúlt héten felvett címeken sárga **ÚJ!** matrica, a saját értékelésed árcédulán („8/10”), az
@@ -179,10 +232,10 @@ egy másik téma választásával lehet, vagy a nap gombbal a világosra. Mama o
 
 **Két nézet, ahogy kedved tartja:**
 - **Lista (táblázat)** – csak széles képernyőn (legalább 1400 px). ⑦ Soronként egy kártyaszerű sor,
-  halványan a film színében, a cím mögött a film jelenetképével: borító, cím (eredeti címmel, évvel,
-  az IMDb-, a Rotten Tomatoes- és a Metacritic-értékkel, műfajokkal), franchise, a TMDB leírása,
-  Letöltve, Állapot, Mama, Saját értékelés és a kuka. Szinte mindent helyben, a sorban át tudsz
-  állítani (lásd
+  halványan a film színében, a cím mögött a film jelenetképével: elöl egy jelölőnégyzet (több cím
+  egyszerre szerkesztéséhez), borító, cím (eredeti címmel, évvel, az IMDb- és a Metacritic-értékkel,
+  műfajokkal), franchise, a TMDB leírása, Letöltve, Állapot, Mama, Saját értékelés és a kuka. Szinte
+  mindent helyben, a sorban át tudsz állítani, akár egyszerre több címen is (lásd
   [5.](#5-egy-cím-adatlapja-és-szerkesztése)).
 - **Rács (borítófal)** – nagy borítók kártyákon. 1400 px alatt mindig ez látszik.
 - A választásodat a böngésző megjegyzi. Váltáskor a borítók egymás után a helyükre siklanak.
@@ -198,17 +251,24 @@ nincs IMDb-azonosító, a TMDB-é), eredeti cím, év, típus, IMDb-érték, mű
 áll: „3. évad · dec. 8.” (ha még nincs dátum: „3. évad · hamarosan”). A **borítóra** kattintva az
 adatlap nyílik.
 
-**Az értékelések színe:** az IMDb-, a Rotten Tomatoes- és a Metacritic-szám a skála színét kapja –
-40 alatt piros, 60 körül sárgás, 80-tól zöld –, így egy pillantásra látod, mennyire jó egy cím. A
-megnézett címeken szürke (rámutatva színes). A kártyán csak az IMDb látszik, a másik kettő a lista
-nézetben és az adatlapon (lásd [12.](#12-imdb)).
+**Az értékelések színe:** az IMDb- és a Metacritic-szám a skála színét kapja – 40 alatt piros, 60
+körül sárgás, 80-tól zöld –, így egy pillantásra látod, mennyire jó egy cím. A megnézett címeken
+szürke (rámutatva színes). A kártyán csak az IMDb látszik, a Metacritic a lista nézetben és az
+adatlapon (lásd [12.](#12-imdb)).
 
-**Lapozás:** lista nézetben oldalanként 10 cím, telefonon és keskenyebb rácsban 25, asztali rácsban
-22 (1440p-n ez soronként 11 kártya, vagyis két szép, teli sor). Széles képernyőn (1400 px-től) – a
-rácsban és a listában is – a lapozó és a lábléc egy közös üvegsávban **mindig az ablak alján** ül: „‹
-Előző 1 2 3 Következő ›”, mellette „1–10. / 29 cím” – így minden oldalon pontosan ugyanott találod.
-Lista és rács között váltva az az oldal jön, amelyiken az addig látott első cím van, szóval nem
-veszted el a fonalat. Ha szűrsz, rendezel vagy keresel, az 1. oldalra ugrik; lapozáskor a lista
+**Lapozás – te döntöd el, mennyi férjen egy oldalra** (Beállítások → **Lista** → Címek egy oldalon):
+- **Rácsnézet:** 2, 3, 4 vagy 5 sor (alapból 2). Hogy egy sorba hány kártya fér, az az ablak
+  szélességétől és a sűrűségtől függ – így az oldal mindig **teli sorokból** áll; a szakasz ki is
+  írja: „Most 12 cím (6 oszlop × 2 sor)”.
+- **Listanézet:** 10, 15, 20 vagy 30 sor (alapból 10).
+- **Telefonon:** 24, 36 vagy 48 cím (alapból 24) – ezek 2, 3 és 4 oszloppal is teli sorokat adnak.
+- Gépenként külön állítod (a telefonon a telefonét, a gépen a gépét). Váltáskor az addig látott első
+  cím a lapon marad.
+
+Széles képernyőn (1400 px-től) – a rácsban és a listában is – a lapozó és a lábléc egy közös
+üvegsávban **mindig az ablak alján** ül: „‹ Előző 1 2 3 Következő ›”, mellette „1–10. / 29 cím” – így
+minden oldalon pontosan ugyanott találod. Lista és rács között váltva az az oldal jön, amelyiken az
+addig látott első cím van, szóval nem veszted el a fonalat. Ha szűrsz, rendezel vagy keresel, az 1. oldalra ugrik; lapozáskor a lista
 tetejére görget, és a kártyák egymás után beúsznak – ahogy az app indulásakor is (munkamenetenként
 egyszer).
 
@@ -266,6 +326,13 @@ nézhetők.
 – Nem letöltött – Összes műfaj – Franchise nélkül (rámutatva ki is írja). Betöltéskor is így indul.
 Ha valamit átállítottál, a ↺ élénk, alapállapotban halvány – így első ránézésre látod, szűrsz-e épp
 valamire.
+
+**Saját alapszűrő:** ha neked más a „rendes” nézet (mondjuk a Sorozatok, vagy a letöltöttek is), állítsd
+be a szűrőket, aztán Beállítások → **Lista** → Alapszűrő → **A mostani szűrők legyenek az alap**. Ettől
+kezdve induláskor és a ↺ után ez áll be – minden eszközödön. A szakaszban címkékként látszik, mi áll be
+most („Saját” vagy „Eredeti”), a **Vissza az eredetire** pedig visszahozza a fenti alapot. Csak
+Filmek vagy Sorozatok lehet, franchise-ra szűrt lista és keresés közben nem menthető (a gomb ilyenkor
+halvány, és megmondja, miért).
 
 ⑨ **Keresés a listán:** a címben, az eredeti címben és a **franchise nevében** keres, és nem zavarja
 a kis- és nagybetű vagy az ékezet („dune” is megtalálja a „Dűne”-t). Több szónál mindegyiknek
@@ -345,18 +412,31 @@ Alatta vízszintes borítósorok: *Most a mozikban* (a fent kiemeltek nélkül, 
 ikonnal (mozi korall, hamarosan indigó, digitális égkék, sorozat zsálya). Egy kattintás („+
 Hozzáadás”), és a listádon van; a **borítóra** kattintva előbb az adatlapját is megnézheted (mint a
 találatoknál). Ami már a listádon van, az ide (és a kiemelt sávba) be sem kerül – csak az újdonságok
-jönnek; amit most veszel fel, az „✓ A listán” jelzéssel a helyén marad. Csak olyan címeket mutat, amelyek valószínűleg **magyar szinkronnal** is elérhetők:
+jönnek; amit most veszel fel, az „✓ A listán” jelzéssel a helyén marad. Alapból csak olyan címeket mutat, amelyek valószínűleg **magyar szinkronnal** is elérhetők:
 Magyarországon megjelent (sorozatnál magyar streamingen fut), angol vagy magyar nyelvű, van magyar
-leírása, és nem dokumentum-, valóság- vagy talkshow. **Animációs** címet az ajánlások (a Felfedezés,
-a kiemelt sáv, a Neked ajánlott és a Hasonló címek) nem kínálnak – keresni persze továbbra is
-lehet rájuk.
+leírása, nem animáció, és nem dokumentum-, valóság- vagy talkshow. Keresni persze mindenre lehet.
+
+**Mit ajánljon a Felfedezés?** Beállítások → **Ajánlások** → Felfedezés – négy Be / Ki kapcsoló:
+- **Csak Magyarországon megjelent címek** (alapból Be) – film: hazai mozi- vagy digitális megjelenés;
+  sorozat: magyar előfizetéses streaming;
+- **Más nyelvű eredeti** (alapból Ki) – nem angol és nem magyar eredeti nyelvű címek (ezeknek
+  ritkábban van szinkronja);
+- **Animációs filmek és sorozatok** (alapból Ki) – rajz- és animációs filmek, animék;
+- **Dokumentum- és valóságműsorok** (alapból Ki) – dokumentumfilm, valóságshow, talkshow, hírek,
+  szappanopera.
+
+A Felfedezés sorai és a kiemelt sáv a következő megnyitáskor már ezek szerint válogatnak; ha eltértél az
+alaptól, a **Vissza az alapra** visszaállítja. A beállítás a fiókodhoz tartozik, minden gépeden érvényes.
+A Neked ajánlott, a Hasonló címek, a Toplisták és a kereső nem követi (animációt a Neked ajánlott és a
+Hasonló címek sem kínál).
 
 ![A „Neked ajánlott” sor: a 8+ értékeléseid alapján ajánlott filmek borítói](docs/kepek/04-neked-ajanlott.jpg)
 
 **Neked ajánlott** – az utolsó sor csak rólad szól: azokhoz a címekhez keres hasonlókat, amelyeket
 legalább **8 csillagra** értékeltél (a legjobbakhoz, azon belül a legutóbb látottakhoz). Elöl az áll,
 amit több kedvencedhez is ajánl a TMDB – az nagy eséllyel betalál. Ami már a listádon van, kimarad. Itt
-a magyar megjelenést nem szűri (az alcím is jelzi). Ha még nincs 8+ értékelésed, ez a sor nem látszik.
+a Felfedezés szabályai (pl. a magyar megjelenés) nem érvényesek – az alcím is jelzi. Ha még nincs 8+
+értékelésed, ez a sor nem látszik.
 
 **Nem érdekel:** ha egy ajánlott cím hidegen hagy, mutass a borítójára – a jobb felső sarkában
 megjelenik egy **×** (telefonon mindig látszik). Rákattintva összemegy, a sor többi tagja odacsúszik a
@@ -376,6 +456,36 @@ megkérdezi: „„…” – a Mátrix franchise-ba tartozik?” → **Hozzáre
 hozzá, csak felajánlja. Ha egyszerre több ilyen film kerül fel (pl. tömeges importtal), egy sávban
 szól („N új film egy franchise-odba tartozik” → **Megnézés**), és a Franchise-ok ablakban egyben
 elintézheted őket (lásd [9.](#9-franchise-ok-és-gyűjtemények)).
+
+**Döntésre vár – amit az ncore-on megjelöltél:** ha az ncore-on egy filmet a **„Filmlista”
+könyvjelző-csoportodba** teszel, az app a következő megnyitáskor (és ha legalább 10 percig a háttérben
+volt, visszatéréskor) beolvassa, a feltöltés nevéből kiolvassa a címet és az évet, és megkeresi a
+filmet a TMDB-n. A fejlécben, a harang előtt ilyenkor tálca-ikon jelenik meg a döntésre váró filmek
+számával.
+
+![A „Döntésre vár” tálca kinyitva: soronként borító, cím, „Nem ez?”, év · Film · IMDb · mikor jelölted, jobbra „Érdekel” és „Nem érdekel”](docs/kepek/04-dontesre-var.jpg)
+
+- Kinyitva soronként: borító, cím, év · Film / Sorozat · IMDb · mikor jelölted meg. A címre vagy a
+  borítóra kattintva az adatlapja nyílik (előnézetként, mint a keresőből).
+- **Érdekel** – a film felkerül a listádra (a borító a fejléc számához repül). **Nem érdekel** – a
+  sor eltűnik, és a film az elrejtett ajánlások közé kerül, mint a Felfedezésben (alul
+  **Visszavonás**, ha elkattintottad).
+- Egy film több változatban (más minőség, más nyelv) is csak egyszer szerepel – nem a feltöltésről,
+  hanem a filmről döntesz; egy sorozat részeiből a sorozat jön, egyszer. Ami már a listádon van, vagy
+  amire korábban „Nem érdekel”-t mondtál, be sem kerül. Ha a filmet máshonnan veszed fel, a tálcáról
+  is lekerül – és ha később törlöd a listáról, akkor sem jön vissza.
+- Ha a TMDB-n nem találta: „Nem találtam a TMDB-n” → **Keresés** (a Cím hozzáadása panel a névvel
+  nyílik) vagy **Elvetés**.
+- **Nem ez?** – ha rossz filmet talált (például egy azonos című másikat), a cím sorának jobb szélén a
+  **Nem ez?** a sor alatt választót nyit: „Melyik film ez?” – a TMDB-találatok borítóval (a mostani
+  „most ez” jelzéssel), és egy kereső, ha egyik sem az. A választott film a rossz helyére kerül
+  „javítva” jelöléssel, és ott döntesz róla (nem kerül rögtön a listádra); ha korábban „Nem érdekel”-t
+  mondtál rá, az feloldódik. Az app megjegyzi a javítást: ha ugyanez a cím és év újra feltöltődik,
+  már a jó filmet hozza.
+- Ha mindenről döntöttél, a tálca eltűnik a fejlécből. Az app az ncore-ra nem lép be, és ott semmit
+  nem töröl – a könyvjelzőidet magad takaríthatod. Net nélkül a tálca nem látszik.
+- Ha a letöltési mappád figyelése be van kapcsolva, a tálcán egy második szakasz is van: **A mappából**
+  (lásd [6.](#6-állapotok-letöltve-értékelések)); ilyenkor a szám a kettő összege.
 
 **Toplisták – a legjobbak, egy helyen** (⋮ menü → **Toplisták**):
 
@@ -397,7 +507,9 @@ elintézheted őket (lásd [9.](#9-franchise-ok-és-gyűjtemények)).
 - Az ablak megjegyzi, melyik listát nézted utoljára. A listák hetente frissülnek; az első
   összeállítás fél percig is eltarthat. Net nélkül a menüpont nem látszik.
 
-**Tömeges import – ha sok címed van egyszerre** (⋮ menü, csak széles képernyőn):
+**Tömeges import – ha sok címed van egyszerre** (Beállítások → **Adatok** → Tömeges import →
+**Megnyitás…**; csak legalább 1400 px széles ablakban – keskenyebben tiltva látszik). Indításkor a
+Beállítások bezárul, az import saját ablakban fut:
 1. Írd be soronként egy címet, legfeljebb 150-et. Ha a sor végére évszámot írsz, pontosabb lesz a
    találat (pl. „Dűne 2021” vagy „A sötét lovag (2008)”); az ismétlődő sorok csak egyszer
    számítanak.
@@ -426,12 +538,11 @@ Cím hozzáadása találataiból és a Felfedezésből nyílik (lásd [4.](#4-c�
 - a cím végén kis kerek **Cím másolása** gomb: egy kattintás, és a cím a vágólapon van („Másolva”) –
   jól jön, ha valahol rá akarsz keresni. Ha a böngésző nem engedi a másolást, kijelöli a címet
   („Kijelölve – Ctrl+C”). Telefonon nincs ilyen gomb;
-- ② az **adatsor**: év · Film / Sorozat · játékidő („2 ó 47 p”) · IMDb · RT · MC. Sorozatnál a
+- ② az **adatsor**: év · Film / Sorozat · játékidő („2 ó 47 p”) · IMDb · MC. Sorozatnál a
   játékidő helyett a legutóbbi rész hossza („~56 p / rész”), előtte pedig szavakkal, hol tart a
   sorozat: „Folytatódik · eddig 2 évad”, „Befejeződött · 5 évad”, „Elkaszálták az 1. évad után” vagy
-  „Készül”. Az RT (Rotten Tomatoes – „92%”: ennyi kritikus ajánlja) és az MC (Metacritic – a
-  kritikusok pontszámainak átlaga, 100-ból) csak ott áll, ahol van ilyen adat; mindhárom szám a
-  skála színével (lásd [12.](#12-imdb));
+  „Készül”. Az MC (Metacritic – a kritikusok pontszámainak átlaga, 100-ból) csak ott áll, ahol van
+  ilyen adat; mindkét szám a skála színével (lásd [12.](#12-imdb));
 - ③ **Hol nézhető?** – a magyarországi streamingszolgáltatók logói, ahol a cím előfizetéssel
   (Netflix, HBO Max, Disney Plus, SkyShowtime…) vagy ingyen nézhető; asztalon a bal oszlopban,
   keskenyebben az „Előzetes megnézése” fölött. A logóra mutatva kiírja a szolgáltató nevét.
@@ -534,6 +645,30 @@ Minden **azonnal mentődik**; ha valami hiba van, visszaáll az előző érték.
 nélkül lekerül a cím – 8 másodpercig **Visszavonás**. Véglegesen csak ezután törlődik (ha közben
 bezárod az oldalt, a cím megmarad).
 
+**Több cím egyszerre – tömeges szerkesztés** (lista nézetben, asztalon):
+
+![Tömeges szerkesztés: a listában három sor kijelölve, alul a lebegő sáv – „3 kijelölve”, Állapot, Letöltve, Franchise, Mama, Törlés](docs/kepek/05-tomeges.jpg)
+
+- Minden sor elején jelölőnégyzet. Kattints egyre, aztán **Shift**-tel egy másikra, és a kettő
+  között mind kijelölődik. A fejléc jelölőnégyzete az egész oldalt jelöli ki.
+- Amint valami ki van jelölve, alul lebegő sáv jelenik meg: „**3** kijelölve”, mellette **Állapot**,
+  **Letöltve**, **Franchise**, **Mama** és **Törlés**. A szűrők közben a helyükön maradnak, nyugodtan
+  szűkítheted a listát.
+- Ha az egész oldal ki van jelölve, de a szűrőnek több találata is van, a sáv felajánlja: **Mind a N
+  találat kijelölése** (és vissza: **Csak az oldal (N)**). Részleges kijelölésnél: **Mind
+  kijelölése**.
+- Egy gombra kattintva felfelé nyíló menü jön a lehetőségekkel; mindegyik mellett, hány kijelölt cím
+  áll most így. Választáskor egyszerre mentődik mind, alul sáv mondja meg, mi történt („**5 cím**:
+  Megnézve”), és ott a **Visszavonás**. A kijelölés megmarad, így rögtön állíthatsz rajtuk mást is.
+- Sorozatoknál: a **Megnézve** az összes megjelent évadot megnézettre állítja, az **Abbahagyva** csak
+  sorozatra választható; az évados sorozatok többi állapota és a Letöltve kimarad (hiszen azok az
+  évadokból számolódnak) – a sáv megmondja, hány maradt ki és miért. A **Mama** csak franchise nélküli
+  filmeknél jelölhető.
+- **Törlés:** a sáv rákérdez („Törlöd a kijelölt **N címet**? 8 mp-ig visszavonható.”) → **Törlés**, és
+  egy közös **Visszavonás** sáv jön.
+- A sáv bal szélén az **×** (vagy az **Esc**) megszünteti a kijelölést. Rácsban és telefonon nincs
+  tömeges szerkesztés; net nélkül sem.
+
 ## 6. Állapotok, letöltve, értékelések
 
 **Állapotok – hol tartasz egy címmel:**
@@ -558,6 +693,43 @@ kikapcsol). Amikor egy cím **Megnézve** lesz, a jelölés magától lekerül �
 tartanod. (Ha utána mégis újra bejelölöd, megmarad.) Ha letöltöttnek jelölsz egy címet, a kártyán a
 „Letöltve” jelvény lecsúszik a helyére (az adatlapról jelölve a bezáráskor).
 
+**Letöltési mappa – a Letöltve magától frissül** (Beállítások → **Letöltési mappa**; számítógépen,
+Chrome-ban): ha megmondod, melyik mappába töltöd le a filmjeidet, az app figyeli – filmenként egy
+almappát vár, ahogy az ncore-ról letöltöd.
+
+<img src="docs/kepek/06-letoltesi-mappa.jpg" width="560" alt="A Beállítások Letöltési mappa szakasza: a figyelt mappa neve, „Másik mappa”, Állapot: mikor ellenőrizte, hány filmmappa, ebből mennyi van a listádon és mennyi vár döntésre, alatta „Ellenőrzés most” és „Figyelés kikapcsolása”">
+
+- **Beállítás:** **Mappa kiválasztása**, és a böngésző egyszer engedélyt kér az olvasásához. A szakasz
+  utána mutatja a figyelt mappát (**Másik mappa** – váltás), és hogy mikor nézte meg utoljára: „Ellenőrizve:
+  … (az app megnyitásakor) · 42 filmmappa · 38 a listádon · 2 döntésre vár”. **Ellenőrzés most** – ha
+  nem akarsz várni; **Figyelés kikapcsolása** – megerősítés után a mappát elfelejti, a függő kérdések
+  eltűnnek, a Letöltve jelölések maradnak.
+- Az app megnyitásakor (és ha legalább 10 percig a háttérben volt) megnézi a mappát, és **csak a
+  változásra** reagál: ha kézzel levetted egy filmről a Letöltve jelölést, nem teszi vissza; megnézett
+  vagy abbahagyott címhez nem nyúl.
+- **Új mappa, és a film biztosan a listádon van** (cím és év egyezik): magától **Letöltve** lesz.
+  Alul sáv szól róla („Letöltve jelölve: **Dűne: Második rész** – megjelent a mappádban.”)
+  **Visszavonás**-sal, és a harangba is kerül egy bejegyzés (lásd [11.](#11-értesítések)). A
+  legelső ellenőrzésnél csak egy közös sáv jön („**12 film** Letöltve jelölve – megvannak a letöltési
+  mappádban.”).
+- **Minden más kérdés – magától soha nem dönt:** ezek a **Döntésre vár** tálca (lásd
+  [4.](#4-címek-felvétele)) **A mappából** szakaszába kerülnek, a mappa nevével:
+  - *bizonytalan találat* (pl. a mappa nevében nincs év) – „ez az?” → **Igen, letöltve** vagy **Nem
+    ez** (ez a választót nyitja; abban az **Egyik sem** elveti a kérdést);
+  - *új a mappában, nincs a listádon* → **Felvétel letöltöttként** vagy **Kihagyás**; itt is van
+    **Nem ez?**, ha rossz filmet talált;
+  - *a TMDB-n nem találta* → **Keresés** vagy **Elvetés**;
+  - *eltűnt a mappából – megnézted?* → **Megnéztem** (a film Megnézve lesz; ha még nincs
+    értékelése, a helyén rögtön kérdezi, hogy tetszett: csillagok, vagy **Később**), **Csak töröltem**
+    (a Letöltve lekerül) vagy **Hagyd** (minden marad).
+- Ha egyszerre sok film tűnik el (pl. a lemezt nem csatlakoztattad), nem kérdez egyenként, csak egyszer:
+  „N film tűnt el egyszerre” → **Kérdezz rá egyenként** vagy **Hagyd**. Üres mappánál nem csinál semmit.
+- A sorozatok mappáit kihagyja (ott évadonként jelölsz).
+- Csak azon a gépen figyel, ahol beállítottad – a Letöltve jelölés persze mindenhol látszik. Telefonon,
+  más böngészőben és net nélkül a szakasz tiltva, magyarázattal. Ha a böngésző egyszer elfelejtené az
+  engedélyt, magától nem kérdez: a ⋮ menü **Beállítások** pontja szól („A letöltési mappához … engedély
+  kell – kattints ide”), és a szakaszban az **Engedély kérése** gombbal pótolhatod.
+
 **Saját értékelés:** 1–10 csillag, borostyánszínnel. Ugyanarra a csillagra újra kattintva (vagy az
 adatlapon a „Törlés” linkkel) törlődik. Billentyűzettel a nyilak csak mutatják, hová kerülne, és az
 **Enter** (vagy a Szóköz) menti; a **Delete** törli.
@@ -569,8 +741,8 @@ láttam** gombbal veszed fel), alul felbukkan egy borostyánszínű sáv csillag
 már értékelted is. Ha most nincs kedved hozzá: **Később**. (Az alsó sávok fajtájuk szerint színesek:
 a törlésé piros, kuka ikonnal, a „Hogy tetszett?” borostyán, csillaggal, a többi türkiz.)
 
-**IMDb-, Rotten Tomatoes- és Metacritic-értékelés:** „IMDb 8,0”, „RT 92%”, „MC 79” jelvény, a szám
-a skála színével (rámutatva a magyarázat) – lásd [12.](#12-imdb).
+**IMDb- és Metacritic-értékelés:** „IMDb 8,0”, „MC 79” jelvény, a szám a skála színével (rámutatva a
+magyarázat) – lásd [12.](#12-imdb).
 
 ## 7. Sorozatok és évadok
 
@@ -851,6 +1023,8 @@ kis ikonja van a borító sarkán:
   új főszerepét (filmjét) jelentették be; a borító sarkában a színész kerek fotója, kattintva a film
   előnézete nyílik (lásd [5.](#5-egy-cím-adatlapja-és-szerkesztése)). Az app hetente néz körül, és
   csak a dátummal bejelentett filmekről szól.
+- „Letöltve – megjelent a letöltési mappádban” (égkék, mappa pipával) – a letöltési mappa figyelése
+  magától letöltöttnek jelölt egy filmet (lásd [6.](#6-állapotok-letöltve-értékelések))
 
 Kinyitáskor mind olvasottá válik. Egy értesítésre kattintva a cím adatlapja nyílik. Kívülre
 kattintva vagy Esc-re bezárul.
@@ -860,29 +1034,41 @@ sorra mutatsz; telefonon mindig), ① a fejlécben az **Összes törlése** pedi
 értesítést. Mindkettő után alul ott a **Visszavonás**, ha elkattintottad. A törölt értesítés nem jön
 vissza – kivéve, ha Mama egy filmre újra „Érdekel”-t mond.
 
+**Mit jelezzen a harang?** Beállítások → **Értesítések**: a fenti fajták egyenként, saját színű
+ikonnal, rövid leírással és **Be / Ki** kapcsolóval. Kikapcsolva a harang nem mutatja az adott fajtát
+– az app a háttérben továbbra is gyűjti, és ha visszakapcsolod, a közben jöttek nem zúdulnak a harangba
+(olvasottként kerülnek be). Fajtánként az **Előzmény (N)** lenyitja az utolsó ötöt – a törölteket is,
+„· törölve” jelzéssel –, így kikapcsolva is megnézheted, mi jött. A beállítás a fiókodhoz tartozik,
+minden gépeden érvényes; net nélkül nem módosítható.
+
 **Értesítősáv alul középen:** rövid üzenetek, pl. „Visszavonás” a törlés után (piros, kuka ikonnal),
 vagy a „Hogy tetszett?” (borostyán, csillaggal). 8 másodperc után eltűnik (a fogyó csík mutatja,
 mennyi ideje van még); ha rámutatsz, megáll; a × gombbal azonnal bezárható.
 
 ## 12. IMDb
 
-**IMDb-értékelés magától:** minden címnél „IMDb 8,0” jelvény; az app kéthetente frissíti. Rendezhetsz
-is szerinte („Legjobb IMDb-értékelés”). Rámutatva: „IMDb-értékelés: 8,0 (123 456 szavazat)”.
+**IMDb-értékelés magától:** minden címnél „IMDb 8,0” jelvény. Rendezhetsz is szerinte („Legjobb
+IMDb-értékelés”). Rámutatva: „IMDb-értékelés: 8,0 (123 456 szavazat)”. Az érték az **IMDb saját,
+naponta frissülő adatfájljából** jön, így a friss filmeknél is pontos (nem ragad le a megjelenés utáni
+első napok számánál, és nem marad hónapokig üres). Frissítés: a még értékelés nélküli és a fél éven
+belül megjelent címeknél naponta, a még meg nem jelenteknél hetente, a többinél kéthetente. A
+Toplisták és a „Döntésre vár” tálca is ebből dolgozik.
 
-**A kritikusok is szóhoz jutnak:** az IMDb mellett – ahol van ilyen adat – a **Rotten Tomatoes**
-(„RT 92%”: a kritikusok 92%-a ajánlja) és a **Metacritic** („MC 79”: a kritikusok pontszámainak
-átlaga, 100-ból). Sorozatoknál gyakran nincs, ilyenkor egyszerűen nem látszik. Az adatlapon és a
-lista nézetben jelenik meg; a kártyán (és Mama oldalán) csak az IMDb. Mindhárom szám a skála színét
-kapja: 40 alatt piros, 60 körül sárgás, 80-tól zöld, közte átmenettel. Az IMDb-vel együtt frissül, és
-a Mentés letöltése CSV-jébe is bekerül.
+**A kritikusok is szóhoz jutnak:** az IMDb mellett – ahol van ilyen adat – a **Metacritic** („MC 79”:
+a kritikusok pontszámainak átlaga, 100-ból). Sorozatoknál gyakran nincs, ilyenkor egyszerűen nem
+látszik. Az adatlapon és a lista nézetben jelenik meg; a kártyán (és Mama oldalán) csak az IMDb.
+Mindkét szám a skála színét kapja: 40 alatt piros, 60 körül sárgás, 80-tól zöld, közte átmenettel. A
+Metacritic az OMDb-ről jön, kéthetente frissül, és a Mentés letöltése CSV-jébe is bekerül. (A Rotten
+Tomatoes-értéket az OMDb már nem adja, ezért kikerült az appból.)
 
-**⋮ menü → IMDb import** – ha az IMDb-n is vezetted a dolgaidat, nem kell újra begépelned.
-(Asztalon és tableten; telefonon nincs, mert ott a CSV-fájlt nem lehet kényelmesen kiválasztani.)
-Az IMDb két exportját fogadja, és magától rájön, melyiket adtad meg.
+**IMDb import** (Beállítások → **Adatok** → IMDb import → **Importálás…**) – ha az IMDb-n is vezetted a
+dolgaidat, nem kell újra begépelned. (Számítógépen és tableten; telefonon tiltva, mert ott a CSV-fájlt
+nem lehet kényelmesen kiválasztani.) Indításkor a Beállítások bezárul, és a fájlválasztó nyílik. Az
+IMDb két exportját fogadja, és magától rájön, melyiket adtad meg.
 
 **A saját IMDb-csillagaid átvétele:**
 1. Az IMDb-n a saját értékeléseid oldalán (*Your Ratings*) töltsd le az exportot (CSV-fájl).
-2. Az appban: ⋮ → IMDb import → válaszd ki a fájlt.
+2. Az appban: Beállítások → Adatok → IMDb import → válaszd ki a fájlt.
 3. Összefoglalót kapsz: hány értékelés van a fájlban, és ebből mi változik a listádon.
 4. **Értékelések beírása.**
 
@@ -893,7 +1079,7 @@ felülírja a sajátot, az állapot nem változik, új cím nem kerül fel.
 
 **Az IMDb-figyelőlistád (Watchlist) átvétele:**
 1. Az IMDb-n a figyelőlistád oldalán töltsd le az exportot (CSV-fájl).
-2. Az appban: ⋮ → IMDb import → válaszd ki a fájlt.
+2. Az appban: Beállítások → Adatok → IMDb import → válaszd ki a fájlt.
 3. Az app megmutatja, hány cím van a fájlban, ebből mennyi van már a listádon, és mennyi az új; az
    újakat megkeresi a TMDB-n (címenként egy pillanat).
 4. Az új címek listája borítóval, magyar címmel, évvel, típussal – alapból mind kipipálva; amelyik
@@ -912,6 +1098,8 @@ mindegyik saját, halk színnel (a havi oszlopok közül a mostani hónapé telj
 sávjai a franchise saját színében):
 - Megnézve az utolsó 12 hónapban
 - Havonta megnézett címek (oszlopdiagram, a megnézés napja alapján – lásd [6.](#6-állapotok-letöltve-értékelések))
+- **Legutóbb megnézett filmek** – az öt legutóbbi (sorozatok nélkül) borítóval, a megnézés napjával
+  és a saját értékeléseddel („8/10”, vagy „Nincs értékelve”)
 - Műfajok a listán (a műfajszínekkel)
 - Értékelések (saját és IMDb-átlag – kiderül, szigorúbb vagy-e az IMDb-nél)
 - **Kedvenc műfajaid** – a saját csillagaid átlaga műfajonként, a legjobb öt; a „8,8 · 6” azt jelenti:
@@ -929,17 +1117,20 @@ sávjai a franchise saját színében):
 A listádra többszörösen vigyázunk, nem kell izgulnod miatta.
 
 **Automatikus heti mentés:** hétfőnként hajnalban mentés készül a listádról (címek, franchise-ok,
-évadok, értesítések, nézési sorrendek, elrejtett ajánlások); a 8 hétnél régebbiek törlődnek. (A 2026.
-10. 06. előtti mentések nézési sorrend nélkül állnak vissza.)
+évadok, értesítések, nézési sorrendek, elrejtett ajánlások, a fiókod beállításai – alapszűrő,
+ajánlások, értesítések); a 8 hétnél régebbiek törlődnek. (A 2026. 10. 06. előtti mentések nézési
+sorrend nélkül, a 2026. 12. 19. előttiek a mostani beállításaid megtartásával állnak vissza.)
 
-![A Mentések ablak: egy „Kézi” mentés 35 címmel, „Visszaállítás” és „Mentés most” gomb](docs/kepek/14-mentesek.jpg)
+![A Beállítások Adatok szakasza: Importálás és letöltés (IMDb import, Tömeges import, Mentés letöltése), alatta a Mentések listája „Visszaállítás” gombokkal és „Mentés most”, legalul „Ezen az eszközön”](docs/kepek/14-mentesek.jpg)
 
-**⋮ menü → Mentések:**
+**Beállítások → Adatok → Mentések:**
 - a mentések listája: dátum, fajta (*Heti* / *Kézi* / *Visszaállítás előtt* / *Feltöltött*), címek
   száma;
 - **Mentés most** – azonnali mentés (pl. egy nagyobb átrendezés előtt, a biztonság kedvéért);
-- **Visszaállítás** – megerősítés után a lista a mentés állapotára áll vissza. Előtte a mostani
-  állapotról is mentés készül („Visszaállítás előtt”), így még a visszaállítás is visszacsinálható.
+- **Visszaállítás** – megerősítés után („A listád (most N cím) helyére ez a mentés kerül…”) a lista a
+  mentés állapotára áll vissza. Előtte a mostani állapotról is mentés készül („Visszaállítás előtt”),
+  így még a visszaállítás is visszacsinálható. Mentés és visszaállítás közben az ablak nem zárható,
+  és szakaszt sem lehet váltani.
 
 **Külső másolat:** hetente egy másolat a GitHubra is kerül (56 napig őrzi). Ha valaha az egész
 adatbázis elveszne, ebből Claude vissza tudja tölteni a „Mentések” közé („Feltöltött”), és onnan a
@@ -950,19 +1141,32 @@ app a böngészőben megőrzi a legutóbb látott listádat. Ez csak egy másola
 módosítások mindig az adatbázisba mennek. **Kilépéskor** a másolat törlődik, így egy közös gépen
 sem marad ott a listád.
 
-**Mentés letöltése** (⋮ menü, csak széles képernyőn): a teljes lista egyetlen CSV-fájlban, ami
-Excelben dupla kattintással szépen megnyílik – típus, cím, év, állapot, letöltve, dátum,
-értékelések (a Rotten Tomatoes és a Metacritic is), Mama, franchise, műfajok, évadok, hozzáadás
-dátuma, IMDb / TMDB azonosító.
+**Ezen az eszközön** (Beállítások → **Adatok**, legalul): megmutatja, mennyi helyet foglal az app ezen
+a gépen / telefonon – a lista net nélküli másolata (hány cím) és a tárolt képek. Az **Ürítés…** a
+megerősítés után ezeket törli, és az app újratölt; minden a netről jön be újra. A listádat, a
+beállításaidat és a belépést nem érinti. Akkor jó, ha valami furcsán ragad, vagy kevés a hely a
+telefonon. Net nélkül tiltva (ürítés után semmi nem jönne be).
 
-**Hibák – ha valami elromlott** (⋮ menü, csak akkor látszik, ha van mit mutatni): ha a böngészőben
-valami hibára fut – nálad vagy Mamánál –, az app feljegyzi. A menüpont mellett az olvasatlanok száma
+**Mentés letöltése** (Beállítások → **Adatok** → Mentés letöltése → **Letöltés**; csak legalább
+1400 px széles ablakban): a teljes lista egyetlen CSV-fájlban, ami Excelben dupla kattintással szépen
+megnyílik – típus, cím, év, állapot, letöltve, dátum, értékelések (a Metacritic is), Mama, franchise,
+műfajok, évadok, hozzáadás dátuma, IMDb / TMDB azonosító. A letöltés után a Beállítások nyitva marad.
+
+**Hibák – ha valami elromlott** (⋮ menü, csak akkor látszik, ha van mit mutatni; a Beállítások
+**Névjegy** szakaszából is nyílik): ha a böngészőben valami hibára fut – nálad vagy Mamánál –, az app
+feljegyzi. A menüpont mellett az olvasatlanok száma
 („Hibák (2)”). Az ablakban soronként a hiba fajtája („Váratlan hiba”, „Sikertelen mentés /
 betöltés”…), „Új” és „Mamánál” jelölés, hányszor és mikor fordult elő, a **Részletek** alatt pedig
 minden, ami a javításhoz kell. A **Másolás** a teljes leírást a vágólapra teszi – így
 továbbküldheted Claude-nak; **Törlés** soronként, alul **Összes másolása** és **Összes törlése**
 (megerősítéssel). Az ismétlődő hiba egy sorban, darabszámmal áll; a 30 napja nem ismétlődöttek
 maguktól törlődnek. A hálózati hibák (pl. net nélkül) nem kerülnek ide.
+
+**Ha egy adatforrás megváltozik:** az app gépenként naponta egyszer, néhány próbacímen megnézi, hogy a
+TMDB, az OMDb és az IMDb adatfájlja még mindent megad-e, amire épít (magyar leírás, borító, műfajok,
+játékidő, megjelenés, szolgáltatók, szereplők, évadok, IMDb-, Metacritic-érték). Ha valami eltűnt, a
+Hibák közé „Külső adatforrás változott” sor kerül – így nem csak hetek múlva derül ki, hogy egy adat
+csendben elmaradt. Ezt is továbbküldheted Claude-nak.
 
 ## 15. Telefonon
 
@@ -973,7 +1177,9 @@ maguktól törlődnek. A hálózati hibák (pl. net nélkül) nem kerülnek ide.
 </p>
 
 Zsebben is ugyanaz a lista, csak a képernyőhöz igazítva (640 px alatt):
-- **3 kártya egy sorban**, kisebb betűkkel; a „Letöltve” jelvény csak ikon, mellette Mama „M”-je.
+- **3 kártya egy sorban** (Sűrű beállításnál 4, Tágasnál 2 – lásd
+  [2.](#2-a-lista-nézetek-és-lapozás)), kisebb betűkkel; a „Letöltve” jelvény csak ikon, mellette Mama
+  „M”-je. Egy oldalon alapból 24 cím (Beállítások → Lista: 24 / 36 / 48).
 - ① **Szűrők összecsukva:** „Szűrők” gomb, ② mellette a beállított szűrők **címkeként** (pl.
   „Filmek”, „Megnézendő ×”, „Nem letöltött ×”, „Franchise nélkül ×”) – a **×** egy koppintással
   leveszi az adott szűrőt (Összes / Mind lesz), ha pedig eltértél az alapállapottól, a sor végén ott a
@@ -989,7 +1195,7 @@ Zsebben is ugyanaz a lista, csak a képernyőhöz igazítva (640 px alatt):
 - **Vissza-gesztus / Vissza gomb:** a nyitott ablakot vagy menüt zárja, az adatlapon a lapokat
   lépteti vissza (film → színész → film) – nem lép ki az appból.
 - **Minden ablak alsó lap** – az adatlap (jobb oldali kép) és a többi is (Statisztika, Toplisták,
-  Franchise-ok, Mentések…): alulról felcsúszik, legfeljebb a képernyő nagy részét foglalja el, a
+  Franchise-ok, Beállítások…): alulról felcsúszik, legfeljebb a képernyő nagy részét foglalja el, a
   tetején fogantyú – lefelé húzva bezárul. „Bezárás” gomb itt nincs. Ha épp nem zárható (pl. beírt
   jelszó, megerősítés), a lap visszaugrik. (Mama adatlapja a saját ×-ét és fogantyúját tartotta meg.)
 - Az adatlapon fent a jelenetkép, a kép aljára úszik a kis borító, mellette a cím. A jelenetkép
@@ -998,8 +1204,13 @@ Zsebben is ugyanaz a lista, csak a képernyőhöz igazítva (640 px alatt):
 - Az állapotszűrő és a Letöltés itt lenyíló a gombsor helyett; a lapozó csak nyilakkal. A **Hol
   nézhető?** lenyílóban a szolgáltatók előtt ott a logójuk; összecsukott szűrőknél a címkéje „Hol: …”.
 - A Felfedezés kiemelt sávjában ujjal húzva lapozhatsz; a kép fent, a szöveg alatta van.
-- **Telefonon nincs:** lista nézet, Tömeges import, Mentés letöltése (ezek 1400 px-től érhetők el), az
-  IMDb import (tableten már megvan) és az adatlapon a Cím másolása gomb.
+- **Beállítások telefonon:** előbb a szakaszok listája, mindegyik alatt egy sor, mi van benne; egy
+  koppintás, és a szakasz tölti ki a lapot. Fent a **‹ Beállítások** (vagy a vissza-gesztus) visz vissza
+  a listára. A fejléc e-mail-címe rögtön a Fiók szakaszt nyitja.
+- **Telefonon nincs:** lista nézet és vele a tömeges szerkesztés, Tömeges import, Mentés letöltése
+  (ezek 1400 px-től érhetők el), az IMDb import (tableten már megvan), a letöltési mappa figyelése
+  (számítógépen, Chrome-ban) és az adatlapon a Cím másolása gomb. A Beállításokban ezek tiltva
+  látszanak, a magyarázattal.
 
 ## 16. Billentyűzet, kényelmi apróságok
 
@@ -1009,9 +1220,9 @@ Zsebben is ugyanaz a lista, csak a képernyőhöz igazítva (640 px alatt):
   vagy menüt zárja, nem lép ki az appból (lásd [5.](#5-egy-cím-adatlapja-és-szerkesztése)).
 - **Kikattintás:** asztalon (és tableten) elég az ablak mellé, a sötét háttérre kattintani, és
   bezárul bármelyik ablak – az adatlap, a Statisztika, a Franchise-ok, a gyűjtemény-ablak, a
-  Színészek és rendezők, a Toplisták, a Mentések, a Hibák, a Jelszó módosítása (üresen), a Kinézet és
-  a Felhasználói leírás. Nem zárul be, amíg valamit szerkesztesz, megerősítesz vagy épp felveszel benne
-  (pl. átnevezés, visszaállítás megerősítése, mentés folyamatban) – ilyenkor megbillen. Telefonon a
+  Színészek és rendezők, a Toplisták, a Beállítások, a Hibák és a Felhasználói leírás. Nem zárul be,
+  amíg valamit szerkesztesz, megerősítesz vagy épp felveszel benne (pl. átnevezés, visszaállítás
+  megerősítése, beírt új jelszó, mentés folyamatban) – ilyenkor megbillen. Telefonon a
   lehúzás / Esc / Vissza zár. Az importablakok (Tömeges import, IMDb import) kikattintásra nem
   zárnak – nehogy egy félrekattintás elvigye a begépelt listádat; ott a **Bezárás** gomb.
 - A **⋮ menüben**, a **franchise-** és a **műfajszűrőben** nyilakkal, Home / End-del lehet lépkedni,
@@ -1025,7 +1236,11 @@ Zsebben is ugyanaz a lista, csak a képernyőhöz igazítva (640 px alatt):
 - **Gyorsabb adatlap:** ha egérrel egy kártyán vagy soron állsz egy pillanatig, az app előre betölti
   az adatlap adatait – kattintásra azonnal ott vannak.
 - **Kevesebb mozgás:** ha a Windowsban / telefonon be van kapcsolva az „animációk csökkentése”, az
-  app minden animációt kikapcsol (a fejléc ilyenkor egyből csukódik, nem fokozatosan).
+  app minden animációt kikapcsol (a fejléc ilyenkor egyből csukódik, nem fokozatosan). Ugyanezt
+  kérheted csak az appra, gépenként is: Beállítások → Kinézet → Mozgás → Animációk: **Ki** (lásd
+  [2.](#2-a-lista-nézetek-és-lapozás)).
+- **Tömeges szerkesztésnél** (lista nézet) a **Shift**+kattintás a két jelölőnégyzet közötti sorokat
+  is kijelöli, az **Esc** megszünteti a kijelölést (lásd [5.](#5-egy-cím-adatlapja-és-szerkesztése)).
 - Windows nagy kontrasztú módjában a rendszer saját vezérlői látszanak.
 
 ## 17. Honnan jönnek az adatok?
@@ -1034,9 +1249,14 @@ Zsebben is ugyanaz a lista, csak a képernyőhöz igazítva (640 px alatt):
   műfajok, évadok, megjelenési dátumok, előzetesek, szereplők és színészek adatai, ajánlások,
   franchise-logók és -gyűjtemények. A címek adatai havonta frissülnek innen (lásd
   [2.](#2-a-lista-nézetek-és-lapozás)). A lap alján ott a kötelező forrásmegjelölés (a TMDB-é, az
-  OMDb-é és a JustWatch-é).
-- **OMDb** – az IMDb-, a Rotten Tomatoes- és a Metacritic-értékelések (ha épp nem elérhető, az app
-  értékelés nélkül is működik).
+  IMDb-é, az OMDb-é és a JustWatch-é); részletesebben a Beállítások **Névjegy** szakaszában, a futó
+  változat számával és a kiadás idejével együtt.
+- **IMDb** – az értékelések az IMDb naponta frissülő, nem üzleti célra szabadon használható
+  adatfájljából (lásd [12.](#12-imdb)).
+- **OMDb** – a Metacritic-pontszám, és felvételkor az első IMDb-érték (ha épp nem elérhető, az app
+  e nélkül is működik).
+- **ncore** – a „Filmlista” könyvjelző-csoportod hírcsatornája a „Döntésre vár” tálcához (csak a
+  szerver olvassa, a titkos címe sehol nem látszik – lásd [4.](#4-címek-felvétele)).
 - **JustWatch** (a TMDB-n keresztül) – a „Hol nézhető?” szolgáltatói adatai, az adatlapon és a
   szűrőben is (lásd [3.](#3-szűrés-keresés-rendezés)).
 - **A magyar szinkron** a TMDB-n nem szerepel, ezért a Felfedezés csak közelítés (lásd
@@ -1054,6 +1274,13 @@ finomítások nem szerepelnek itt; a fenti témák mindig a mostani állapotot �
 
 | Dátum | Mi jelent meg |
 |---|---|
+| 2026. 12. 19. | Beállítások ablak: Kinézet (színpárok mintával, animációk ki-be), Lista (sűrűség, címek egy oldalon, saját alapszűrő), Ajánlások, Értesítések, Adatok, Fiók (kilépés minden eszközről), Névjegy ([2.](#2-a-lista-nézetek-és-lapozás), [3.](#3-szűrés-keresés-rendezés), [4.](#4-címek-felvétele), [11.](#11-értesítések), [14.](#14-mentések-és-adatbiztonság)). |
+| 2026. 12. 13. | „Nem ez?” – rossz párosítás javítása a „Döntésre vár” tálcán ([4.](#4-címek-felvétele)). |
+| 2026. 12. 11. | IMDb-értékelés az IMDb napi adatfájljából – a friss filmeknél is pontos ([12.](#12-imdb)). |
+| 2026. 12. 05. | Letöltési mappa figyelése: magától „Letöltve”, „Megnézted?” az eltűnt filmekre ([6.](#6-állapotok-letöltve-értékelések)). |
+| 2026. 12. 01. | Külső adatforrások figyelése a Hibák között; a Rotten Tomatoes kikerült, mert az OMDb már nem adja ([14.](#14-mentések-és-adatbiztonság), [12.](#12-imdb)). |
+| 2026. 11. 28. | „Döntésre vár”: az ncore-könyvjelzőid filmjei a fejlécben ([4.](#4-címek-felvétele)). |
+| 2026. 11. 16. | Tömeges szerkesztés a lista nézetben ([5.](#5-egy-cím-adatlapja-és-szerkesztése)). |
 | 2026. 11. 15. | „Hol nézhető?” szűrő ([3.](#3-szűrés-keresés-rendezés)); cím másolása az adatlapon ([5.](#5-egy-cím-adatlapja-és-szerkesztése)). |
 | 2026. 11. 14. | A nap filmje; OLED fekete téma ([2.](#2-a-lista-nézetek-és-lapozás)). |
 | 2026. 10. 28. | Kinézet ablak öt választható színpárral ([2.](#2-a-lista-nézetek-és-lapozás)). |
