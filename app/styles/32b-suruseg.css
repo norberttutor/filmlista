@@ -1,0 +1,108 @@
+/* ---------- A fő lista sűrűsége (terv-3 156.4) ----------
+   Sűrű – Alap – Tágas a rácsban és a listanézetben (Beállítások → Lista; lib/density.js). Az Alap a 12-boritofal.css,
+   a 32-lablec.css és a 14-soros-nezet.css szabálya, változatlanul – itt csak a <html data-density> (Sűrű / Tágas)
+   értékkészlete és az ezekből számoló szabályok. Új fokozat = egy új értékkészlet. A betűméret nem változik (kivéve a
+   telefonos kártyacímet), a letöltött képméret sem (w342 / w185). A becsült oszlopszám (components/list/useGridColumns.js)
+   ezekkel a kártyaszélességekkel és résekkel számol – ha itt változnak, ott is. */
+:root[data-density='suru'] {
+  --d-card: 120px; /* rács, 641–1399 px: a borító legkisebb szélessége (Alap: 150px) */
+  --d-gap: 1.75rem 0.9rem;
+  --d-card-wide: 150px; /* rács, ≥ 1400 px (Alap: 185px) – 2560 px-en 14 oszlop */
+  --d-gap-wide: 1.1rem 1rem;
+  --d-phone-cols: 4; /* telefon (Alap: 3) */
+  --d-phone-gap: 1.1rem 0.45rem;
+  --d-phone-title: 0.78rem;
+  --d-thumb: 3.9rem; /* listanézet: a kis borító szélessége (Alap: 6.25rem) */
+  --d-thumb-gap: 1rem;
+  --d-row-space: 0.35rem; /* sorköz (Alap: 0.7rem) */
+  --d-row-pad: 0.4rem; /* a cellák függőleges belső tere (Alap: 0.75rem) */
+}
+
+:root[data-density='tagas'] {
+  --d-card: 190px;
+  --d-gap: 2.5rem 1.6rem;
+  --d-card-wide: 235px; /* 2560 px-en 9 oszlop */
+  --d-gap-wide: 2rem 1.75rem;
+  --d-phone-cols: 2;
+  --d-phone-gap: 1.8rem 0.9rem;
+  --d-phone-title: 0.95rem;
+  --d-thumb: 7.6rem;
+  --d-thumb-gap: 1.5rem;
+  --d-row-space: 1.1rem;
+  --d-row-pad: 1.1rem;
+}
+
+/* ---------- rács ---------- */
+@media (min-width: 641px) and (max-width: 1399px) {
+  :root[data-density] .grid {
+    grid-template-columns: repeat(auto-fill, minmax(var(--d-card), 1fr));
+    gap: var(--d-gap);
+  }
+}
+
+@media (min-width: 1400px) {
+  :root[data-density] .grid {
+    grid-template-columns: repeat(auto-fill, minmax(var(--d-card-wide), 1fr));
+    gap: var(--d-gap-wide);
+  }
+}
+
+@media (max-width: 640px) {
+  :root[data-density] .grid {
+    grid-template-columns: repeat(var(--d-phone-cols), minmax(0, 1fr));
+    gap: var(--d-phone-gap);
+  }
+
+  :root[data-density] .card h3 {
+    font-size: var(--d-phone-title);
+  }
+
+  /* tágasan (2 oszlop) a kártya másodlagos sorai is nagyobbak */
+  :root[data-density='tagas'] .card :is(.original, .meta, .genres, .card-franchise) {
+    font-size: 0.78rem;
+  }
+}
+
+/* sűrűn a kártyán a másodlagos sorok elmaradnak (eredeti cím, műfajok, „Hozzáadva”) – az adatlapon minden látszik */
+:root[data-density='suru'] .card :is(.original, .genres, .added) {
+  display: none;
+}
+
+/* ---------- listanézet (≥ 1400 px) ---------- */
+:root[data-density] .titles-table {
+  border-spacing: 0 var(--d-row-space);
+}
+
+:root[data-density] .titles-table tbody td {
+  padding-block: var(--d-row-pad);
+}
+
+:root[data-density] .row-title {
+  grid-template-columns: var(--d-thumb) minmax(0, 1fr);
+  column-gap: var(--d-thumb-gap);
+}
+
+:root[data-density] .row-title .thumb {
+  width: var(--d-thumb);
+}
+
+/* az állapotpálca a borító magasságához igazodik (Alap: 6.25rem → 9rem) */
+:root[data-density] .titles-table td:first-child::before {
+  height: calc(var(--d-thumb) * 1.44);
+}
+
+/* sűrűn elmarad az eredeti cím, a leírás és a „Hozzáadva” (a franchise marad); ha a sorban csak a „Hozzáadva” volt, a
+   sor is */
+:root[data-density='suru'] :is(.row-overview, .row-text .original, .row-added .added) {
+  display: none;
+}
+
+:root[data-density='suru'] .row-added:not(:has(> :not(.added))) {
+  display: none;
+}
+
+/* tágasan a leírás három sorban */
+:root[data-density='tagas'] .row-overview {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}

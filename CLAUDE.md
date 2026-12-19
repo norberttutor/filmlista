@@ -79,7 +79,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - Választás felhasználónként (`filmlista-tema:<userId>`); alapból Mama világos, más sötét; a boot-szkript és a
   belépési oldal az utoljára használtat (`filmlista-tema`), a megosztott oldal a `prefers-color-scheme`-et veszi. A
   nap / hold gomb OLED-ből világosra, onnan sötétre vált; OLED és téka csak a Beállítások Kinézet szakaszából.
-- **Beállítások ablak** (`SettingsDialog`, ⋮ menü; szakaszai `components/settings/`: Kinézet, Lista – lapméret –, Letöltési mappa, Adatok
+- **Beállítások ablak** (`SettingsDialog`, ⋮ menü; szakaszai `components/settings/`: Kinézet, Lista – sűrűség, lapméret –, Letöltési mappa, Adatok
   – importok, CSV, Mentések –, Fiók – jelszó; a fejléc e-mail-címe a Fiókot nyitja). Asztalon a szakaszlista balra,
   telefonon lista → szakasz (a Vissza / Esc a szakaszból a listára lép). Ami itt nem működik (telefon, keskeny ablak,
   net nélkül, más böngésző), az **tiltva látszik, magyarázattal** (`Why` / `Unavailable` / `ActionRow`), nem tűnik el.
@@ -133,6 +133,10 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - Nézetek: ≥ 1400 px-en lista (`TitleTable`) | rács (`filmlista-nezet`), alatta mindig rács. Lapozás: a Beállítások Lista
   szakaszából (`lib/pageSize.js`, eszközönként): rács sorok × a mért oszlopszám (`useGridColumns` – a becslése a rács
   CSS-ével egyezzen), asztali lista sorok, telefon címek; az oldal első címét jegyzi (lapméret-váltáskor is).
+- **Sűrűség** (Sűrű – Alap – Tágas, `lib/density.js`, eszközönként; `<html data-density>`, a boot-szkript is állítja):
+  a fokozatok értékkészlete és szabályai a `32b-suruseg.css`-ben, **mind `:root[data-density]` alatt** (az Alap a
+  rács / lista alapszabálya, jelző nélkül). Új fokozat = új értékkészlet (+ `useGridColumns` `SIZES`). A letöltött
+  képméret nem változik.
 - **`kept`**: a most szerkesztett sor a szűrés változásáig a helyén marad, akkor is, ha már nem illik a szűrőbe.
 - **Törlés visszavonással** (`requestDelete`): azonnal lekerül, 8 mp „Visszavonás”; az adatbázisból csak lejáratkor
   / ×-re törlődik. Nyitott ablak fölötti adatlapból a sáv az ablakok bezárásáig vár (`afterDialogs`). Mentés

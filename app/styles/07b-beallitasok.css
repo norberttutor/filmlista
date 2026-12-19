@@ -192,6 +192,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* a sűrűség gombjaiban kis ábra a felirat előtt */
+.settings-density > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.settings-density svg {
+  flex: none;
+}
+
 /* művelet-sor (Adatok): ikon | név + leírás | gomb; a sarkok: 34-squircle.css */
 .settings-actions {
   display: grid;

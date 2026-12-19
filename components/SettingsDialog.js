@@ -17,7 +17,7 @@ const PHONE_QUERY = '(max-width: 640px)';
 // szakaszlistában), icon (MoreMenu ICONS), Body ({ ctx, guard }) }
 const SECTIONS = [
   { id: 'appearance', label: 'Kinézet', description: () => 'Téma és színpár', icon: 'palette', Body: AppearanceSection },
-  { id: 'list', label: 'Lista', description: () => 'Címek egy oldalon', icon: 'rows', Body: ListSection },
+  { id: 'list', label: 'Lista', description: () => 'Sűrűség, címek egy oldalon', icon: 'rows', Body: ListSection },
   {
     id: 'folder',
     label: 'Letöltési mappa',

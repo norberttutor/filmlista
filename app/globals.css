@@ -38,6 +38,7 @@
 @import './styles/30-adatlap-mezok.css'; /* adatlap: két oszlop, előnézet, előzetes, vezérlősáv */
 @import './styles/31-megosztott.css'; /* megosztott nézési sorrend */
 @import './styles/32-lablec.css'; /* lábléc */
+@import './styles/32b-suruseg.css'; /* a fő lista sűrűsége (Beállítások → Lista) */
 @import './styles/33-hangulatszin.css'; /* hangulatszín */
 @import './styles/34-squircle.css'; /* squircle sarkok */
 @import './styles/35-teka-felulet.css'; /* videotéka-téma – felület */
