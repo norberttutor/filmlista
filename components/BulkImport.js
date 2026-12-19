@@ -39,7 +39,7 @@ function Candidate({ c, name, checked, onPick }) {
 // "Tömeges import" (asztali nézetben): soronként beillesztett címek keresése a TMDB-n, a
 // biztos találatok előre kijelölve, a bizonytalanoknál Norbi választ, a listán lévők
 // kimaradnak; utána egyenként felveszi őket (mint a "Hozzáadás a listához").
-// A fejléc ⋮ menüjéből nyílik: ref.current.open()
+// A Beállítások Adatok szakaszából (és az üres lista gombjáról) nyílik: ref.current.open()
 export default function BulkImport({ existingKeys, onAdded, ref }) {
   const dialogRef = useRef(null);
   const [text, setText] = useState('');

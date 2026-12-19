@@ -1,23 +1,32 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useBackdropClose } from '@/lib/useBackdropClose';
+import { nudgeDialog, useBackdropClose } from '@/lib/useBackdropClose';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import DialogClose from '@/components/DialogClose';
-import { ICONS } from '@/components/MoreMenu';
 import AppearanceSection from '@/components/settings/AppearanceSection';
+import FolderSection from '@/components/settings/FolderSection';
+import DataSection from '@/components/settings/DataSection';
+import AccountSection from '@/components/settings/AccountSection';
+import { Icon } from '@/components/settings/parts';
 
 const PHONE_QUERY = '(max-width: 640px)';
 
-// A szakaszok sorrendben (terv-3 156): a többi (Lista, Letöltési mappa, Adatok, Fiók) a következő lépésekben költözik ide.
-// Egy szakasz: { id, label, description (telefonon a szakaszlistában), icon (MoreMenu ICONS), Body }
-const SECTIONS = [{ id: 'appearance', label: 'Kinézet', description: 'Téma és színpár', icon: 'palette', Body: AppearanceSection }];
-
-const Icon = ({ name }) => (
-  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {ICONS[name]}
-  </svg>
-);
+// A szakaszok sorrendben (terv-3 156; a Lista a 156.3-ban jön). Egy szakasz: { id, label, description(ctx) (telefonon a
+// szakaszlistában), icon (MoreMenu ICONS), Body ({ ctx, guard }) }
+const SECTIONS = [
+  { id: 'appearance', label: 'Kinézet', description: () => 'Téma és színpár', icon: 'palette', Body: AppearanceSection },
+  {
+    id: 'folder',
+    label: 'Letöltési mappa',
+    description: ({ folder }) =>
+      folder.handle && folder.permission !== 'granted' ? 'Engedély kell az olvasásához' : 'A letöltött filmek figyelése',
+    icon: 'folder',
+    Body: FolderSection,
+  },
+  { id: 'data', label: 'Adatok', description: () => 'Importok, CSV-mentés, mentések', icon: 'data', Body: DataSection },
+  { id: 'account', label: 'Fiók', description: () => 'Jelszó módosítása', icon: 'user', Body: AccountSection },
+];
 
 const Chevron = ({ back }) => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -28,19 +37,30 @@ const Chevron = ({ back }) => (
 // Beállítások (terv-3 156, a ⋮ menüből; látványterv – Norbi választása: „A”, 2026-12-19,
 // https://claude.ai/artifact/LkW9TzPENQReYRuDLotTpw). Asztalon bal oldalt a szakaszlista, jobbra a kiválasztott szakasz;
 // telefonon alsó lap: előbb a szakaszok (rövid leírással), egy érintéssel a szakasz, a „‹ Beállítások” gomb / Esc / a
-// Vissza (Androidon a gesztus is) visszalép a listára. A beállítások kattintásra érvényesek és mentődnek, ezért az
-// ablak kikattintásra mindig bezárul (bevitel, megerősítés a későbbi szakaszokkal jöhet – akkor canClose kell).
-export default function SettingsDialog({ onClose, initialSection = 'appearance' }) {
+// Vissza (Androidon a gesztus is) visszalép a listára. A beállítások kattintásra érvényesek és mentődnek; a szakasz a
+// guard ref-en jelzi, ha az ablak nem zárható kikattintásra / „Bezárás”-ra (megerősítés, beírt jelszó – canClose), vagy
+// semmivel, és a szakasz sem váltható (mentés, visszaállítás, mappaváltás folyamatban – busy). A szakaszváltás a szakasz
+// állapotát eldobja (a félig beírt jelszót is).
+// section: a nyitáskor mutatott szakasz (pl. a fejléc e-mail-címéről a Fiók – telefonon akkor rögtön a szakasz);
+// context: a szakaszok adatai a Watchlistből ({ folder, readOnly, isDesktop, titles, franchiseName, imdbImport,
+// bulkImport, email, onRestored })
+export default function SettingsDialog({ onClose, section: initialSection = null, context }) {
   const dialogRef = useRef(null);
   const headingRef = useRef(null);
   const navRefs = useRef({});
+  const guard = useRef({});
   const phone = useMediaQuery(PHONE_QUERY);
-  const [sectionId, setSectionId] = useState(initialSection);
-  const [step, setStep] = useState('list'); // csak telefonon: 'list' | 'section'
-  const closing = { onClose: () => dialogRef.current.close() };
+  const [sectionId, setSectionId] = useState(initialSection ?? SECTIONS[0].id);
+  const [step, setStep] = useState(initialSection ? 'section' : 'list'); // csak telefonon: 'list' | 'section'
+  const busy = () => Boolean(guard.current.busy);
+  const closing = {
+    onClose: () => dialogRef.current.close(),
+    canClose: () => !busy() && (guard.current.canClose?.() ?? true),
+  };
   const backdrop = useBackdropClose(dialogRef, closing);
   const section = SECTIONS.find((s) => s.id === sectionId) ?? SECTIONS[0];
   const inSection = phone && step === 'section';
+  const ctx = { ...context, phone, isOpen: () => Boolean(dialogRef.current?.open), close: () => dialogRef.current?.close() };
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -48,13 +68,16 @@ export default function SettingsDialog({ onClose, initialSection = 'appearance' 
     headingRef.current?.focus();
   }, []);
 
+  // folyamatban lévő mentés alatt a szakasz nem váltható (az ablak megbillen)
   function openSection(id) {
+    if (id !== sectionId && busy()) return nudgeDialog(dialogRef.current);
     setSectionId(id);
     if (phone) setStep('section');
   }
 
   // telefonon a szakaszból vissza a szakaszlistára (a fókusz a lenti effektben a szakasz gombjára kerül)
   function toList() {
+    if (busy()) return nudgeDialog(dialogRef.current);
     setStep('list');
   }
 
@@ -78,6 +101,7 @@ export default function SettingsDialog({ onClose, initialSection = 'appearance' 
       const d = dialogRef.current;
       if (e.key !== 'Escape' || e.defaultPrevented || !d?.open) return;
       if (document.activeElement !== document.body && !d.contains(document.activeElement)) return;
+      if (busy()) return; // mentés közben a szakasz useHoldEscape-je nyeli el
       e.preventDefault();
       toList();
     };
@@ -96,7 +120,8 @@ export default function SettingsDialog({ onClose, initialSection = 'appearance' 
       data-section={section.id}
       // a Vissza gomb (és Androidon a vissza-gesztus) „cancel”-t küld: a szakaszból a listára lép
       onCancel={(e) => {
-        if (inSection) {
+        if (busy()) e.preventDefault();
+        else if (inSection) {
           e.preventDefault();
           toList();
         }
@@ -129,7 +154,7 @@ export default function SettingsDialog({ onClose, initialSection = 'appearance' 
                   >
                     <Icon name={s.icon} />
                     <span className="settings-nav-label">{s.label}</span>
-                    <span className="settings-nav-desc">{s.description}</span>
+                    <span className="settings-nav-desc">{s.description(ctx)}</span>
                     <span className="settings-nav-go">
                       <Chevron />
                     </span>
@@ -142,7 +167,7 @@ export default function SettingsDialog({ onClose, initialSection = 'appearance' 
 
         {(!phone || inSection) && (
           <div className="settings-panel" role="region" aria-label={section.label}>
-            <Body />
+            <Body key={section.id} ctx={ctx} guard={guard} />
           </div>
         )}
       </div>

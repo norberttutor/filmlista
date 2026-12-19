@@ -13,8 +13,9 @@
     grid-template-rows: auto 1fr;
     gap: 1.4rem 2rem;
     align-content: start;
-    /* szakaszváltáskor az ablak ne ugráljon: a legmagasabb szakasz magassága (újabb szakasznál újramérni) */
-    min-height: min(26rem, calc(100dvh - 9rem));
+    /* szakaszváltáskor az ablak ne ugráljon: a legmagasabb szakasz, az Adatok magassága (sok mentéssel – a lista ott
+       görgethető, 22-mentesek.css; mérve 1440 / 1600 / 2560 px-en: 773 px); újabb szakasznál újramérni */
+    min-height: min(48.5rem, calc(100dvh - 7rem));
   }
 
   .settings-body > h2 {
@@ -156,5 +157,95 @@
     gap: 0.3rem;
     justify-self: start;
     margin-bottom: -0.3rem;
+  }
+}
+
+/* ---------- a szakaszok közös elemei (components/settings/parts.js) ---------- */
+
+/* művelet-sor (Adatok): ikon | név + leírás | gomb; a sarkok: 34-squircle.css */
+.settings-actions {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.settings-action {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding: 0.85rem 1rem;
+  background: rgb(var(--tint) / 0.025);
+  border: 1px solid rgb(var(--tint) / 0.08);
+  border-radius: 20px;
+}
+
+.settings-action-ico {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  color: var(--muted);
+  background: rgb(var(--tint) / 0.06);
+  border-radius: 50%;
+}
+
+.settings-action-text {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.settings-action-text b {
+  font-weight: 600;
+}
+
+.settings-action > button {
+  white-space: nowrap;
+}
+
+/* tiltott pont: látszik, a magyarázat mondja meg, miért (a gomb aria-disabled – a fókusz rajta maradhat) */
+.settings-action[aria-disabled='true'] .settings-action-text b,
+.settings-action[aria-disabled='true'] > .settings-action-ico {
+  opacity: 0.55;
+}
+
+.settings-action > button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.settings-action > button[aria-disabled='true']:hover {
+  background-color: transparent;
+}
+
+.settings-why {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.settings-why svg {
+  flex: none;
+}
+
+/* egy egész rész, ami itt nem érhető el (szaggatott keret) */
+.settings-unavailable {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+  border: 1px dashed rgb(var(--tint) / 0.16);
+  border-radius: 20px;
+}
+
+@media (max-width: 640px) {
+  .settings-action {
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .settings-action > button {
+    grid-column: 2;
+    justify-self: start;
   }
 }

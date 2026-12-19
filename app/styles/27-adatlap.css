@@ -95,9 +95,7 @@
   }
 
   .import-dialog,
-  .backups-dialog,
-  .errors-dialog,
-  .password-dialog {
+  .errors-dialog {
     --close-top: 1.2rem;
     --close-right: 1.5rem;
   }

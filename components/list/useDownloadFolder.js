@@ -311,7 +311,7 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [ready, handle, permission]);
 
-  // --- a mappa kiválasztása, engedély, kikapcsolás (a ⋮ „Letöltési mappa” ablakból) ---
+  // --- a mappa kiválasztása, engedély, kikapcsolás (a Beállítások „Letöltési mappa” szakaszából) ---
 
   async function choose() {
     const picked = await pickFolder();

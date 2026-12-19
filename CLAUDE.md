@@ -79,8 +79,14 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - Választás felhasználónként (`filmlista-tema:<userId>`); alapból Mama világos, más sötét; a boot-szkript és a
   belépési oldal az utoljára használtat (`filmlista-tema`), a megosztott oldal a `prefers-color-scheme`-et veszi. A
   nap / hold gomb OLED-ből világosra, onnan sötétre vált; OLED és téka csak a Beállítások Kinézet szakaszából.
-- **Beállítások ablak** (`SettingsDialog`, ⋮ menü; szakaszai `components/settings/`, asztalon a szakaszlista balra,
-  telefonon lista → szakasz, a Vissza / Esc a szakaszból a listára lép). **Kinézet** szakasz: téma + színpár. A
+- **Beállítások ablak** (`SettingsDialog`, ⋮ menü; szakaszai `components/settings/`: Kinézet, Letöltési mappa, Adatok
+  – importok, CSV, Mentések –, Fiók – jelszó; a fejléc e-mail-címe a Fiókot nyitja). Asztalon a szakaszlista balra,
+  telefonon lista → szakasz (a Vissza / Esc a szakaszból a listára lép). Ami itt nem működik (telefon, keskeny ablak,
+  net nélkül, más böngésző), az **tiltva látszik, magyarázattal** (`Why` / `Unavailable` / `ActionRow`), nem tűnik el.
+  A szakasz a `guard` ref-en (`useSectionGuard`) jelzi, ha az ablak nem zárható (`canClose`) vagy mentés fut (`busy`:
+  semmi nem zár, szakasz sem váltható); a szakaszváltás a szakasz állapotát eldobja. Import indításakor a Beállítások
+  bezárul. Az ablak magassága szakaszváltáskor nem változik (`min-height` a legmagasabb, az Adatok szerint – új
+  szakasznál újramérni). **Kinézet** szakasz: téma + színpár. A
   színpár a `--accent`, `--neon-2`, `--accent-2` együtt (`PALETTES` a `lib/theme.js`-ben, `<html data-pal>`,
   felhasználónként `filmlista-szinpar:<userId>`; a megosztott oldalon nincs; téka mellett nem érvényes). Színek:
   `02b-szinparok.css`. **Hex értékű új `--accent`-függő tokennél (mint a `--chevron-accent`) a párokba is kell
@@ -99,7 +105,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   átmenetileg nincs `overview` kulcs. Háttérfrissítés csak esedékes címnél (`lib/refreshDue.js`). Csendes újratöltés
   (`reloadKey`; szűrők / lapozás / adatlap marad): visszatéréskor, lehúzásra, élő szinkron újrakapcsolódásakor.
 - **Offline / csak olvasható**: induláskor a helyben tárolt lista (`stale`), a friss a háttérben; a változás 1,5 mp
-  után helyben is mentődik. `readOnly` (tárolt lista vagy nincs net): az írási menüpontok kimaradnak (`ONLINE_ONLY`),
+  után helyben is mentődik. `readOnly` (tárolt lista vagy nincs net): az írási menüpontok kimaradnak (`ONLINE_ONLY`; a Beállításokban tiltva),
   az adatlap mezői tiltva (`Lock`). **Új írási gombnál a `readOnly`-t is kezeld** (a „Visszavonás” is). A fejléc „Cím
   hozzáadása” gombja tiltva a helyén marad (eltűnve a fejléc másként törne, a lista megugrana; a tesztek az írható
   listát az engedélyezett gombon ismerik fel). `main[data-list]`: `loading` | `stale` | `live` (a tesztek erre
@@ -222,8 +228,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   rejti el; a választott „Nem érdekel”-t feloldja. ncore: `POST /api/ncore/repoint` (a film minden döntésre váró
   feltöltése), és a szinkron az azonos kinyert cím + év új feltöltésénél a javított filmet veszi (`corrected_at`). A tálca a letöltési mappa kérdéseit is mutatja (egy lista két
   szakasszal; csak ncore-ral szakaszcím nélkül); a szám a kettő összege.
-- **Letöltési mappa** (`components/list/useDownloadFolder.js`, `lib/downloadFolder.js`, `lib/folderName.js`; ⋮
-  „Letöltési mappa” → `DownloadFolderDialog`, mappa nélkül rögtön a választó): asztali Chrome-ban (File System Access
+- **Letöltési mappa** (`components/list/useDownloadFolder.js`, `lib/downloadFolder.js`, `lib/folderName.js`;
+  Beállítások → `FolderSection`): asztali Chrome-ban (File System Access
   API) a kiválasztott mappa almappái, filmenként egy (a mappa IndexedDB-ben, felhasználónként, eszközönként).
   Megnyitáskor és ≥ 10 perc rejtés után; **csak a változásra reagál** (új / eltűnt mappa – a kézzel levett
   „Letöltve” nem kerül vissza; megnézett / abbahagyott címhez nem nyúl). Biztos találat (a listán, cím + év ±1) →
@@ -231,7 +237,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   A többi (év nélküli / bizonytalan, listán nem lévő – `POST /api/folder/match`, a TMDB-n nem talált, eltűnt →
   „Megnézted?”) kérdés a tálcán; **automatikusan soha**. Sorozatmappa (évadjelölés) kimarad. Üres mappa → semmi;
   tömeges eltűnés (`isMassGone`) → egy kérdés, addig jelenlévőnek számít. Másik mappa / kikapcsolás: a sorok
-  törlődnek. Elveszett engedélynél magától nem kérdez (az ablakban „Engedély kérése”). Teszt: ál-mappa
+  törlődnek. Elveszett engedélynél magától nem kérdez (a szakaszban „Engedély kérése”; a ⋮ „Beállítások” pontja szól, és
+  ezt a szakaszt nyitja). Teszt: ál-mappa
   (`window.showDirectoryPicker`; a nem tárolható mappát az app a munkamenet végéig a memóriában tartja).
 - Felvételkor a borító a fejléc számához repül (`lib/flyPoster.js`). **„✓ A listán” mindenhol
   `components/OnList.js`** (a tesztek a szöveget keresik; a pipa egy `.tick` span).
@@ -271,12 +278,12 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - **Külső források figyelése** (`lib/sourceCheck.js`, `/api/sources/check`, `lib/server/sourceCheck.js`):
   eszközönként naponta egyszer (`filmlista-forrasok:<userId>`) próbacímeken nézi a TMDB / OMDb mezőit és az IMDb adatfájlját; a hiány a ⋮
   „Hibák”-ba (`source`). A szerver 6 óráig megjegyzi. **Ha az app új külső mezőre épít, a próbába is vedd fel.**
-- `PasswordDialog`: a jelenlegi jelszót **külön, nem tároló Supabase-kliens** ellenőrzi (`persistSession: false`,
+- Jelszó (`AccountSection`): a jelenlegi jelszót **külön, nem tároló Supabase-kliens** ellenőrzi (`persistSession: false`,
   saját `storageKey`, utána `signOut({ scope: 'local' })`); hibakódok: `lib/authErrors.js`. A tesztje a tesztfiók
   jelszavát a végén mindenképp visszaállítja.
 - `ManualDialog`: a `FELHASZNALOI-LEIRAS.md`-ből a `scripts/leiras.mjs` készíti a `public/leiras/`-t (`npm run dev` /
   `build` elején; git-ből kizárva).
-- Importok: `BulkImport` (csak asztalon), `ImdbRatingsImport` (az IMDb csillaga felülírja a sajátot, új cím nem
+- Importok (a Beállítások Adatok szakaszából): `BulkImport` (csak asztalon), `ImdbRatingsImport` (az IMDb csillaga felülírja a sajátot, új cím nem
   kerül fel); bezárás után a háttérben végigfut (`runRef`). Automatikus IMDb-szinkron nincs (nincs API, a gépi
   olvasás tiltott).
 - `lib/exportList.js`: CSV Excelhez (UTF-8 BOM, pontosvessző, tizedesvessző).
@@ -328,7 +335,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   - `lib/useBackdropClose.js` `useBackdropClose(dialogRef, { onClose, canClose, onBlocked })`: kikattintásra zár
     (asztalon); ha nem zárhat, `nudgeDialog()`. A `DialogClose` ugyanazt kapja (`const closing = { onClose, canClose
     }`). Nem zár bevitel / szerkesztés / megerősítés / folyamatban lévő mentés vagy felvétel alatt (az adatlap net
-    nélkül zár); Statisztika, Leírás, Beállítások mindig zár; **az importablakok soha**.
+    nélkül zár); Statisztika, Leírás mindig zár; **az importablakok soha**.
   - `lib/backClose.js`: a Vissza gomb a legfelső réteget zárja (rétegenként `history.pushState`); a modális
     `<dialog>`-okat MutationObserver kezeli – **új ablakhoz nem kell semmi**; saját szabály: `dialog.backHandler` →
     'stay' | 'stepped' | 'closing'; nem dialog réteg: `useBackLayer(open, close)`. **Android**: nyitott modális

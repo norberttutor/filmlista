@@ -1,8 +1,4 @@
-/* ---------- Mentések (ablak) ---------- */
-.editor.backups-dialog {
-  width: min(38rem, calc(100vw - 2rem));
-}
-
+/* ---------- Mentések (a Beállítások Adatok szakaszában – terv-3 156) ---------- */
 .backup-list {
   max-height: 22rem;
   overflow-y: auto;
@@ -13,6 +9,12 @@
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 12px;
+}
+
+/* a Beállítások Adatok szakaszában kb. öt sor látszik (görgethető): a szakasz a többinél ne legyen sokkal magasabb – az
+   ablak legkisebb magassága ehhez igazodik (07b-beallitasok.css) */
+.backups-part .backup-list {
+  max-height: 12.5rem;
 }
 
 .backup-list li {

@@ -57,6 +57,13 @@
     }
   }
 
+  /* a Beállítások művelet-sorai és a tiltott részek keretei (terv-3 156) */
+  .settings-action,
+  .settings-unavailable {
+    corner-shape: squircle;
+    border-radius: 20px;
+  }
+
   /* ablakok és felugró panelek */
   .editor {
     corner-shape: squircle;

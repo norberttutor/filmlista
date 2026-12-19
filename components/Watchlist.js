@@ -22,11 +22,8 @@ import BulkImport from '@/components/BulkImport';
 import ListSkeleton from '@/components/ListSkeleton';
 import StatsDialog from '@/components/StatsDialog';
 import ManualDialog from '@/components/ManualDialog';
-import PasswordDialog from '@/components/PasswordDialog';
 import SettingsDialog from '@/components/SettingsDialog';
-import BackupsDialog from '@/components/BackupsDialog';
 import ErrorsDialog from '@/components/ErrorsDialog';
-import DownloadFolderDialog from '@/components/DownloadFolderDialog';
 import MoreMenu from '@/components/MoreMenu';
 import ThemeToggle from '@/components/ThemeToggle';
 import NeonBrand from '@/components/NeonBrand';
@@ -98,12 +95,18 @@ export default function Watchlist({ session }) {
 
   const [adding, setAdding] = useState(false);
   const [addQuery, setAddQuery] = useState(''); // a „Cím hozzáadása” panel kezdő keresése
-  // a nyitott ablak: 'stats' | 'franchises' | 'people' (M4) | 'toplists' (terv-3 120) | 'backups' | 'errors' |
-  // 'manual' | 'password' (terv-3 27) | 'settings' (terv-3 156) | 'folder' (terv-3 151), vagy null
+  // a nyitott ablak: 'stats' | 'franchises' | 'people' (M4) | 'toplists' (terv-3 120) | 'errors' | 'manual' |
+  // 'settings' (terv-3 156), vagy null
   const [dialog, setDialog] = useState(null);
   const openDialog = (name) => setDialog(name);
   const closeDialog = () => setDialog(null);
-  // a ⋮ menüből nyíló importok (a saját ablakukat / fájlválasztójukat nyitják)
+  // a Beállítások nyitáskori szakasza (null: az első; a fejléc e-mail-címéről a Fiók)
+  const [settingsSection, setSettingsSection] = useState(null);
+  function openSettings(section = null) {
+    setSettingsSection(section);
+    setDialog('settings');
+  }
+  // a Beállítások Adatok szakaszából nyíló importok (a saját ablakukat / fájlválasztójukat nyitják)
   const imdbImportRef = useRef(null);
   const bulkImportRef = useRef(null);
   // a szerkesztő ablakban megnyitott cím (a lista sora, vagy egy TMDB-találat előnézete), vagy null
@@ -199,7 +202,6 @@ export default function Watchlist({ session }) {
         .then((ns) => notes.setNotifications(notes.fresh(ns)))
         .catch((err) => console.warn(err.message)),
   });
-  const chooseFolder = () => folder.choose().catch((err) => toast({ text: err.message }));
 
   // tömeges szerkesztés (terv-3 145, Norbi döntése): csak az asztali listanézetben, írható listán
   const bulk = useBulkEdit({
@@ -255,19 +257,13 @@ export default function Watchlist({ session }) {
 
   // a ⋮ menü pontjai – a fejlécben és (asztalon, lejjebb görgetve) a letapadt szűrősorban is
   const moreItems = moreMenuItems({
-    isPhone,
-    isDesktop,
     readOnly,
-    titles,
-    franchiseName,
     errorInfo,
     openDialog,
-    imdbImport: imdbImportRef,
-    bulkImport: bulkImportRef,
+    openSettings,
     pickCount: pool.length,
     openPick,
     folder,
-    chooseFolder,
   });
 
   // a harang a fejlécben és a letapadt szűrősorban
@@ -331,7 +327,8 @@ export default function Watchlist({ session }) {
             <NcoreInbox inbox={inbox} folder={folder} onOpenTitle={(t) => openEditor(t)} onSearch={openAdd} />
           )}
           {!loading && !loadError && <NotificationBell {...bellProps} />}
-          {/* az e-mail-címre kattintva a jelszó módosítása (terv-3 27; net nélkül csak felirat) */}
+          {/* az e-mail-címre kattintva a jelszó módosítása – a Beállítások Fiók szakasza (terv-3 27, 156; net nélkül csak
+              felirat) */}
           {readOnly ? (
             <span className="muted small">{session.user.email}</span>
           ) : (
@@ -340,7 +337,7 @@ export default function Watchlist({ session }) {
               className="muted small account-email"
               title="Jelszó módosítása"
               aria-label={`${session.user.email} – jelszó módosítása`}
-              onClick={() => openDialog('password')}
+              onClick={() => openSettings('account')}
             >
               {session.user.email}
             </button>
@@ -350,8 +347,8 @@ export default function Watchlist({ session }) {
           </button>
           {/* világos / sötét téma (terv-3 50, Norbi kérése: a ⋮ menü mellett) */}
           <ThemeToggle />
-          {/* a ritkábban használt műveletek a ⋮ menüben (mint a Chrome-ban); a tömeges import és
-              a mentés csak asztali nézetben */}
+          {/* a ritkábban használt műveletek a ⋮ menüben (mint a Chrome-ban); az importok a Beállítások Adatok
+              szakaszából nyílnak (a tömeges import csak asztali nézetben) */}
           {!loading && !loadError && (
             <>
               <MoreMenu items={moreItems} />
@@ -610,15 +607,25 @@ export default function Watchlist({ session }) {
       {dialog === 'stats' && <StatsDialog titles={titles} franchiseName={franchiseName} onClose={closeDialog} />}
 
       {dialog === 'manual' && <ManualDialog onClose={closeDialog} />}
-      {dialog === 'password' && <PasswordDialog email={session.user.email} onClose={closeDialog} />}
-      {dialog === 'settings' && <SettingsDialog onClose={closeDialog} />}
-      {dialog === 'folder' && <DownloadFolderDialog folder={folder} onClose={closeDialog} />}
+      {dialog === 'settings' && (
+        <SettingsDialog
+          section={settingsSection}
+          onClose={closeDialog}
+          context={{
+            folder,
+            readOnly,
+            isDesktop,
+            titles,
+            franchiseName,
+            imdbImport: imdbImportRef,
+            bulkImport: bulkImportRef,
+            email: session.user.email,
+            onRestored: data.reloadAfterRestore,
+          }}
+        />
+      )}
 
       {dialog === 'errors' && <ErrorsDialog userId={userId} onChanged={refreshErrorInfo} onClose={closeDialog} />}
-
-      {dialog === 'backups' && (
-        <BackupsDialog titleCount={titles.length} onRestored={data.reloadAfterRestore} onClose={closeDialog} />
-      )}
 
       {/* telefonon lebegő "+" gomb a fejléc "Cím hozzáadása" gombja helyett (a CSS csak
           640 px alatt mutatja); lefelé görgetéskor elhúzódik; nyitott panelnél nincs (takarná a találatokat – J7) */}

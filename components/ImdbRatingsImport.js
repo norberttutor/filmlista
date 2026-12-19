@@ -11,7 +11,7 @@ import { useHoldEscape } from '@/lib/useHoldEscape';
 const stars = (n) => (n == null ? '–' : `${n}`);
 const THUMB_BASE = 'https://image.tmdb.org/t/p/w92';
 
-// "IMDb import" (a fejléc ⋮ menüjéből: ref.current.open() – fájlválasztó). Az IMDb két
+// "IMDb import" (a Beállítások Adatok szakaszából: ref.current.open() – fájlválasztó). Az IMDb két
 // exportját ismeri fel (lib/imdbImport.js):
 // - értékelések: a listán lévő címek saját csillagát frissíti (előtte összefoglaló);
 // - figyelőlista (watchlist): a listán még nem szereplő címeket a TMDB-n keresi (IMDb-azonosító

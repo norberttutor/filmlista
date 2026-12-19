@@ -340,11 +340,7 @@ body:not(:has(.filters[data-stuck])) .top.collapsing[data-compact] {
 /* ---------- Kinézet (terv-3 142; a Beállítások ablak szakasza – terv-3 156, 07b-beallitasok.css) ----------
    Fent a téma (a Színészek ablak kapcsolócsoportja, .role-switch), alatta a színpárok: kerek végű gombok a pár három
    pöttyével; a kiválasztotton a csúszó kijelölő (45-csuszo.css). Tékában a színpár nem választható. Az
-   .appearance-dialog keretét (keskeny ablak) a Letöltési mappa ablaka használja. */
-.editor.appearance-dialog {
-  width: min(30rem, calc(100vw - 2rem));
-}
-
+   .appearance-part a Beállítások többi szakaszának részeit is tagolja. */
 .appearance-part {
   display: grid;
   gap: 0.6rem;
@@ -431,7 +427,7 @@ body:not(:has(.filters[data-stuck])) .top.collapsing[data-compact] {
   filter: saturate(0.25);
 }
 
-/* ---------- Letöltési mappa (ablak a ⋮ menüből, terv-3 151) – a Kinézet ablak kereteiben ---------- */
+/* ---------- Letöltési mappa (terv-3 151; a Beállítások szakasza – terv-3 156) ---------- */
 .folder-row {
   display: flex;
   flex-wrap: wrap;

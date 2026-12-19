@@ -1,9 +1,11 @@
-/* ---------- Jelszó módosítása (ablak, terv-3 27) ---------- */
-.editor.password-dialog {
-  width: min(26rem, calc(100vw - 2rem));
+/* ---------- Jelszó módosítása (terv-3 27; a Beállítások Fiók szakasza – terv-3 156) ---------- */
+.password-form {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 26rem;
 }
 
-.password-dialog label {
+.password-form label {
   display: grid;
   gap: 0.35rem;
   font-size: 0.9rem;
@@ -11,7 +13,7 @@
   color: var(--muted);
 }
 
-.password-dialog .password-done {
+.password-part .password-done {
   color: var(--text);
 }
 
