@@ -46,7 +46,7 @@ function updateMessage(error) {
 // A Beállítások „Fiók” szakasza (terv-3 156): „Jelszó módosítása” (terv-3 27, korábban saját ablak a fejléc
 // e-mail-címéről és a ⋮ menüből – az e-mail-cím most ezt a szakaszt nyitja): jelenlegi jelszó, új jelszó kétszer → előbb
 // ellenőrző belépés a jelenlegivel, utána `updateUser`. Elfelejtett jelszó nincs (Norbi döntése, 2026-10-08). Ha már
-// gépelt valamit, a Beállítások kikattintásra nem zár (a beírt jelszavak ne vesszenek el egy félrekattintástól; a
+// beírt új jelszót, a Beállítások kikattintásra nem zár (a beírt jelszavak ne vesszenek el egy félrekattintástól; a
 // „Bezárás” ugyanígy); az Esc zár – kivéve mentés közben: akkor a csere végbemenne visszajelzés nélkül (átnézés 3, R6).
 export default function AccountSection({ ctx, guard }) {
   const { email, readOnly } = ctx;
@@ -56,7 +56,9 @@ export default function AccountSection({ ctx, guard }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
-  useSectionGuard(guard, { canClose: () => !busy && (done || !(current || next || again)), busy });
+  // csak az új jelszó számít beírtnak: a „Jelenlegi jelszó” mezőt a böngésző jelszókezelője magától kitölti (az első
+  // kattintáskor – a „Bezárás”-ra is – adja át az értéket), és akkor az ablak semmivel nem zárult volna
+  useSectionGuard(guard, { canClose: () => !busy && (done || !(next || again)), busy });
   useHoldEscape(busy); // mentés közben a második Esc sem zárja (K2.4)
 
   async function handleSubmit(event) {
