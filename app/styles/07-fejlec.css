@@ -338,8 +338,8 @@ body:not(:has(.filters[data-stuck])) .top.collapsing[data-compact] {
 }
 
 /* ---------- Kinézet (terv-3 142; a Beállítások ablak szakasza – terv-3 156, 07b-beallitasok.css) ----------
-   Fent a téma (a Színészek ablak kapcsolócsoportja, .role-switch), alatta a színpárok: kerek végű gombok a pár három
-   pöttyével; a kiválasztotton a csúszó kijelölő (45-csuszo.css). Tékában a színpár nem választható. Az
+   Fent a téma (a Színészek ablak kapcsolócsoportja, .role-switch), alatta a színpárok soronként (lent); a
+   kiválasztotton a csúszó kijelölő (45-csuszo.css). Tékában a színpár nem választható. Az
    .appearance-part a Beállítások többi szakaszának részeit is tagolja. */
 .appearance-part {
   display: grid;
@@ -367,23 +367,28 @@ body:not(:has(.filters[data-stuck])) .top.collapsing[data-compact] {
   font-size: 0.9rem;
 }
 
+/* színpárok soronként (terv-3 157, „B”): kör / pipa | név + leírás | kis minta a pár színeivel (a neonfelirat két
+   csöve, teli fő színű gomb, csillagok, Mama-jelölés – a színek a sor --pa / --pn / --ps / --pi változóiban, a
+   lib/theme.js PALETTES-éből, mert a pár színei csak a <html>-en érvényesek). A kiválasztott soron a csúszó kijelölő
+   (45-csuszo.css); keskenyen (telefon, kis ablak) a minta a név alá kerül. A sarkok: 34-squircle.css. */
 .palette-pick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  display: grid;
+  gap: 0.5rem;
+  container-type: inline-size;
 }
 
 .palette-pick > button {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.42rem 0.95rem 0.42rem 0.55rem;
+  gap: 0.5rem 0.9rem;
+  padding: 0.75rem 1rem;
   font: inherit;
-  font-size: 0.9rem;
+  text-align: left;
   color: var(--text);
-  background: none;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  background: rgb(var(--tint) / 0.025);
+  border: 1px solid rgb(var(--tint) / 0.08);
+  border-radius: 20px;
   cursor: pointer;
 }
 
@@ -392,7 +397,6 @@ body:not(:has(.filters[data-stuck])) .top.collapsing[data-compact] {
 }
 
 .palette-pick > button[aria-pressed='true'] {
-  font-weight: 600;
   background: var(--accent-soft);
   border-color: var(--accent-line);
 }
@@ -407,24 +411,118 @@ body:not(:has(.filters[data-stuck])) .top.collapsing[data-compact] {
   cursor: default;
 }
 
-.palette-dots {
-  display: inline-flex;
-}
-
-/* a pár színei: a hex a lib/theme.js PALETTES-ében (a pár színei csak a <html>-en érvényesek) */
-.palette-dots i {
-  width: 0.9rem;
-  height: 0.9rem;
+.palette-check {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: transparent;
+  border: 2px solid rgb(var(--tint) / 0.25);
   border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--surface);
 }
 
-.palette-dots i + i {
-  margin-left: -0.28rem;
+.palette-pick > button[aria-pressed='true'] .palette-check {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
-.palette-pick > button:disabled .palette-dots {
+.palette-text {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.palette-name {
+  font-weight: 600;
+}
+
+.palette-desc {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.palette-sample {
+  display: grid;
+  justify-items: end;
+  gap: 0.45rem;
+}
+
+/* a két cső külön sorba törhet, egy csövön belül nem */
+.palette-neon {
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.palette-neon > span {
+  display: inline-block;
+  color: var(--pa);
+  text-shadow: 0 0 6px color-mix(in oklab, var(--pa) 55%, transparent);
+  white-space: nowrap;
+}
+
+.palette-neon > span + span {
+  color: var(--pn);
+  text-shadow: 0 0 6px color-mix(in oklab, var(--pn) 55%, transparent);
+}
+
+:root[data-theme='light'] .palette-neon > span {
+  text-shadow: none;
+}
+
+.palette-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.palette-btn {
+  padding: 0.2rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--pi);
+  background: var(--pa);
+  border-radius: 999px;
+}
+
+.palette-stars {
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  color: var(--ps);
+}
+
+.palette-stars > span {
+  color: rgb(var(--tint) / 0.22);
+}
+
+.palette-mama {
+  padding: 0.05rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ps);
+  border: 1px solid color-mix(in oklab, var(--ps) 60%, transparent);
+  border-radius: 999px;
+}
+
+.palette-pick > button:disabled .palette-sample {
   filter: saturate(0.25);
+  opacity: 0.6;
+}
+
+@container (max-width: 34rem) {
+  .palette-pick > button {
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+  }
+
+  .palette-sample {
+    grid-column: 2;
+    justify-items: start;
+  }
+
+  .palette-neon {
+    text-align: left;
+  }
 }
 
 /* ---------- Letöltési mappa (terv-3 151; a Beállítások szakasza – terv-3 156) ---------- */

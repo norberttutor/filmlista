@@ -57,9 +57,10 @@
     }
   }
 
-  /* a Beállítások művelet-sorai és a tiltott részek keretei (terv-3 156) */
+  /* a Beállítások művelet-sorai, a tiltott részek keretei (terv-3 156) és a színpárok sorai (terv-3 157) */
   .settings-action,
-  .settings-unavailable {
+  .settings-unavailable,
+  .palette-pick > button {
     corner-shape: squircle;
     border-radius: 20px;
   }

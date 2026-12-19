@@ -10,10 +10,17 @@ const THEMES = [
   { id: 'teka', name: 'Videotéka' },
 ];
 
+const TICK = (
+  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </svg>
+);
+
 // A Beállítások „Kinézet” szakasza (korábban saját ablak a ⋮ menüből – terv-3 142, Norbi választása a látványterv után,
 // 2026-10-27, https://claude.ai/artifact/R9NdMJkGoaWPKbghm8dvWx): a téma (sötét / világos / OLED / videotéka) és a
 // színpár; mindkettő kattintásra érvényes és mentődik (lib/theme.js), a lap a háttérben rögtön átszíneződik. A tékának
-// saját színei vannak: ott a színpár nem választható (a választás megmarad a sötéthez / világoshoz).
+// saját színei vannak: ott a színpár nem választható (a választás megmarad a sötéthez / világoshoz). A színpárok
+// soronként: név, leírás és kis minta a pár színeivel (terv-3 157, „B” – https://claude.ai/artifact/2b1usFFM9P3WooXHq2cCVz).
 export default function AppearanceSection() {
   const theme = useTheme();
   const palette = usePalette();
@@ -48,23 +55,35 @@ export default function AppearanceSection() {
           aria-labelledby="appearance-palette"
           aria-describedby="appearance-palette-hint"
         >
-          {PALETTES.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              aria-pressed={palette === p.id}
-              disabled={teka}
-              title={p.description}
-              onClick={() => setPalette(p.id)}
-            >
-              <span className="palette-dots" aria-hidden="true">
-                {p.dots[theme === 'light' ? 'light' : 'dark'].map((c, i) => (
-                  <i key={i} style={{ background: c }} />
-                ))}
-              </span>
-              {p.name}
-            </button>
-          ))}
+          {PALETTES.map((p) => {
+            const light = theme === 'light';
+            const [accent, neon, own] = p.colors[light ? 'light' : 'dark'];
+            const look = { '--pa': accent, '--pn': neon, '--ps': own, '--pi': light ? '#ffffff' : p.ink };
+            return (
+              <button key={p.id} type="button" aria-pressed={palette === p.id} disabled={teka} onClick={() => setPalette(p.id)}>
+                <span className="palette-check" aria-hidden="true">
+                  {TICK}
+                </span>
+                <span className="palette-text">
+                  <b className="palette-name">{p.name}</b>
+                  <span className="palette-desc">{p.description}</span>
+                </span>
+                {/* kis minta a pár színeivel: a neonfelirat két csöve, egy fő gomb, a saját jelölések */}
+                <span className="palette-sample" style={look} aria-hidden="true">
+                  <span className="palette-neon">
+                    <span>Megnézendő filmek</span> <span>és sorozatok</span>
+                  </span>
+                  <span className="palette-marks">
+                    <span className="palette-btn">Hozzáadás</span>
+                    <span className="palette-stars">
+                      ★★★★<span>★</span>
+                    </span>
+                    <span className="palette-mama">Mama</span>
+                  </span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       </section>
     </>

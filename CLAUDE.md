@@ -90,7 +90,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   színpár a `--accent`, `--neon-2`, `--accent-2` együtt (`PALETTES` a `lib/theme.js`-ben, `<html data-pal>`,
   felhasználónként `filmlista-szinpar:<userId>`; a megosztott oldalon nincs; téka mellett nem érvényes). Színek:
   `02b-szinparok.css`. **Hex értékű új `--accent`-függő tokennél (mint a `--chevron-accent`) a párokba is kell
-  érték**; új pár kontrasztja: `munka/terv-3/terv-142/szinek.mjs`.
+  érték**; új pár kontrasztja: `munka/terv-3/terv-142/szinek.mjs`. A Kinézet sorainak mintája a `PALETTES`
+  `colors` / `ink` hexjéből rajzol – **a `02b-szinparok.css` színeinek változásakor ott is**.
 - **Videotéka: a sötét és a világos kinézet nem változhat** – minden téka-szabály `:root[data-theme='teka']`-val
   kezdődik (`03-teka-szinek.css`, `35-teka-felulet.css`), a téka elemei csak `useTheme() === 'teka'` mellett kerülnek
   a lapra (`lib/teka.js`). Ellenőrzés: `munka/terv-3/terv-d/osszevet.mjs` (HEAD vs. új fordítás képpontosan).
