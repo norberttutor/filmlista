@@ -542,6 +542,8 @@ Norbi sok kinézeti és funkcióötletet elvetett. **Új ötlet vagy funkció ja
   `clearSnapshot()` törli a tárolt listát. Fix várakozás helyett a mentés utáni friss sorra (`rowRefetched`) vagy két
   képkockára (`settle`) várj. Képernyőkép csak `SHOTS=1`-gyel. Segédek: `eszkoz/szuro.mjs` (a szűrősor lenyílói,
   asztalon és telefonon), `eszkoz/kinezet.mjs` (`pickTheme`, `pickPalette`).
+- **Valódi „még meg nem jelent” címre épülő teszt** (bejelentett, „Hamarosan”, „várható”) a böngésző óráját a megjelenés
+  elé állítsa (`beforeDune3` a keretben, `ctx.clock.install`) – a film idővel megjelenik, és a teszt elavulna.
 - **A tesztek próbacímeinél minden `*_checked_at` „most” legyen** (`checkedNow()`), különben a frissítő teszt közben
   átírja a sort; a próbalista (`eszkoz/proba-lista.mjs`) is így vesz fel.
 - A régi fő teszt 11 szakasza (`eszkoz/fo-kozos.mjs`) felvett kiinduló állapotból indul (`eszkoz/minta/fo-teszt/`,

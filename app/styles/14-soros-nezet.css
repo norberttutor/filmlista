@@ -239,8 +239,8 @@
 /* Látványosabb listanézet (terv-3 59, Norbi választása: „B”, 2026-10-11): legfeljebb ~1720 px széles,
    középre zárt táblázat, kártyaszerű sorok sorközzel, nagyobb (100 px-es) borító és cím, a leírás
    mindig a cím alatt két sorban (a keskenyebb táblázatban oldalt túl keskeny lenne – ez felülírja a
-   fenti széles elrendezést), a film jelenetképe halványan a sor jobb felén; oldalanként 10 cím
-   (TABLE_PAGE_SIZE). A sor színe: „Hangulatszín a borítóból” szakasz. */
+   fenti széles elrendezést), a film jelenetképe halványan a sor jobb felén; alapból oldalanként 10 cím
+   (a Beállítások Lista szakasza – lib/pageSize.js; a sűrűség: 32b-suruseg.css). A sor színe: „Hangulatszín a borítóból” szakasz. */
 .table-wrap {
   max-width: 1720px;
   margin-inline: auto;
