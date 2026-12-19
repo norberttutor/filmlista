@@ -3,15 +3,10 @@
 // A fő lista lapozása (components/Watchlist.js, components/Pagination.js)
 import { useEffect, useState } from 'react';
 
-export const PAGE_SIZE = 25; // ennyi cím egy oldalon (telefon, keskenyebb rács)
-// asztali rácsban (≥ 1400 px): 1440p-n (2560 px) 11 kártya fér egy sorba → 2 teli sor, és a
-// lapozó görgetés nélkül is látszik (Norbi kérése)
-export const GRID_PAGE_SIZE = 22;
-// asztali listanézetben (táblázat, terv-3 59 – Norbi kérése): a nagyobb, kártyaszerű sorokból 10
-export const TABLE_PAGE_SIZE = 10;
 const INTRO_KEY = 'filmlista-beuszas';
 
-// entries: a látható bejegyzések; filterKey: a szűrés kulcsa (változásakor 1. oldal); anchorRef: lapozáskor
+// entries: a látható bejegyzések; filterKey: a szűrés kulcsa (változásakor 1. oldal); pageSize: hány cím egy oldalon
+// (a Beállításokból – lib/pageSize.js, Watchlist); anchorRef: lapozáskor
 // ide görget (a szűrősor eredeti helye – a letapadt szűrősorhoz nem lehetne); shown: a lista a lapon van
 export function usePaging(entries, filterKey, pageSize, anchorRef, shown) {
   // az oldal első címének helyét jegyezzük meg (first), így nézetváltáskor (más oldalméret) az az

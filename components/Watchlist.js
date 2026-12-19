@@ -47,7 +47,9 @@ import { useListData } from '@/components/list/useListData';
 import { useMissingLogos } from '@/components/list/backgroundRefresh';
 import { useAppBadge, useNotificationList } from '@/components/list/useNotificationList';
 import { useListFilters } from '@/components/list/useListFilters';
-import { GRID_PAGE_SIZE, PAGE_SIZE, TABLE_PAGE_SIZE, usePaging } from '@/components/list/usePaging';
+import { usePaging } from '@/components/list/usePaging';
+import { useGridColumns } from '@/components/list/useGridColumns';
+import { usePageSizes } from '@/lib/pageSize';
 import { useCollapsingHeader } from '@/components/list/useCollapsingHeader';
 import { useListView } from '@/components/list/useListView';
 import { useListChanges } from '@/components/list/useListChanges';
@@ -169,7 +171,11 @@ export default function Watchlist({ session }) {
 
   // a szűrősor eredeti helye: lapozáskor ide görget (a letapadt szűrősorhoz nem lehetne)
   const filtersAnchorRef = useRef(null);
-  const pageSize = !isDesktop ? PAGE_SIZE : view === 'grid' ? GRID_PAGE_SIZE : TABLE_PAGE_SIZE;
+  // hány cím egy oldalon (terv-3 156.3, a Beállítások Lista szakaszából, eszközönként): telefonon a címek száma, az asztali
+  // listanézetben a sorok, rácsban az oszlopok × a választott sorok száma (mindig teli sorok)
+  const pageSizes = usePageSizes();
+  const gridColumns = useGridColumns(gridRef, isDesktop);
+  const pageSize = isPhone ? pageSizes.phone : isDesktop && view === 'list' ? pageSizes.list : gridColumns * pageSizes.grid;
   const listShown = !loading && !loadError;
   const { page, pageCount, paged, changePage, paging } = usePaging(visible, filterKey, pageSize, filtersAnchorRef, listShown);
   const { headRef, filtersRef, filtersStuck, fabHidden } = useCollapsingHeader(listShown, adding);
@@ -615,6 +621,7 @@ export default function Watchlist({ session }) {
             folder,
             readOnly,
             isDesktop,
+            gridColumns,
             titles,
             franchiseName,
             imdbImport: imdbImportRef,

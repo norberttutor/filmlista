@@ -5,6 +5,7 @@ import { nudgeDialog, useBackdropClose } from '@/lib/useBackdropClose';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import DialogClose from '@/components/DialogClose';
 import AppearanceSection from '@/components/settings/AppearanceSection';
+import ListSection from '@/components/settings/ListSection';
 import FolderSection from '@/components/settings/FolderSection';
 import DataSection from '@/components/settings/DataSection';
 import AccountSection from '@/components/settings/AccountSection';
@@ -12,10 +13,11 @@ import { Icon } from '@/components/settings/parts';
 
 const PHONE_QUERY = '(max-width: 640px)';
 
-// A szakaszok sorrendben (terv-3 156; a Lista a 156.3-ban jön). Egy szakasz: { id, label, description(ctx) (telefonon a
+// A szakaszok sorrendben (terv-3 156). Egy szakasz: { id, label, description(ctx) (telefonon a
 // szakaszlistában), icon (MoreMenu ICONS), Body ({ ctx, guard }) }
 const SECTIONS = [
   { id: 'appearance', label: 'Kinézet', description: () => 'Téma és színpár', icon: 'palette', Body: AppearanceSection },
+  { id: 'list', label: 'Lista', description: () => 'Címek egy oldalon', icon: 'rows', Body: ListSection },
   {
     id: 'folder',
     label: 'Letöltési mappa',
@@ -42,8 +44,8 @@ const Chevron = ({ back }) => (
 // semmivel, és a szakasz sem váltható (mentés, visszaállítás, mappaváltás folyamatban – busy). A szakaszváltás a szakasz
 // állapotát eldobja (a félig beírt jelszót is).
 // section: a nyitáskor mutatott szakasz (pl. a fejléc e-mail-címéről a Fiók – telefonon akkor rögtön a szakasz);
-// context: a szakaszok adatai a Watchlistből ({ folder, readOnly, isDesktop, titles, franchiseName, imdbImport,
-// bulkImport, email, onRestored })
+// context: a szakaszok adatai a Watchlistből ({ folder, readOnly, isDesktop, gridColumns, titles, franchiseName,
+// imdbImport, bulkImport, email, onRestored })
 export default function SettingsDialog({ onClose, section: initialSection = null, context }) {
   const dialogRef = useRef(null);
   const headingRef = useRef(null);
