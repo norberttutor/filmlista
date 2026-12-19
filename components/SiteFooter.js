@@ -7,7 +7,12 @@ export default function SiteFooter() {
           TMDB
         </a>
         . Ez az alkalmazás a TMDB API-t használja, de a TMDB nem támogatja és nem tanúsítja.
-        IMDb-értékelések:{' '}
+        Értékelések:{' '}
+        {/* az IMDb-érték az IMDb napi adatfájljából, a Metacritic az OMDb-ből jön (a Beállítások Névjegye részletezi) */}
+        <a href="https://developer.imdb.com/non-commercial-datasets/" target="_blank" rel="noopener noreferrer">
+          IMDb
+        </a>{' '}
+        és{' '}
         <a href="https://www.omdbapi.com/" target="_blank" rel="noopener noreferrer">
           OMDb API
         </a>

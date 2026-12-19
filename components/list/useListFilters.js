@@ -19,23 +19,26 @@ import {
   SORTS,
   TYPES,
   WATCH_ORDER,
+  describeFilters,
   sameFilters,
 } from '@/components/list/listFilters';
 import { NO_PROVIDER, PROVIDERS, PROVIDER_IDS, providerMatches } from '@/lib/providers';
 
-export function useListFilters({ titles, statuses, franchises, orders, franchiseName }) {
+// defaults: az alapszűrő (terv-3 158.7 – listFilters.js defaultFilters; a felhasználó saját alapja vagy az eredeti):
+// induláskor és a ↺ Alaphelyzet után ez áll be
+export function useListFilters({ titles, statuses, franchises, orders, franchiseName, defaults = DEFAULT_FILTERS }) {
   // franchise kiválasztásakor az állapotszűrő magától „Mind” lesz, nézési sorrendtől függetlenül
   // (Norbi kérése, 2026-10-06); ez az előtte beállított érték – a franchise-szűrő megszűnésekor visszajön.
   // Kézi állapotválasztás vagy szűrőcsere (applyFilters) után nincs mit visszaállítani.
   const statusBeforeFranchise = useRef(null);
 
-  const [status, setStatus] = useState(DEFAULT_FILTERS.status);
-  const [type, setType] = useState(DEFAULT_FILTERS.type);
-  const [genre, setGenre] = useState(DEFAULT_FILTERS.genre);
-  const [mama, setMama] = useState(DEFAULT_FILTERS.mama); // '' | interested | received
-  const [franchise, setFranchise] = useState(DEFAULT_FILTERS.franchise);
-  const [downloaded, setDownloaded] = useState(DEFAULT_FILTERS.downloaded); // all | yes | no
-  const [provider, setProvider] = useState(DEFAULT_FILTERS.provider); // '' | NO_PROVIDER | szolgáltató-azonosító
+  const [status, setStatus] = useState(defaults.status);
+  const [type, setType] = useState(defaults.type);
+  const [genre, setGenre] = useState(defaults.genre);
+  const [mama, setMama] = useState(defaults.mama); // '' | interested | received
+  const [franchise, setFranchise] = useState(defaults.franchise);
+  const [downloaded, setDownloaded] = useState(defaults.downloaded); // all | yes | no
+  const [provider, setProvider] = useState(defaults.provider); // '' | NO_PROVIDER | szolgáltató-azonosító
   const [sort, setSort] = useState('added_desc');
   // franchise-ra szűrve magától áll be: nézési sorrend, ha van, különben a legrégebbi megjelenés
   // (amíg a felhasználó mást nem választ)
@@ -387,7 +390,7 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
       beforeSearch.current = filters;
       next = SEARCH_FILTERS;
     } else if (!nowSearching && wasSearching) {
-      next = beforeSearch.current ?? DEFAULT_FILTERS;
+      next = beforeSearch.current ?? defaults;
       beforeSearch.current = null;
     }
     // a keresőszöveg és a szűrők együtt váltanak (különben egy pillanatra a teljes, szűretlen lista látszana)
@@ -446,14 +449,27 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
   ].filter((x) => x && x.label);
 
   // ↺: a szűrők alapállapota, keresés nélkül
-  const atDefault = !searching && sameFilters(filters, DEFAULT_FILTERS);
+  const atDefault = !searching && sameFilters(filters, defaults);
+  // szűrők szavakkal (a ↺ gomb súgója, a Beállítások alapszűrője)
+  const describe = (x) => describeFilters(x, statuses, { providerName: providerLabel, mamaName: mamaLabel });
+  const defaultSummary = describe(defaults).join(' · ');
   // keresés közben a szűrők még a keresés alapállapotában (minden cím)
   const atSearchFilters = sameFilters(filters, SEARCH_FILTERS);
 
   function resetToDefault() {
     clearSearch();
-    applyFilters(DEFAULT_FILTERS);
+    applyFilters(defaults);
   }
+
+  // az alapszűrő változott (a Beállításokban, vagy egy másik eszközön módosítva most töltődött be): ha a lista még az
+  // előző alapon állt (keresés nélkül), az újra vált – különben a kézzel választott szűrők maradnak
+  const prevDefaults = useRef(defaults);
+  useEffect(() => {
+    const prev = prevDefaults.current;
+    prevDefaults.current = defaults;
+    if (sameFilters(prev, defaults)) return;
+    if (!searching && sameFilters(filters, prev)) applyFilters(defaults);
+  }, [defaults]); // (csak az alap változására)
 
   // "Szűrők törlése" üres találatnál: minden cím látszik. Keresés közben a keresés marad; anélkül
   // a típus is (a "Filmek és sorozatok" csak franchise-szal választható, abból Filmek lesz).
@@ -478,6 +494,10 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
     activeSort,
     filterKey,
     atDefault,
+    defaults,
+    defaultSummary,
+    filters, // a mostani szűrők (a Beállítások „A mostani szűrők legyenek az alap” gombjához)
+    describe,
     atSearchFilters,
     // a választható értékek és darabszámok
     typeOptions,

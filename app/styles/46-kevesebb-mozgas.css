@@ -1,5 +1,7 @@
 /* ---------- Kevesebb mozgás ---------- */
-/* ha a rendszerben be van kapcsolva: nincsenek átmenetek, animációk (aurora), beúszás és nagyítás */
+/* ha a rendszerben be van kapcsolva, vagy a Beállításokban ki vannak kapcsolva az animációk (<html data-motion="off">,
+   terv-3 158.1, lib/motion.js): nincsenek átmenetek, animációk (aurora), beúszás és nagyítás. A két blokk ugyanaz –
+   ha az egyik változik, a másik is. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -17,4 +19,20 @@
   .stars label:hover svg {
     transform: none;
   }
+}
+
+:root[data-motion='off'],
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after,
+:root[data-motion='off'] ::backdrop,
+:root[data-motion='off']::view-transition-group(*),
+:root[data-motion='off']::view-transition-old(*),
+:root[data-motion='off']::view-transition-new(*) {
+  transition: none !important;
+  animation: none !important;
+}
+
+:root[data-motion='off'] :is(.titles-table tbody tr:hover .thumb img, .result:hover .thumb img, .stars label:hover svg) {
+  transform: none;
 }

@@ -32,6 +32,7 @@ import { hasSeasons, SeasonList, SeasonTimeline, useSeasonActions } from '@/comp
 import SimilarTitles from '@/components/SimilarTitles';
 import { usePosterColor, ambientProps } from '@/lib/posterColor';
 import { canMorph, MORPH_NAME, afterTransition } from '@/lib/viewTransition';
+import { motionOk, scrollBehavior } from '@/lib/motion';
 import { nudgeDialog, useBackdropClose } from '@/lib/useBackdropClose';
 import { TrailerButton, TrailerPlayer } from '@/components/Trailer';
 import { pushDialogPage, popDialogPage } from '@/lib/backClose';
@@ -180,7 +181,7 @@ export default function TitleEditor({
     if (!picking && idle) {
       dialog.querySelector('.editor-page:not([hidden]) h2')?.focus({ preventScroll: true });
     }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!motionOk()) return;
     const reel = dialog.querySelector('.potd-reel');
     const to = { dialog: dialog.getBoundingClientRect().height, reel: reel?.getBoundingClientRect().height ?? 0 };
     const timing = { duration: 320, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
@@ -596,7 +597,7 @@ function TitlePage({
   // az idővonal pöttyére kattintva a lista az évadhoz görget, és annak első gombja kapja a fókuszt
   function pickSeason(n) {
     const seasonRow = pageEl.current?.querySelector(`.season-list li[data-season="${n}"]`);
-    seasonRow?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    seasonRow?.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
     seasonRow?.querySelector('input')?.focus({ preventScroll: true });
   }
 

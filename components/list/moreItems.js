@@ -7,19 +7,20 @@ const ONLINE_ONLY = ['people', 'toplists', 'errors'];
 
 // openDialog(név): a Watchlist ablakai; openSettings(szakasz?): a Beállítások ablak; errorInfo: a hibanapló
 // számlálója (terv-3 113); pickCount / openPick: A nap filmje készletének mérete és megnyitása (terv-3 143); folder:
-// useDownloadFolder (terv-3 151)
-export function moreMenuItems({ readOnly, errorInfo, openDialog, openSettings, pickCount, openPick, folder }) {
+// useDownloadFolder (terv-3 151); pickAll: A nap filmje minden megnézendő filmből sorsol (terv-3 158.6)
+export function moreMenuItems({ readOnly, errorInfo, openDialog, openSettings, pickCount, pickAll, openPick, folder }) {
+  const pickFrom = pickAll ? 'megnézendő' : 'letöltött, megnézendő';
   // a letöltési mappa elveszett engedélye: a Beállítások pont szól róla, és rögtön a mappa szakaszát nyitja (magától a
   // mappa nem kér engedélyt)
   const folderAsks = !readOnly && folder.supported && folder.handle && folder.permission !== 'granted';
   return [
-    // A nap filmje (terv-3 143): letöltött, megnézendő film nélkül tiltva – a leírás mondja meg, miért
+    // A nap filmje (terv-3 143): üres készletnél tiltva – a leírás mondja meg, miért
     {
       id: 'pick',
       label: 'A nap filmje',
       description: pickCount
-        ? 'Egy film a letöltött, megnézendők közül – naponta új, de kérhetsz másikat'
-        : 'Nincs letöltött, megnézendő film – ezek közül sorsolok',
+        ? `Egy film a ${pickFrom}k közül – naponta új, de kérhetsz másikat`
+        : `Nincs ${pickFrom} film – ezek közül sorsolok`,
       icon: 'dice',
       disabled: !pickCount,
       onSelect: openPick,
@@ -52,13 +53,13 @@ export function moreMenuItems({ readOnly, errorInfo, openDialog, openSettings, p
       icon: 'trophy',
       onSelect: () => openDialog('toplists'),
     },
-    // Beállítások (terv-3 156): Kinézet, Letöltési mappa, Adatok (importok, CSV-mentés, Mentések), Fiók (jelszó)
+    // Beállítások (terv-3 156, 158): Kinézet, Lista, Ajánlások, Értesítések, Letöltési mappa, Adatok, Fiók, Névjegy
     {
       id: 'settings',
       label: 'Beállítások',
       description: folderAsks
         ? `A letöltési mappához (${folder.folderName}) engedély kell – kattints ide`
-        : 'Kinézet, letöltési mappa, importok, mentések, jelszó',
+        : 'Kinézet, ajánlások, értesítések, importok, mentések, jelszó',
       icon: 'settings',
       onSelect: () => openSettings(folderAsks ? 'folder' : null),
     },

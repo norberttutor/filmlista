@@ -2,6 +2,7 @@
 
 // A fő lista görgetése (components/Watchlist.js): összecsukódó fejléc, letapadt szűrősor, lebegő „+”
 import { useEffect, useRef, useState } from 'react';
+import { motionOk } from '@/lib/motion';
 
 // A szűrősor görgetéskor a lap tetejére tapad: letapadva üveghatású ([data-stuck]); a
 // magasságát (--filters-h) a táblázat ragadós fejléce kapja, hogy alatta tapadjon.
@@ -24,7 +25,6 @@ export function useCollapsingHeader(listShown, adding) {
     const el = filtersRef.current;
     const head = headRef.current;
     if (!el || !head) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     let stickTop = 0; // a szűrősor ragadási helye (px): a fejléc sávja alatt
     let collapse = 1; // ennyi görgetés alatt csukódik össze a fejléc
@@ -47,7 +47,7 @@ export function useCollapsingHeader(listShown, adding) {
       frame = 0;
       const y = window.scrollY;
       let p = Math.min(1, Math.max(0, y / collapse));
-      if (reduce.matches) p = p >= 1 ? 1 : 0;
+      if (!motionOk()) p = p >= 1 ? 1 : 0;
       head.style.setProperty('--head-p', p.toFixed(3));
       head.toggleAttribute('data-compact', p >= 1);
       setFiltersStuck(y > 0 && el.getBoundingClientRect().top <= stickTop + 0.5);

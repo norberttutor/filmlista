@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { pickDayLabel } from '@/lib/pickOfDay';
+import { motionOk } from '@/lib/motion';
 
 // A nap filmje (terv-3 143, Norbi választása: „C” + a „B” sorsolója): az adatlap tetején a szalag („A nap filmje ·
 // dátum”, „Másikat”), alatta a sorsoló – a letöltött filmek borítói végigpörögnek, és lassulva megállnak a nap
@@ -143,6 +144,4 @@ export default function PickOfDay({ pool, winner, spinKey, spinning, hidden, onA
   );
 }
 
-function reduced() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+const reduced = () => !motionOk();

@@ -9,6 +9,9 @@ import ListSection from '@/components/settings/ListSection';
 import FolderSection from '@/components/settings/FolderSection';
 import DataSection from '@/components/settings/DataSection';
 import AccountSection from '@/components/settings/AccountSection';
+import AboutSection from '@/components/settings/AboutSection';
+import RecommendSection from '@/components/settings/RecommendSection';
+import NotifySection from '@/components/settings/NotifySection';
 import { Icon } from '@/components/settings/parts';
 
 const PHONE_QUERY = '(max-width: 640px)';
@@ -16,8 +19,10 @@ const PHONE_QUERY = '(max-width: 640px)';
 // A szakaszok sorrendben (terv-3 156). Egy szakasz: { id, label, description(ctx) (telefonon a
 // szakaszlistában), icon (MoreMenu ICONS), Body ({ ctx, guard }) }
 const SECTIONS = [
-  { id: 'appearance', label: 'Kinézet', description: () => 'Téma és színpár', icon: 'palette', Body: AppearanceSection },
-  { id: 'list', label: 'Lista', description: () => 'Sűrűség, címek egy oldalon', icon: 'rows', Body: ListSection },
+  { id: 'appearance', label: 'Kinézet', description: () => 'Téma, színpár, animációk', icon: 'palette', Body: AppearanceSection },
+  { id: 'list', label: 'Lista', description: () => 'Sűrűség, címek egy oldalon, alapszűrő', icon: 'rows', Body: ListSection },
+  { id: 'recommend', label: 'Ajánlások', description: () => 'Felfedezés, A nap filmje', icon: 'compass', Body: RecommendSection },
+  { id: 'notify', label: 'Értesítések', description: () => 'Mit jelezzen a harang', icon: 'bell', Body: NotifySection },
   {
     id: 'folder',
     label: 'Letöltési mappa',
@@ -26,8 +31,9 @@ const SECTIONS = [
     icon: 'folder',
     Body: FolderSection,
   },
-  { id: 'data', label: 'Adatok', description: () => 'Importok, CSV-mentés, mentések', icon: 'data', Body: DataSection },
-  { id: 'account', label: 'Fiók', description: () => 'Jelszó módosítása', icon: 'user', Body: AccountSection },
+  { id: 'data', label: 'Adatok', description: () => 'Importok, mentések, helyben tárolt adatok', icon: 'data', Body: DataSection },
+  { id: 'account', label: 'Fiók', description: () => 'Jelszó, kilépés mindenhol', icon: 'user', Body: AccountSection },
+  { id: 'about', label: 'Névjegy', description: () => 'Verzió, adatforrások', icon: 'info', Body: AboutSection },
 ];
 
 const Chevron = ({ back }) => (
@@ -45,7 +51,7 @@ const Chevron = ({ back }) => (
 // állapotát eldobja (a félig beírt jelszót is).
 // section: a nyitáskor mutatott szakasz (pl. a fejléc e-mail-címéről a Fiók – telefonon akkor rögtön a szakasz);
 // context: a szakaszok adatai a Watchlistből ({ folder, readOnly, isDesktop, gridColumns, titles, franchiseName,
-// imdbImport, bulkImport, email, onRestored })
+// imdbImport, bulkImport, email, userId, listFilters, reloadNotifications, onRestored, errorInfo, openAfter })
 export default function SettingsDialog({ onClose, section: initialSection = null, context }) {
   const dialogRef = useRef(null);
   const headingRef = useRef(null);

@@ -2,6 +2,7 @@
 
 // A fő lista lapozása (components/Watchlist.js, components/Pagination.js)
 import { useEffect, useState } from 'react';
+import { scrollBehavior } from '@/lib/motion';
 
 const INTRO_KEY = 'filmlista-beuszas';
 
@@ -43,7 +44,7 @@ export function usePaging(entries, filterKey, pageSize, anchorRef, shown) {
 
   function changePage(p) {
     setPageState({ key: filterKey, first: (p - 1) * pageSize });
-    anchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    anchorRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     setPageAnim((n) => n + 1);
   }
 

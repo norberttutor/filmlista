@@ -22,7 +22,8 @@ import {
 import { MAMA_OPTIONS } from '@/lib/titles';
 import { useSlidingThumb } from '@/lib/useSlidingThumb';
 import { useScrollFade } from '@/lib/useScrollFade';
-import { DEFAULT_FILTERS, DOWNLOAD_FILTERS, NO_FRANCHISE } from '@/components/list/listFilters';
+import { scrollBehavior } from '@/lib/motion';
+import { DOWNLOAD_FILTERS, NO_FRANCHISE } from '@/components/list/listFilters';
 import { NO_PROVIDER, PROVIDERS, PROVIDER_LOGO_BASE } from '@/lib/providers';
 
 function Chip({ active, onClick, label, count, icon, className }) {
@@ -303,7 +304,7 @@ export default function FilterBar({ f, isPhone, isDesktop, view, changeView, sec
             <FranchiseFilter
               labelId={isPhone ? 'franchise-filter-label' : undefined}
               label={isPhone ? undefined : 'Franchise'}
-              changed={f.franchise !== DEFAULT_FILTERS.franchise}
+              changed={f.franchise !== f.defaults.franchise}
               icon={isPhone ? undefined : FRANCHISE_ICON}
               value={f.franchise}
               onChange={f.changeFranchise}
@@ -343,7 +344,7 @@ export default function FilterBar({ f, isPhone, isDesktop, view, changeView, sec
           </button>
           <span id="filter-reset-hint" role="tooltip" className="hint">
             {f.atDefault ? 'A szűrők alaphelyzetben: ' : 'Szűrők alaphelyzetbe: '}
-            Filmek · Megnézendő · Nem letöltött · Összes műfaj · Franchise nélkül
+            {f.defaultSummary}
           </span>
         </span>
 
@@ -358,7 +359,7 @@ export default function FilterBar({ f, isPhone, isDesktop, view, changeView, sec
             className="ghost"
             aria-label="Vissza a lap tetejére"
             title="Vissza a lap tetejére"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}
           >
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 19V5M5 12l7-7 7 7" />

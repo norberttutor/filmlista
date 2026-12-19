@@ -11,23 +11,34 @@ import Reflow, { HIDE_EXIT } from '@/components/Reflow';
 
 const hideExit = () => HIDE_EXIT;
 import { mapLimit } from '@/lib/bulkImport';
+import { useUserSettings } from '@/lib/userSettings';
+import { discoverRules, rulesParam } from '@/lib/discoverRules';
 
 const POSTER_BASE = 'https://image.tmdb.org/t/p/w185';
 
 // a „Cím hozzáadása” panel felfedező sorai (üres keresőnél); /api/tmdb/discover
+// sub(hu): a sor alcíme – hu: a „Csak Magyarországon megjelent címek” szabály be van kapcsolva (terv-3 158.8)
 const SECTIONS = [
-  { list: 'cinema', title: 'Most a mozikban', sub: 'Az utóbbi hónapok magyarországi bemutatói, népszerűség szerint' },
-  { list: 'upcoming', title: 'Hamarosan a mozikban', sub: 'A következő három hónap magyarországi bemutatói' },
-  { list: 'digital', title: 'Új digitálisan', sub: 'Az utóbbi hetekben lett letölthető, streamelhető' },
-  { list: 'tv', title: 'Népszerű sorozatok', sub: 'Magyar streamingen elérhető, most futó sorozatok' },
+  {
+    list: 'cinema',
+    title: 'Most a mozikban',
+    sub: (hu) => `Az utóbbi hónapok ${hu ? 'magyarországi ' : ''}bemutatói, népszerűség szerint`,
+  },
+  { list: 'upcoming', title: 'Hamarosan a mozikban', sub: (hu) => `A következő három hónap ${hu ? 'magyarországi ' : ''}bemutatói` },
+  { list: 'digital', title: 'Új digitálisan', sub: () => 'Az utóbbi hetekben lett letölthető, streamelhető' },
+  {
+    list: 'tv',
+    title: 'Népszerű sorozatok',
+    sub: (hu) => (hu ? 'Magyar streamingen elérhető, most futó sorozatok' : 'Most futó sorozatok'),
+  },
   // terv-3 37: a saját 8+ értékelések TMDB-ajánlásaiból (nem a /api/tmdb/discover adja – lent)
-  { list: 'foryou', title: 'Neked ajánlott', sub: 'A 8+ értékeléseid alapján – itt a magyar megjelenést nem szűrjük' },
+  { list: 'foryou', title: 'Neked ajánlott', sub: () => 'A 8+ értékeléseid alapján – itt a Felfedezés szabályai nem érvényesek' },
 ];
 
 const SEEDS = 10; // ennyi saját értékelés ajánlásaiból
 const FOR_YOU = 16; // a sor legfeljebb ennyi címe
 const ROW = 16; // a többi sor legfeljebb ennyi címe (a szerver ~30 jelöltet ad – M2)
-const DISCOVER_V = 2; // a /api/tmdb/discover és /featured válaszának változásakor emeld (böngésző-gyorsítótár)
+const DISCOVER_V = 3; // a /api/tmdb/discover és /featured válaszának változásakor emeld (böngésző-gyorsítótár)
 
 // a „Neked ajánlott” sor kiinduló címei: a 8+ csillagos saját értékelések, a legjobbak, azon belül a
 // legutóbb megnézettek elöl, legfeljebb 10
@@ -86,8 +97,23 @@ const FEATURED = 6; // a kiemelt sáv címei (terv-3 46)
 // seeds: a „Neked ajánlott” sor kiinduló címei (recommendSeeds); ha nincs, a sor nem látszik.
 // A megnyitáskor már listán lévők minden sorból és a kiemelt sávból kimaradnak (M2, Norbi kérése); a most
 // felvettek „✓ A listán”-nal a helyükön maradnak.
+// a Felfedezés szabályai egy mondatban (a sorok fölött) – a Beállítások Ajánlások szakasza állítja
+function rulesText(rules) {
+  const where = rules.hu_only ? 'Csak Magyarországon megjelent' : 'Bárhol megjelent';
+  const lang = rules.other_lang ? 'bármilyen eredeti nyelvű' : 'angol vagy magyar nyelvű';
+  const dub = rules.hu_only && !rules.other_lang ? ' – ezek többnyire szinkronosak' : '';
+  const skip = [!rules.animation && 'animációs címeket', !rules.docs && 'dokumentum- és valóságműsorokat'].filter(Boolean);
+  const list = skip.join(' és ');
+  const skipText = list ? ` ${list[0].toUpperCase()}${list.slice(1)} nem ajánlunk.` : '';
+  return `${where}, ${lang} címek${dub}.${skipText} (Beállítások → Ajánlások)`;
+}
+
 export default function Discover({ existingKeys, seeds = [], rowState, onAdd, onPreview }) {
   const [onListAtOpen] = useState(() => new Set(existingKeys));
+  // a megnyitáskori szabályok (terv-3 158.8) – a panel nyitva tartása alatt nem változnak
+  const settings = useUserSettings();
+  const [rules] = useState(() => discoverRules(settings.discover));
+  const r = rulesParam(rules);
   const [lists, setLists] = useState({}); // list → { results } | { error }
   const [featured, setFeatured] = useState(undefined); // undefined: tölt, null: nincs / hiba
   const hidden = useHiddenSuggestions();
@@ -111,13 +137,13 @@ export default function Discover({ existingKeys, seeds = [], rowState, onAdd, on
     const controller = new AbortController();
     for (const s of SECTIONS) {
       if (s.list === 'foryou') continue; // ezt a böngésző gyűjti (lent)
-      apiGet('/api/tmdb/discover', { list: s.list, v: DISCOVER_V }, { signal: controller.signal })
+      apiGet('/api/tmdb/discover', { list: s.list, r, v: DISCOVER_V }, { signal: controller.signal })
         .then((data) => setLists((l) => ({ ...l, [s.list]: { results: data.results } })))
         .catch((err) => {
           if (err.name !== 'AbortError') setLists((l) => ({ ...l, [s.list]: { error: err.message } }));
         });
     }
-    apiGet('/api/tmdb/featured', { v: DISCOVER_V }, { signal: controller.signal })
+    apiGet('/api/tmdb/featured', { r, v: DISCOVER_V }, { signal: controller.signal })
       .then((data) => setFeatured(data.results))
       .catch((err) => {
         // hibánál a sáv elmarad, a sorok attól még működnek
@@ -146,10 +172,7 @@ export default function Discover({ existingKeys, seeds = [], rowState, onAdd, on
 
   return (
     <div className="discover">
-      <p className="muted small">
-        Csak Magyarországon megjelent, angol vagy magyar nyelvű címek – ezek többnyire szinkronosak.
-        Animációs címeket nem ajánlunk.
-      </p>
+      <p className="muted small">{rulesText(rules)}</p>
       <HideNote note={note} onUndo={undo} />
       {featured === undefined ? (
         <div className="sk featured-sk" aria-busy="true" aria-label="Kiemelések betöltése…" />
@@ -180,7 +203,7 @@ export default function Discover({ existingKeys, seeds = [], rowState, onAdd, on
         return (
           <section key={s.list} className="discover-row" data-list={s.list} aria-labelledby={`discover-${s.list}`}>
             <h3 id={`discover-${s.list}`}>{s.title}</h3>
-            <p className="discover-sub">{s.sub}</p>
+            <p className="discover-sub">{s.sub(rules.hu_only)}</p>
             {data?.error ? (
               <p className="error small" role="alert">
                 {data.error}

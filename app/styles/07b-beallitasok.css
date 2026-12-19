@@ -13,9 +13,12 @@
     grid-template-rows: auto 1fr;
     gap: 1.4rem 2rem;
     align-content: start;
-    /* szakaszváltáskor az ablak ne ugráljon: a legmagasabb szakasz, az Adatok magassága (sok mentéssel – a lista ott
-       görgethető, 22-mentesek.css; mérve 1440 / 1600 / 2560 px-en: 773 px); újabb szakasznál újramérni */
-    min-height: min(48.5rem, calc(100dvh - 7rem));
+    /* szakaszváltáskor az ablak ne ugráljon: a legmagasabb szakasz, az Adatok magassága (sok mentéssel – a lista
+       12,5rem-nél görget – és az „Ezen az eszközön” résszel, terv-3 158.4; mérve 1400 / 1600 / 2560 px-en: 972 px; a
+       Kinézet 860 px). Alacsony képernyőn az ablak legnagyobb magassága (.editor: 100dvh - 2rem, a keret 2 px) – ott
+       a magasabb szakasz görget, de az ablak mérete akkor sem változik. Újabb szakasznál újramérni
+       (kinezet/beallitasok-ablak). */
+    min-height: min(61rem, calc(100dvh - 2rem - 2px));
   }
 
   .settings-body > h2 {
@@ -203,6 +206,233 @@
   flex: none;
 }
 
+/* Be / Ki (Kinézet → Mozgás, terv-3 158.1): egyforma szélességű gombok */
+.settings-onoff > button {
+  min-width: 3.4rem;
+}
+
+/* tiltott beállítás-sor (pl. a rendszer kevesebb mozgást kér): látszik, a magyarázat mondja meg, miért */
+.settings-row[aria-disabled='true'] .settings-row-text > b,
+.settings-row[aria-disabled='true'] .settings-choice {
+  opacity: 0.5;
+}
+
+.settings-row[aria-disabled='true'] .settings-choice > button {
+  cursor: not-allowed;
+}
+
+.settings-row[aria-disabled='true'] .settings-choice > button:hover {
+  background-color: transparent;
+}
+
+/* sor nélküli tiltott kapcsolócsoport (Ajánlások: A nap filmje, Értesítések – terv-3 158) */
+.settings-choice:has(> button[aria-disabled='true']) {
+  opacity: 0.5;
+}
+
+.settings-choice > button[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.settings-choice > button[aria-disabled='true']:hover {
+  background-color: transparent;
+}
+
+/* a tartalmához igazodó, törhető kapcsolócsoport (A nap filmje: a gombokon a darabszám) */
+.settings-fit {
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+/* ---------- Lista → Alapszűrő (terv-3 158.7) ---------- */
+.filter-defaults {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  background: rgb(var(--tint) / 0.025);
+  border: 1px solid rgb(var(--tint) / 0.08);
+  border-radius: 20px;
+}
+
+.filter-defaults-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+}
+
+.filter-defaults-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  color: var(--accent);
+  border: 1px solid var(--accent-line);
+}
+
+.filter-defaults-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filter-defaults-chips li {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.88rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
+
+/* ---------- Értesítések (terv-3 158.9): fajtánként egy kártya, lenyitható előzménnyel ---------- */
+.notify-kinds {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.notify-kind {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.8rem 1rem;
+  background: rgb(var(--tint) / 0.025);
+  border: 1px solid rgb(var(--tint) / 0.08);
+  border-radius: 20px;
+}
+
+.notify-kind-ico {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  color: var(--k);
+  background: color-mix(in oklab, var(--k) 16%, transparent);
+}
+
+.notify-kind-text {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.notify-kind-text > b {
+  font-weight: 600;
+}
+
+.notify-kind[data-off] .notify-kind-ico,
+.notify-kind[data-off] .notify-kind-text > b {
+  opacity: 0.5;
+}
+
+.notify-hist-toggle {
+  grid-column: 2 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2rem;
+  padding: 0.15rem 0.1rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.notify-hist-toggle svg {
+  transition: rotate 0.15s;
+}
+
+.notify-hist-toggle[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+
+.notify-empty {
+  grid-column: 2 / -1;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.notify-hist {
+  grid-column: 2 / -1;
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.2rem 0 0;
+  list-style: none;
+}
+
+.notify-hist li {
+  display: grid;
+  grid-template-columns: 1.9rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.88rem;
+}
+
+.notify-hist img,
+.notify-noimg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 5px;
+  background: rgb(var(--tint) / 0.08);
+}
+
+.notify-h-text {
+  display: grid;
+  min-width: 0;
+}
+
+.notify-h-title {
+  font-weight: 500;
+}
+
+.notify-h-what {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.notify-h-gone,
+.notify-h-when {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.notify-h-when {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .notify-kind {
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+  }
+
+  .notify-kind > .settings-onoff {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+.settings-row .settings-why {
+  align-items: flex-start;
+}
+
+.settings-row .settings-why svg {
+  margin-top: 0.2em;
+}
+
 /* művelet-sor (Adatok): ikon | név + leírás | gomb; a sarkok: 34-squircle.css */
 .settings-actions {
   display: grid;
@@ -241,6 +471,28 @@
 
 .settings-action > button {
   white-space: nowrap;
+}
+
+/* megerősítés egy művelet-sor helyén (Fiók: kilépés mindenhol – terv-3 158.2): pirosas háttér, mint a mentés
+   visszaállításáé; a sarkok: 34-squircle.css */
+.settings-confirm {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  background: color-mix(in oklab, var(--danger) 8%, transparent);
+  border: 1px solid color-mix(in oklab, var(--danger) 30%, transparent);
+  border-radius: 20px;
+}
+
+.settings-confirm p {
+  margin: 0;
+}
+
+.settings-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 
 /* tiltott pont: látszik, a magyarázat mondja meg, miért (a gomb aria-disabled – a fókusz rajta maradhat) */
@@ -288,5 +540,35 @@
   .settings-action > button {
     grid-column: 2;
     justify-self: start;
+  }
+}
+
+/* Névjegy (terv-3 158.3): a változat és az adatforrások (név | mire használjuk; telefonon egymás alatt) */
+.about-version p {
+  margin: 0;
+}
+
+.about-sources {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-sources li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.15rem 0.8rem;
+  align-items: baseline;
+}
+
+.about-sources a {
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .about-sources li {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

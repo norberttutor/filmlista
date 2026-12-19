@@ -1,8 +1,11 @@
 'use client';
 
-import { useSlidingThumb } from '@/lib/useSlidingThumb';
+import { useId, useState } from 'react';
 import { GRID_ROWS, LIST_ROWS, PHONE_TITLES, setPageSize, usePageSizes } from '@/lib/pageSize';
 import { DENSITIES, setDensity, useDensity } from '@/lib/density';
+import { saveUserSettings } from '@/lib/userSettings';
+import { DEFAULT_FILTERS, sameFilters } from '@/components/list/listFilters';
+import { Choice, Why } from '@/components/settings/parts';
 
 // a sűrűség kis ábrái: 3 × 3, 2 × 2 és 1 × 2 téglalap (látványterv)
 const DENSITY_ICONS = {
@@ -47,24 +50,10 @@ function DensityIcon({ id }) {
   );
 }
 
-// kapcsolócsoport (mint a Kinézet témaválasztója): kattintásra érvényes és mentődik
-function Choice({ label, options, value, onPick, text = (o) => `${o}`, className = '' }) {
-  const thumb = useSlidingThumb();
-  return (
-    <div className={`role-switch sliding settings-choice ${className}`} ref={thumb} role="group" aria-label={label}>
-      {options.map((o) => (
-        <button key={o} type="button" aria-pressed={value === o} onClick={() => onPick(o)}>
-          {text(o)}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 // A Beállítások „Lista” szakasza (terv-3 156.3–156.4; látványterv: TERV.md 156): a sűrűség (lib/density.js) és hány cím
 // látszik egy oldalon – asztalon a rácsnézet sorainak száma (az oszlopszám az ablak szélességétől és a sűrűségtől függ –
 // ctx.gridColumns, a fő lista méri) és a listanézet sorai; telefonon a címek száma. Eszközönként (lib/pageSize.js), a
-// lista a háttérben rögtön igazodik.
+// lista a háttérben rögtön igazodik. Alul az alapszűrő (terv-3 158.7 – felhasználónként, minden eszközön).
 export default function ListSection({ ctx }) {
   const { phone, gridColumns } = ctx;
   const sizes = usePageSizes();
@@ -147,6 +136,80 @@ export default function ListSection({ ctx }) {
           )}
         </div>
       </section>
+      <DefaultFilterPart ctx={ctx} />
     </>
+  );
+}
+
+// „Alapszűrő” (terv-3 158.7; látványterv: TERV.md 158): induláskor és a ↺ Alaphelyzet után ez áll be. „A mostani szűrők
+// legyenek az alap” – a lista mostani szűrői (keresés közben és franchise-ra szűrve nem: azok nem lehetnek alap),
+// „Vissza az eredetire” – a régi alap (DEFAULT_FILTERS). A saját alap user_settings.default_filters (az eredetivel
+// egyezőnél NULL). Net nélkül tiltva.
+function DefaultFilterPart({ ctx }) {
+  const { listFilters: lf, readOnly } = ctx;
+  const own = !sameFilters(lf.defaults, DEFAULT_FILTERS);
+  const [error, setError] = useState('');
+  const whyId = useId();
+  const blocked = readOnly
+    ? 'Net nélkül nem módosítható'
+    : lf.searching
+      ? 'Keresés közben nem – töröld a keresést, és állítsd be a szűrőket'
+      : lf.franchiseChosen
+        ? 'Franchise-ra szűrt lista nem lehet az alap – válaszd a „Franchise nélkül” vagy az „Összes” franchise-t'
+        : sameFilters(lf.filters, lf.defaults)
+          ? 'A lista most is az alapszűrőn áll'
+          : null;
+
+  function save(value) {
+    setError('');
+    saveUserSettings({ default_filters: value }).catch((err) => setError(err.message));
+  }
+
+  return (
+    <section className="appearance-part" aria-labelledby="list-defaults">
+      <h3 id="list-defaults">Alapszűrő</h3>
+      <p className="appearance-hint">
+        Induláskor és a „↺ Alaphelyzet” után ez áll be – minden eszközödön. Franchise-ra szűrt lista nem lehet az alap.
+      </p>
+      <div className="filter-defaults">
+        <span className="filter-defaults-head">
+          <b>Most ez áll be</b>
+          <span className="filter-defaults-tag">{own ? 'Saját' : 'Eredeti'}</span>
+        </span>
+        <ul className="filter-defaults-chips" aria-label="Az alapszűrő">
+          {lf.describe(lf.defaults).map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+        </ul>
+        {own && <span className="appearance-hint">Az eredeti: {lf.describe(DEFAULT_FILTERS).join(' · ')}</span>}
+      </div>
+      {blocked && <Why id={whyId}>{blocked}</Why>}
+      <div className="folder-buttons">
+        <button
+          type="button"
+          className="ghost"
+          aria-disabled={blocked ? 'true' : undefined}
+          aria-describedby={blocked ? whyId : undefined}
+          onClick={() => !blocked && save(sameFilters(lf.filters, DEFAULT_FILTERS) ? null : { ...lf.filters })}
+        >
+          A mostani szűrők legyenek az alap
+        </button>
+        {own && (
+          <button
+            type="button"
+            className="ghost"
+            aria-disabled={readOnly ? 'true' : undefined}
+            onClick={() => !readOnly && save(null)}
+          >
+            Vissza az eredetire
+          </button>
+        )}
+      </div>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
   );
 }

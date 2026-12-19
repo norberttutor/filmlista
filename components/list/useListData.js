@@ -10,6 +10,7 @@ import { loadNotifications } from '@/lib/notifications';
 import { loadOrders, orderMark, orderWrittenSince } from '@/lib/watchOrder';
 import { loadHidden, resetHidden } from '@/lib/hiddenSuggestions';
 import { loadFollowed, resetFollowed } from '@/lib/people';
+import { loadUserSettings } from '@/lib/userSettings';
 import { afterCreated, fetchAll } from '@/lib/fetchAll';
 import { loadSnapshot, saveSnapshot, useOnline } from '@/lib/offline';
 import { useAppFreshness } from '@/lib/appVersion';
@@ -185,6 +186,8 @@ export function useListData(userId, notes) {
           .catch((err) => console.warn('Nézési sorrendek betöltése sikertelen:', err.message));
         // „Nem érdekel” – elrejtett ajánlások (a Felfedezés és a Hasonló címek szűri)
         loadHidden().catch((err) => console.warn('Elrejtett ajánlások betöltése sikertelen:', err.message));
+        // a felhasználói beállítások (terv-3 158.5) – egy másik eszközön módosítottak is
+        loadUserSettings(userId);
 
         // (kilépés után már nem: a háttérfrissítések végén bejelentkezés nélkül futna)
         const reloadNotifications = () =>
@@ -293,6 +296,7 @@ export function useListData(userId, notes) {
       .then(setOrders)
       .catch((err) => console.warn(err.message));
     loadHidden().catch((err) => console.warn(err.message));
+    await loadUserSettings(userId); // a mentés a beállításokat is visszaállítja (a harang szűrése ebből jön)
     notes.forgetLocal();
     loadNotifications()
       .then(setNotifications)

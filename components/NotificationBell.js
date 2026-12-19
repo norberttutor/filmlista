@@ -24,7 +24,7 @@ function dayGroup(createdAt, today) {
 
 // "Megjelent az 5. évad" / "Bejelentették a 4. évadot – várható: 2026. 12. 01." /
 // filmnél: "Digitálisan is megjelent – már letölthető"
-function describe(n, franchiseName) {
+export function describeNotification(n, franchiseName) {
   if (n.kind === 'collection_new') {
     // új rész a franchise TMDB-gyűjteményében (terv-3 36); a még meg nem jelentnél a várható dátum
     const name = franchiseName.get(n.franchise_id);
@@ -255,7 +255,7 @@ export default function NotificationBell({ notifications, titles, franchiseName,
                             {label}
                             {isNew && <span className="sr-only"> (új)</span>}
                           </span>
-                          <span className="notif-what">{describe(n, franchiseName)}</span>
+                          <span className="notif-what">{describeNotification(n, franchiseName)}</span>
                           <time className="notif-when" dateTime={n.created_at}>
                             {formatDate(n.created_at)}
                           </time>

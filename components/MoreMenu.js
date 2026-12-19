@@ -41,6 +41,21 @@ export const ICONS = {
   data: <path d="M4 5.5a8 3 0 1 0 16 0 8 3 0 1 0-16 0zM4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />,
   // személy (Beállítások: Fiók – terv-3 156)
   user: <path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21c0-4 3.6-7 8-7s8 3 8 7" />,
+  // i betű körben (Beállítások: Névjegy – terv-3 158.3)
+  info: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01" />,
+  // ajtó kifelé mutató nyíllal (Beállítások: Fiók – kilépés minden eszközről, terv-3 158.2)
+  logout: <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M15 17l5-5-5-5M20 12H9" />,
+  // telefon és monitor (Beállítások: Adatok – helyben tárolt adatok, terv-3 158.4)
+  device: <path d="M14 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2M8 22h6M11 18v4M18 11h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM19.5 18.5h.01" />,
+  // iránytű (Beállítások: Ajánlások – terv-3 158) és harang (Értesítések)
+  compass: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z" />,
+  bell: <path d="M6 8.5a6 6 0 0 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15 6 8.5zM10.2 20a2 2 0 0 0 3.6 0" />,
+  // az értesítésfajták (Beállítások: Értesítések – terv-3 158.9): naptár, lejátszás, pipás mappa, csapó, M betű
+  cal: <path d="M3.5 5h17v15h-17zM3.5 10h17M8 3v4M16 3v4" />,
+  play: <path d="M7 4.5v15l12.5-7.5z" />,
+  folderCheck: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 13l2 2 4-4" />,
+  clap: <path d="M4 11h16v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 11l-.6-3.2a1 1 0 0 1 .8-1.2l13.8-2.5a1 1 0 0 1 1.2.8L19.6 7 4 11" />,
+  mama: <path d="M5 19V5l7 9 7-9v14" />,
   // dobókocka (A nap filmje – terv-3 143)
   dice: (
     <path d="M7.5 3.5h9a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4h-9a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4zM8.7 8.7h.01M15.3 8.7h.01M12 12h.01M8.7 15.3h.01M15.3 15.3h.01" />

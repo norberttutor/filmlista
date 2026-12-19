@@ -31,6 +31,35 @@ export const DEFAULT_FILTERS = {
   provider: '', // „Hol nézhető?” (terv-3 144): '' bárhol, NO_PROVIDER, vagy a szolgáltató azonosítója szövegként
 };
 
+// Saját alapszűrő (terv-3 158.7, a Beállítások Lista szakaszából – user_settings.default_filters): a mentett érték a
+// DEFAULT_FILTERS (az eredeti) mezőire; franchise-ra nem szűrhet ('' vagy NO_FRANCHISE), típusa Filmek vagy
+// Sorozatok (a „Filmek és sorozatok” csak franchise-szal / kereséssel választható), sorozat nélküli állapot filmnél
+// nem (MOVIE_HIDDEN_STATUSES). Hibás / hiányzó mező: az eredeti értéke.
+export function defaultFilters(saved) {
+  if (!saved || typeof saved !== 'object') return DEFAULT_FILTERS;
+  const f = { ...DEFAULT_FILTERS };
+  for (const k of Object.keys(DEFAULT_FILTERS)) if (typeof saved[k] === 'string') f[k] = saved[k];
+  if (!TYPES.some((t) => t.code === f.type)) f.type = DEFAULT_FILTERS.type;
+  if (f.franchise !== '' && f.franchise !== NO_FRANCHISE) f.franchise = DEFAULT_FILTERS.franchise;
+  if (!DOWNLOAD_FILTERS.some((d) => d.code === f.downloaded)) f.downloaded = DEFAULT_FILTERS.downloaded;
+  if (f.type === 'movie' && MOVIE_HIDDEN_STATUSES.has(f.status)) f.status = 'all';
+  return f;
+}
+
+// a szűrők szavakkal (az alapszűrő súgója és a Beállítások Lista szakasza): pl. „Filmek”, „Megnézendő”, „Nem
+// letöltött”, „Összes műfaj”, „Franchise nélkül” – a „Hol nézhető?” és a Mama csak beállítva
+export function describeFilters(f, statuses, { providerName = (v) => v, mamaName = (v) => v } = {}) {
+  return [
+    (f.type === 'all' ? BOTH_TYPES : TYPES.find((t) => t.code === f.type))?.name,
+    f.status === 'all' ? 'Minden állapot' : (statuses.find((s) => s.code === f.status)?.name ?? f.status),
+    f.downloaded === 'all' ? 'Letöltött és nem letöltött' : DOWNLOAD_FILTERS.find((d) => d.code === f.downloaded)?.name,
+    f.genre || 'Összes műfaj',
+    f.provider && `Hol: ${providerName(f.provider)}`,
+    f.mama && `Mama: ${mamaName(f.mama)}`,
+    f.franchise === NO_FRANCHISE ? 'Franchise nélkül' : f.franchise === '' ? 'Összes franchise' : null,
+  ].filter(Boolean);
+}
+
 // keresés közben minden cím látszik; a keresés előtti szűrők a keresés törlésekor visszaállnak
 export const SEARCH_FILTERS = {
   type: 'all',

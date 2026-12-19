@@ -57,8 +57,12 @@
     }
   }
 
-  /* a Beállítások művelet-sorai, a tiltott részek keretei (terv-3 156) és a színpárok sorai (terv-3 157) */
+  /* a Beállítások művelet-sorai, a tiltott részek keretei (terv-3 156), a színpárok sorai (terv-3 157) és a
+     megerősítések (terv-3 158.2), az alapszűrő doboza és az értesítésfajták kártyái (terv-3 158.7, 158.9) */
   .settings-action,
+  .settings-confirm,
+  .filter-defaults,
+  .notify-kind,
   .settings-unavailable,
   .palette-pick > button {
     corner-shape: squircle;

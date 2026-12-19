@@ -35,6 +35,7 @@ import EmptyState from '@/components/EmptyState';
 import { loadNotifications, shownNotifications } from '@/lib/notifications';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { canMorph, MORPH_NAME, trackTransition } from '@/lib/viewTransition';
+import { scrollBehavior } from '@/lib/motion';
 import { signOut } from '@/lib/offline';
 import { SearchHighlight } from '@/components/Highlight';
 import { useBackLayer } from '@/lib/backClose';
@@ -59,6 +60,8 @@ import { useNcoreInbox } from '@/components/list/useNcoreInbox';
 import { useDownloadFolder } from '@/components/list/useDownloadFolder';
 import BulkBar from '@/components/BulkBar';
 import { anotherPick, dailyPick, pickPool } from '@/lib/pickOfDay';
+import { useUserSettings } from '@/lib/userSettings';
+import { defaultFilters } from '@/components/list/listFilters';
 import { toast } from '@/lib/toast';
 
 // a helyben tárolt lista ideje: „okt. 8. 21:14”
@@ -82,6 +85,8 @@ export default function Watchlist({ session }) {
   const userId = session.user.id;
   const notes = useNotificationList();
   const data = useListData(userId, notes);
+  // a felhasználói beállítások (terv-3 158.5 – alapszűrő, A nap filmje, értesítések; minden eszközön ugyanazok)
+  const settings = useUserSettings(userId);
   const { titles, statuses, franchises, orders, loading, loadError, stale, failed, online, readOnly } = data;
   const { notifications } = notes;
 
@@ -107,6 +112,13 @@ export default function Watchlist({ session }) {
   function openSettings(section = null) {
     setSettingsSection(section);
     setDialog('settings');
+  }
+  // a Beállításokból nyíló másik ablak (Névjegy: Felhasználói leírás, Hibák – terv-3 158.3): a Beállítások bezárása
+  // után nyílik – a „close” esemény később jön, és a sima setDialog(null) felülírná
+  const afterSettings = useRef(null);
+  function closeSettings() {
+    setDialog(afterSettings.current);
+    afterSettings.current = null;
   }
   // a Beállítások Adatok szakaszából nyíló importok (a saját ablakukat / fájlválasztójukat nyitják)
   const imdbImportRef = useRef(null);
@@ -148,18 +160,22 @@ export default function Watchlist({ session }) {
   const unreadCount = shownNotifications(notifications, titleById, franchiseName).filter((n) => !n.read_at).length;
   useAppBadge(unreadCount);
 
-  const f = useListFilters({ titles, statuses, franchises, orders, franchiseName });
+  // az alapszűrő (terv-3 158.7): a saját, ha a Beállítások Lista szakaszában megadta, különben az eredeti
+  const listDefaults = useMemo(() => defaultFilters(settings.default_filters), [settings.default_filters]);
+  const f = useListFilters({ titles, statuses, franchises, orders, franchiseName, defaults: listDefaults });
   const { visible, ofType, filterKey, searching } = f;
 
   // a keresőben ezek alapján látszik, mi van már a listán
   const existingKeys = useMemo(() => new Set(titles.map(titleKey)), [titles]);
 
-  // A nap filmje (terv-3 143): a letöltött, megnézendő filmek közül a mai; az adatlapja a sorsolóval nyílik
-  const pool = useMemo(() => pickPool(titles), [titles]);
+  // A nap filmje (terv-3 143): a letöltött (vagy – terv-3 158.6, a Beállítások Ajánlások szakaszából – minden)
+  // megnézendő filmek közül a mai; az adatlapja a sorsolóval nyílik
+  const pickAll = settings.pick_source === 'all';
+  const pool = useMemo(() => pickPool(titles, pickAll ? 'all' : 'downloaded'), [titles, pickAll]);
   function openPick() {
     const row = dailyPick(pool, userId);
     if (!row) {
-      toast({ text: 'Nincs letöltött, megnézendő film – a nap filmjét ezek közül sorsolom.' });
+      toast({ text: `Nincs ${pickAll ? '' : 'letöltött, '}megnézendő film – a nap filmjét ezek közül sorsolom.` });
       return;
     }
     setPicked(true);
@@ -233,14 +249,14 @@ export default function Watchlist({ session }) {
   function showFranchise(id) {
     f.showFranchise(id);
     closeDialog();
-    filtersAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    filtersAnchorRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   }
 
   // a „Cím hozzáadása” panel (opcionálisan kitöltött kereséssel), a lap tetején
   function openAdd(q = '') {
     setAddQuery(q);
     setAdding(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }
   // a „Cím hozzáadása” panelt a Vissza gomb is bezárja (terv-3 62)
   useBackLayer(adding && !readOnly, () => setAdding(false));
@@ -268,6 +284,7 @@ export default function Watchlist({ session }) {
     openDialog,
     openSettings,
     pickCount: pool.length,
+    pickAll,
     openPick,
     folder,
   });
@@ -616,7 +633,7 @@ export default function Watchlist({ session }) {
       {dialog === 'settings' && (
         <SettingsDialog
           section={settingsSection}
-          onClose={closeDialog}
+          onClose={closeSettings}
           context={{
             folder,
             readOnly,
@@ -627,7 +644,16 @@ export default function Watchlist({ session }) {
             imdbImport: imdbImportRef,
             bulkImport: bulkImportRef,
             email: session.user.email,
+            userId: session.user.id,
+            listFilters: f,
+            // a harang listája újra (az Értesítések szakasz be- / kikapcsolása után – terv-3 158.9)
+            reloadNotifications: () =>
+              loadNotifications({ collect: false })
+                .then((ns) => notes.setNotifications(notes.fresh(ns)))
+                .catch((err) => console.warn(err.message)),
             onRestored: data.reloadAfterRestore,
+            errorInfo,
+            openAfter: (name) => (afterSettings.current = name),
           }}
         />
       )}

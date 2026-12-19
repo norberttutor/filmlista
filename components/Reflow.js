@@ -1,6 +1,7 @@
 'use client';
 
 import { Component } from 'react';
+import { motionOk } from '@/lib/motion';
 
 // Animált átrendeződés szűréskor / rendezéskor (terv-3 49.3, 2026-10-08, látványterv nélkül –
 // Norbi kérése): ha a trigger (a Watchlist filterKey-e) változik, a megmaradó kártyák / sorok a
@@ -153,11 +154,7 @@ export default class Reflow extends Component {
 }
 
 function canAnimate() {
-  return (
-    typeof Element.prototype.animate === 'function' &&
-    !document.hidden &&
-    window.matchMedia('(prefers-reduced-motion: no-preference)').matches
-  );
+  return typeof Element.prototype.animate === 'function' && !document.hidden && motionOk();
 }
 
 function onScreen(r) {

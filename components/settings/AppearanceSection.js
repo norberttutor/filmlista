@@ -1,7 +1,10 @@
 'use client';
 
+import { useId } from 'react';
 import { useSlidingThumb } from '@/lib/useSlidingThumb';
 import { PALETTES, setPalette, setTheme, usePalette, useTheme } from '@/lib/theme';
+import { setMotion, useMotion } from '@/lib/motion';
+import { Why } from '@/components/settings/parts';
 
 const THEMES = [
   { id: 'dark', name: 'Sötét' },
@@ -21,6 +24,7 @@ const TICK = (
 // színpár; mindkettő kattintásra érvényes és mentődik (lib/theme.js), a lap a háttérben rögtön átszíneződik. A tékának
 // saját színei vannak: ott a színpár nem választható (a választás megmarad a sötéthez / világoshoz). A színpárok
 // soronként: név, leírás és kis minta a pár színeivel (terv-3 157, „B” – https://claude.ai/artifact/2b1usFFM9P3WooXHq2cCVz).
+// Alul a „Mozgás”: az animációk Be / Ki (terv-3 158.1).
 export default function AppearanceSection() {
   const theme = useTheme();
   const palette = usePalette();
@@ -86,6 +90,61 @@ export default function AppearanceSection() {
           })}
         </div>
       </section>
+
+      <MotionPart />
     </>
+  );
+}
+
+// „Mozgás” (terv-3 158.1, látványterv: TERV.md 158): az animációk Be / Ki ezen az eszközön (lib/motion.js). Ha a
+// rendszer kevesebb mozgást kér, a kapcsoló tiltva, és megmondja, miért (a mentett választás megmarad).
+function MotionPart() {
+  const { on, system } = useMotion();
+  const thumb = useSlidingThumb();
+  const whyId = useId();
+  return (
+    <section className="appearance-part" aria-labelledby="appearance-motion">
+      <h3 id="appearance-motion">Mozgás</h3>
+      <div className="settings-rows">
+        <div className="settings-row" aria-disabled={system ? 'true' : undefined}>
+          <span className="settings-row-text">
+            <b>Animációk</b>
+            {system ? (
+              <Why id={whyId}>
+                A gépeden be van kapcsolva a „Kevesebb mozgás” (Windows: Akadálymentesség → Vizuális effektusok), ezért
+                az app nem animál.
+              </Why>
+            ) : (
+              <span className="appearance-hint">
+                Átmenetek, a borító átsiklása az adatlapra, a neonfelirat felvillanása. Kikapcsolva minden azonnal vált –
+                ezen az eszközön.
+              </span>
+            )}
+          </span>
+          <div
+            className="role-switch sliding settings-choice settings-onoff"
+            ref={thumb}
+            role="group"
+            aria-label="Animációk"
+            aria-describedby={system ? whyId : undefined}
+          >
+            {[
+              [true, 'Be'],
+              [false, 'Ki'],
+            ].map(([value, label]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={(system ? false : on) === value}
+                aria-disabled={system ? 'true' : undefined}
+                onClick={() => !system && setMotion(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

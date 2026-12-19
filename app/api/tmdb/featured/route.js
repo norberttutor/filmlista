@@ -9,6 +9,7 @@ import {
   HOUR_S,
 } from '@/lib/server/tmdb';
 import { discoverList } from '@/lib/server/discover';
+import { parseRules, rulesParam } from '@/lib/discoverRules';
 
 const HOUR = 60 * 60 * 1000;
 // ennyi jelöltet készítünk elő: a sávban 6 látszik, a listán lévők (M2) és az elrejtettek („Nem érdekel”)
@@ -24,8 +25,8 @@ function logoOf(logos = []) {
 
 // { results, complete }: complete = minden részlet lejött (a 404 – már nincs a TMDB-n – nem hiba);
 // a hiányosat sem a szerver, sem a böngésző nem tárolja (kódaudit #5)
-async function loadFeatured() {
-  const list = (await discoverList('cinema')).slice(0, CANDIDATES);
+async function loadFeatured(rules) {
+  const list = (await discoverList('cinema', rules)).slice(0, CANDIDATES);
   let complete = true;
   const details = await Promise.all(
     list.map((r) =>
@@ -57,7 +58,7 @@ async function loadFeatured() {
   return { results, complete };
 }
 
-// GET /api/tmdb/featured
+// GET /api/tmdb/featured?r=1000 (r: a Felfedezés szabályai – lib/discoverRules.js; a sáv is ezek szerint válogat)
 // Kiemelt sáv a Felfedezés tetején (terv-3 46, Norbi választása: „A” látványterv): a „Most a
 // mozikban” lista első (legfeljebb 20) címe széles jelenetképpel, logóval, leírással, műfajjal, játékidővel és a
 // mozis bemutató napjával. Egy óráig gyorsítótárazva (a szerveren és a böngészőben is) – ha
@@ -69,7 +70,13 @@ export async function GET(request) {
   if (auth.response) return auth.response;
   try {
     const day = new Date().toISOString().slice(0, 10);
-    const { results, complete } = await cached(`featured:v2:${day}`, HOUR, loadFeatured, (v) => v.complete);
+    const rules = parseRules(new URL(request.url).searchParams.get('r'));
+    const { results, complete } = await cached(
+      `featured:v3:${rulesParam(rules)}:${day}`,
+      HOUR,
+      () => loadFeatured(rules),
+      (v) => v.complete
+    );
     return complete ? cachedResponse({ results }, HOUR_S) : Response.json({ results });
   } catch (err) {
     return tmdbErrorResponse(err);

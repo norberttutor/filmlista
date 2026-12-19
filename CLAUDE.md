@@ -26,7 +26,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - `NCORE_RSS_URL`: Norbi ncore-könyvjelző-csoportjának titkos hírcsatornája – **csak szerveroldalon, soha ne írd ki,
   ne naplózd, ne kerüljön adatbázisba / válaszba**; a tételek linkjében a személyes letöltési kulcs van (ahhoz a kód
   nem nyúl). Csak helyben: `NCORE_TEST_RSS_URL` (a `dontesre-var` teszt minta-hírcsatornája).
-- `APP_VERSION` nem kell (Vercelen a commit, helyben `dev`; csak a teszt adja meg).
+- `APP_VERSION` nem kell (Vercelen a commit, helyben `dev`; csak a teszt adja meg). A kiadás idejét
+  (`NEXT_PUBLIC_APP_BUILT`) a `next.config.mjs` égeti be.
 - Csak helyben: `TEST_USER_EMAIL` / `TEST_USER_PASSWORD`, `MAMATEST_USER_EMAIL` / `MAMATEST_USER_PASSWORD` (**az
   értékeket soha ne írd ki**), `SUPABASE_DB_URL` (admin), `BACKUP_DB_URL` (csak olvasó `backup_reader`; GitHub-titok
   is a heti mentéshez).
@@ -64,7 +65,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - `app/page.js`: a `list_viewers` saját sora alapján `MamaView`, különben (hibánál is) `Watchlist`; a választ
   `localStorage` jegyzi (`filmlista-nezo:<userId>`). Net nélkül / lejárt tokennel / ha a `getSession()` nem válaszol
   (4 mp, net nélkül 0,3 mp) a tárolt munkamenettel megy (`storedSession()`, `offline: true`). Kilépés (`signOut()`,
-  `lib/offline.js`) csak ezen az eszközön (`scope: 'local'`); net nélkül / 5 mp után helyben.
+  `lib/offline.js`) csak ezen az eszközön (`scope: 'local'`); net nélkül / 5 mp után helyben. „Kilépés minden
+  eszközről” (Fiók, `signOutEverywhere()`): `scope: 'global'`, hibánál helyben sem lép ki; a többi eszköz a tokenje
+  lejártakor (≤ 1 óra) – a szerver `getClaims()`-e a visszavont munkamenet tokenjét addig elfogadja.
 - Ikonok: mind a `munka/e2e/eszkoz/ikon.mjs`-ből (ellenőrzés: `eszkoz/ikon-ellenorzes.mjs`).
 - `app/manifest.js` gyorsindítói (`/?nyit=…`) a `Watchlist` `SHORTCUTS`-ával párban.
 - `components/SiteFooter.js`: kötelező TMDB- és JustWatch-forrásmegjelölés, ne töröld; a szponzor `span.sponsor`,
@@ -79,14 +82,16 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - Választás felhasználónként (`filmlista-tema:<userId>`); alapból Mama világos, más sötét; a boot-szkript és a
   belépési oldal az utoljára használtat (`filmlista-tema`), a megosztott oldal a `prefers-color-scheme`-et veszi. A
   nap / hold gomb OLED-ből világosra, onnan sötétre vált; OLED és téka csak a Beállítások Kinézet szakaszából.
-- **Beállítások ablak** (`SettingsDialog`, ⋮ menü; szakaszai `components/settings/`: Kinézet, Lista – sűrűség, lapméret –, Letöltési mappa, Adatok
-  – importok, CSV, Mentések –, Fiók – jelszó; a fejléc e-mail-címe a Fiókot nyitja). Asztalon a szakaszlista balra,
+- **Beállítások ablak** (`SettingsDialog`, ⋮ menü; szakaszai `components/settings/`: Kinézet, Lista – sűrűség, lapméret, alapszűrő –, Ajánlások, Értesítések, Letöltési mappa, Adatok
+  – importok, CSV, Mentések, helyben tárolt adatok –, Fiók – jelszó, kilépés mindenhol –, Névjegy; a fejléc e-mail-címe a Fiókot nyitja). Ha egy
+  szakaszból másik ablak nyílik (Névjegy: leírás, Hibák), a `ctx.openAfter(név)` + `close()` kell: a Watchlist a
+  Beállítások „close” eseményekor nyitja (a sima `openDialog` után a később érkező „close” kinullázná). Asztalon a szakaszlista balra,
   telefonon lista → szakasz (a Vissza / Esc a szakaszból a listára lép). Ami itt nem működik (telefon, keskeny ablak,
   net nélkül, más böngésző), az **tiltva látszik, magyarázattal** (`Why` / `Unavailable` / `ActionRow`), nem tűnik el.
   A szakasz a `guard` ref-en (`useSectionGuard`) jelzi, ha az ablak nem zárható (`canClose`) vagy mentés fut (`busy`:
-  semmi nem zár, szakasz sem váltható); a szakaszváltás a szakasz állapotát eldobja. Import indításakor a Beállítások
+  semmi nem zár, szakasz sem váltható) – **szakaszonként egy őr**, a részek állapotát össze kell vonni; a szakaszváltás a szakasz állapotát eldobja. Import indításakor a Beállítások
   bezárul. Az ablak magassága szakaszváltáskor nem változik (`min-height` a legmagasabb, az Adatok szerint – új
-  szakasznál újramérni). **Kinézet** szakasz: téma + színpár. A
+  szakasznál / résznél újramérni). **Kinézet** szakasz: téma + színpár + animációk (lásd Mozgás). A
   színpár a `--accent`, `--neon-2`, `--accent-2` együtt (`PALETTES` a `lib/theme.js`-ben, `<html data-pal>`,
   felhasználónként `filmlista-szinpar:<userId>`; a megosztott oldalon nincs; téka mellett nem érvényes). Színek:
   `02b-szinparok.css`. **Hex értékű új `--accent`-függő tokennél (mint a `--chevron-accent`) a párokba is kell
@@ -122,6 +127,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   minden frissülésekor is – `useListFilters`; a másik gépen törölt franchise jelzése elveszhet). Asztalon (≥ 641 px)
   saját lenyílók (`FranchiseFilter`), telefonon natív `<select>`. **2560 px-en a szűrősor egy sor** (háromjegyű
   darabszámokkal ~33 px tartalék): új szűrőnél mérd újra.
+- **Saját alapszűrő** (Beállítások → Lista, `user_settings.default_filters`, `defaultFilters()`): a `DEFAULT_FILTERS`
+  helyett ez áll be induláskor és az alaphelyzet gombra (`useListFilters` `defaults`); csak Filmek / Sorozatok, franchise
+  nélkül. **Új szűrőnél a `defaultFilters()` ellenőrzése és a `describeFilters()` is kell.**
 - **„Hol nézhető?” szűrő** (`lib/providers.js`): a `titles.watch_providers` alapján, csak a `PROVIDERS` nyolc
   szolgáltatója + „Egyiken sem”; a még nem ellenőrzött cím (`null`) csak a „Bárhol”-ba számít. Választáskor a
   Letöltés „Mind”-re vált (nem áll vissza); a darabszám a Letöltés-szűrő nélkül számol. Csak akkor látszik, ha van
@@ -203,7 +211,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   `TitleGallery` (az Esc a window rögzítő fázisában), `WatchProviders` (HU `flatrate` + `free` + `ads`; **kötelező
   „Forrás: JustWatch”**), `SimilarTitles`, `Trailer` (`youtube-nocookie.com`). A később érkező részek beúsznak
   (`lib/useArrival.js`).
-- **A nap filmje** (`lib/pickOfDay.js`, `PickOfDay`): a letöltött, megnézendő filmekből; a napi film a budapesti
+- **A nap filmje** (`lib/pickOfDay.js`, `PickOfDay`): a letöltött, megnézendő filmekből (Beállítások → Ajánlások:
+  `pick_source = 'all'` → minden megnézendő filmből – `pickPool`); a napi film a budapesti
   dátumból és a felhasználóból számolódik, a „Másikat” választása eszközönként aznapra (`filmlista-napfilmje:<userId>`).
   Az adatlap `pick` propot kap: `section.potd` (nem `div` – az ablak `> div` szabályai); pörgés alatt
   `dialog[data-picking]` (az adatlap `display: none`); a sorsoló összecsukódása a `spinning` propból jön, nem saját
@@ -216,7 +225,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - `Discover` + `lib/server/discover.js`: **Norbit csak a magyar szinkronos címek érdeklik** – közelítés: film = HU
   megjelenés (`region=HU`, release type 2|3 vagy 4), sorozat = HU előfizetéses streaming, 90 napon belüli rész; angol
   vagy magyar eredeti, van magyar leírás; nincs dokumentum / valóságshow / talkshow / hírek / szappanopera /
-  **animáció**. A megnyitáskor már listán lévőket és az elrejtetteket kihagyja. A Hasonló címek és a kereső nem szűr
+  **animáció** – ez az alap; a Beállítások Ajánlások szakaszából négy szabály kapcsolható (`lib/discoverRules.js`,
+  `user_settings.discover`; a kérésben `?r=` négyjegyű 0 / 1, a szerver gyorsítótár-kulcsában is – **új szabály = új
+  jegy, és a `DISCOVER_V` emelése**). A megnyitáskor már listán lévőket és az elrejtetteket kihagyja. A Hasonló címek és a kereső nem szűr
   így. A `.discover` oszlopa `minmax(0, 1fr)` (különben telefonon az egész lap kicsinyedik).
 - `FeaturedBand`: hibánál elmarad; „Neked ajánlott” a 8+ értékelésűekből. Lapozáskor a kép és a szöveg címenként új
   elem, **külön kulccsal (`kep:` / `szoveg:`)** – azonos kulcsnál a régiek a lapon maradtak.
@@ -275,7 +286,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   (`aria-disabled`), a leírása mondja meg, miért.
 - `NotificationBell` + `lib/notifications.js`: `loadNotifications()` előbb lefuttatja a `collect_*_notifications()`-t;
   olvasottra csak azonosító szerint; törlés = `dismissed_at`. A `mama_interested` csak akkor látszik, ha a
-  `mama_status` most is „Érdekli” / „Megkapta”.
+  `mama_status` most is „Érdekli” / „Megkapta”. Fajtánként kikapcsolható (Beállítások → Értesítések, `NOTIFY_KINDS`,
+  `user_settings.notify_off`: fajta → a kikapcsolás ideje): a kikapcsolt fajtát a betöltés kihagyja (a gyűjtők írják),
+  visszakapcsoláskor az azóta jött olvasatlanok olvasottak lesznek. **Új értesítésfajtánál a `NOTIFY_KINDS`-ba is.**
 - Telefonos felugrók portálon a `body`-ba (`lib/popupSide.js`, `lib/usePhonePopup.js`) – a fejléc gombsorának
   transzformja a `position: fixed` listát különben a gombsorhoz igazítaná.
 - `lib/errorLog.js`: **kliensoldalon `console.error(error)` helyett `reportError(error)`** (konzolra is ír,
@@ -355,6 +368,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   `FranchiseFilter` képméretének változásakor itt is**. **A tárolás módjának változásakor emeld a `VERSION`-t.**
   Minden válasz a `respond()`-on át: a tároló hibájánál (már a `caches.open`-nél is) a hálózatról; a tárolóba írás
   hibája nem buktathatja el a választ. Lista: IndexedDB (`loadSnapshot` / `saveSnapshot` / `clearSnapshots`).
+  „Helyben tárolt adatok” ürítése (`clearLocalData`): a tárolt listák + minden `filmlista-*` tároló, utána újratöltés;
+  a belépés, a `localStorage` beállításai és a letöltési mappa (`filmlista-mappa` adatbázis) marad. **Új helyi tárnál
+  döntsd el, ürüljön-e.**
 
 ### Szerveroldal
 - Minden `lib/server/` modul `import 'server-only'`-val kezdődik (újba is tedd bele).
@@ -410,6 +426,10 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   `followed_person_credits` jelzősora (`tmdb_id = 0`) **az első (csendes) ellenőrzés jele** (a `checked_at` nem jó – a
   mentés visszahozza).
 - `hidden_suggestions`, `followed_people` (PK `(user_id, person_id, role)`).
+- `user_settings` (PK `user_id`): a felhasználónként, minden eszközön érvényes beállítások (`pick_source`,
+  `default_filters`, `discover`, `notify_off`); **NULL = az alap** (új oszlop is így). A kliens `lib/userSettings.js`
+  (`useUserSettings`, `saveUserSettings` – optimista, sorba állított upsert); betöltés a listával és visszaállítás után.
+  A mentésben benne van (v5); a v4-es mentés visszaállítása a mostani sort megtartja.
 - `ncore_feeds (user_id, feed)`: kinek van ncore-hírcsatornája – a `feed` a környezeti változó **neve**
   (`NCORE_RSS_URL` | `NCORE_TEST_RSS_URL`), a cím soha; írni csak SQL-ből (Norbi sora fent van, a tesztfiókét a
   teszt teszi fel és veszi le). `ncore_items` (PK `(user_id, ncore_id)`): a feldolgozott feltöltések (név, kinyert cím
@@ -425,7 +445,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   'person_new' | 'downloaded' (a `collection_new` / `person_new` sorban `title_id` üres; a `downloaded`-nál
   `season_number` 0, újraletöltéskor ugyanaz a sor éled fel – upsert). A törölt (`dismissed_at`) sor megmarad, így a
   gyűjtők nem írják újra.
-- `backups`: `backup_snapshot(user)` version 4; a régebbi mentésből hiányzó táblák visszaállításkor nem változnak.
+- `backups`: `backup_snapshot(user)` version 5; a régebbi mentésből hiányzó táblák visszaállításkor nem változnak.
   Írni csak a függvények (`write_backup`, `create_my_backup`, `restore_my_backup` – előbb `before_restore` mentés);
   pg_cron hétfőn. **Visszaállítás alatt `set_config('filmlista.restoring', 'on', true)`**: a
   `clear_downloaded_when_watched`, `title_seasons_before_write`, `sync_title_from_seasons` trigger ilyenkor nem
@@ -492,8 +512,11 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   asztalra a `components/FilterIcons.js`-be is**.
 - **Mozgás**: legfeljebb ~0,2 s-os átmenetek; kivételek a `36-mozgas.css`-ben (új kivétel is oda), valamint helyben,
   megjegyzéssel: aurora (`04-alap.css`), telefonos alsó lap (`39-adatlap-elrendezes.css`, `44-mama.css`), csúszó
-  kijelölő (`45-csuszo.css`). A `46-kevesebb-mozgas.css` mindent kikapcsol; a JS-ből indított mozgások (`Reflow`,
-  `viewSwitch`, nézetváltás) maguk nézik a `prefers-reduced-motion`-t.
+  kijelölő (`45-csuszo.css`). A `46-kevesebb-mozgas.css` mindent kikapcsol – a rendszer „kevesebb mozgás”
+  beállításánál és a Beállítások „Animációk: Ki” kapcsolójánál (`<html data-motion="off">`, eszközönként,
+  `lib/motion.js`; a boot-szkript is állítja) – a két blokkja egyforma legyen. **A JS-ből indított mozgás (Web
+  Animations, nézetváltás, sima görgetés) a `motionOk()` / `scrollBehavior()`-t kérdezze** (`lib/motion.js`), ne
+  közvetlenül a `prefers-reduced-motion`-t.
 - Görgetősáv: saját (`::-webkit-scrollbar`); elemre ne adj `scrollbar-width` / `scrollbar-color`-t (Chrome-ban akkor
   a `::-webkit-scrollbar` nem érvényes).
 - „Squircle” sarkok (`corner-shape: squircle`, `@supports` mögött): borító 22 px, kis borító 13 px, szerkesztő ablak
@@ -532,7 +555,8 @@ Norbi sok kinézeti és funkcióötletet elvetett. **Új ötlet vagy funkció ja
   next start -p 3123` ellen.
 - Tesztfiók (`TEST_USER_*`): külön Supabase-fiók, Norbi listáját nem látja; **a teszt végén a listáját ürítsd ki**.
   A Supabase korlátozza a sűrű belépést: az ürítés az adatbázisból megy (`clearAccountDb`), a belépés újrapróbál
-  (`signInWithRetry`, `loginForm`) – ne lépj be fölöslegesen.
+  (`signInWithRetry`, `loginForm`) – ne lépj be fölöslegesen. **Új, a fiókhoz kötött táblát a `clearAccountDb`-be és a
+  `clearTestAccount`-ba (`eszkoz/common.mjs`) is fel kell venni.**
 - **Új teszt**: a közös keretre épül (`eszkoz/keret.mjs`: `step` / `check` / `assert`, `open({ phone, mama, … })`
   (belépett lap, „kevesebb mozgás”), `settle(page)`, `addFromTmdb`, `adminDb()` (visszagörgetett tranzakció),
   `clearAccountNowAndAtEnd`, `onCleanup`, `finish()`). Neve azt mondja meg, mit vizsgál (nem a terv számát),

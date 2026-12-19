@@ -3,6 +3,7 @@
 // A Beállítások ablak szakaszainak közös elemei (terv-3 156)
 import { useId, useLayoutEffect } from 'react';
 import { ICONS } from '@/components/MoreMenu';
+import { useSlidingThumb } from '@/lib/useSlidingThumb';
 
 export const Icon = ({ name, size = 19 }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -60,6 +61,58 @@ export function ActionRow({ icon, title, description, button, onClick, unavailab
       >
         {button}
       </button>
+    </div>
+  );
+}
+
+// kapcsolócsoport (mint a Kinézet témaválasztója): kattintásra érvényes és mentődik. disabled: tiltva (aria-disabled –
+// a fókusz rajta marad), describedBy: a tiltás magyarázatának azonosítója
+export function Choice({ label, options, value, onPick, text = (o) => `${o}`, className = '', disabled = false, describedBy }) {
+  const thumb = useSlidingThumb();
+  return (
+    <div
+      className={`role-switch sliding settings-choice ${className}`}
+      ref={thumb}
+      role="group"
+      aria-label={label}
+      aria-describedby={describedBy}
+    >
+      {options.map((o) => (
+        <button
+          key={String(o)}
+          type="button"
+          aria-pressed={value === o}
+          aria-disabled={disabled ? 'true' : undefined}
+          onClick={() => !disabled && value !== o && onPick(o)}
+        >
+          {text(o)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// egy beállítás-sor Be / Ki kapcsolóval (terv-3 158 – a látványterv „Be | Ki” csoportja): név, leírás, és ha nem
+// állítható, a magyarázat (unavailable)
+export function OnOffRow({ title, description, value, onChange, unavailable }) {
+  const whyId = useId();
+  return (
+    <div className="settings-row" aria-disabled={unavailable ? 'true' : undefined}>
+      <span className="settings-row-text">
+        <b>{title}</b>
+        <span className="appearance-hint">{description}</span>
+        {unavailable && <Why id={whyId}>{unavailable}</Why>}
+      </span>
+      <Choice
+        label={title}
+        className="settings-onoff"
+        options={[true, false]}
+        value={value}
+        onPick={onChange}
+        text={(on) => (on ? 'Be' : 'Ki')}
+        disabled={Boolean(unavailable)}
+        describedBy={unavailable ? whyId : undefined}
+      />
     </div>
   );
 }
