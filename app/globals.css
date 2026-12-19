@@ -11,6 +11,7 @@
 @import './styles/05-urlap.css'; /* űrlapelemek, lenyílók, görgetősáv, gombok */
 @import './styles/06-belepes.css'; /* belépés */
 @import './styles/07-fejlec.css'; /* fejléc, ⋮ menü */
+@import './styles/07b-beallitasok.css'; /* Beállítások ablak */
 @import './styles/08-ertesitesek.css'; /* harang */
 @import './styles/09-kereso.css'; /* „Cím hozzáadása” panel */
 @import './styles/10-szurok.css'; /* szűrősor, fokozatos elmosás, franchise-szűrő */

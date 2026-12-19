@@ -78,12 +78,13 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   vedd fel**: `:is(:not([data-theme]), [data-theme='oled'])`.
 - Választás felhasználónként (`filmlista-tema:<userId>`); alapból Mama világos, más sötét; a boot-szkript és a
   belépési oldal az utoljára használtat (`filmlista-tema`), a megosztott oldal a `prefers-color-scheme`-et veszi. A
-  nap / hold gomb OLED-ből világosra, onnan sötétre vált; OLED és téka csak a Kinézet ablakból.
-- **Kinézet ablak** (`AppearanceDialog`, ⋮ menü): téma + színpár. A színpár a `--accent`, `--neon-2`, `--accent-2`
-  együtt (`PALETTES` a `lib/theme.js`-ben, `<html data-pal>`, felhasználónként `filmlista-szinpar:<userId>`; a
-  megosztott oldalon nincs; téka mellett nem érvényes). Színek: `02b-szinparok.css`. **Hex értékű új
-  `--accent`-függő tokennél (mint a `--chevron-accent`) a párokba is kell érték**; új pár kontrasztja:
-  `munka/terv-3/terv-142/szinek.mjs`.
+  nap / hold gomb OLED-ből világosra, onnan sötétre vált; OLED és téka csak a Beállítások Kinézet szakaszából.
+- **Beállítások ablak** (`SettingsDialog`, ⋮ menü; szakaszai `components/settings/`, asztalon a szakaszlista balra,
+  telefonon lista → szakasz, a Vissza / Esc a szakaszból a listára lép). **Kinézet** szakasz: téma + színpár. A
+  színpár a `--accent`, `--neon-2`, `--accent-2` együtt (`PALETTES` a `lib/theme.js`-ben, `<html data-pal>`,
+  felhasználónként `filmlista-szinpar:<userId>`; a megosztott oldalon nincs; téka mellett nem érvényes). Színek:
+  `02b-szinparok.css`. **Hex értékű új `--accent`-függő tokennél (mint a `--chevron-accent`) a párokba is kell
+  érték**; új pár kontrasztja: `munka/terv-3/terv-142/szinek.mjs`.
 - **Videotéka: a sötét és a világos kinézet nem változhat** – minden téka-szabály `:root[data-theme='teka']`-val
   kezdődik (`03-teka-szinek.css`, `35-teka-felulet.css`), a téka elemei csak `useTheme() === 'teka'` mellett kerülnek
   a lapra (`lib/teka.js`). Ellenőrzés: `munka/terv-3/terv-d/osszevet.mjs` (HEAD vs. új fordítás képpontosan).
@@ -107,7 +108,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   **Neonfelirat** (`NeonBrand`): két cső egy sorban, egyforma méretben; munkamenetenként egyszer villan fel
   (`sessionStorage` `filmlista-neon`); 1–4 percenként megrebben vagy újra felkapcsol (csak látható lapon, nyitott
   `<dialog>` nélkül); ≥ 5 perc távollét és témaváltás után is felkapcsol – ez nyitott ablak mellett is (a témát a
-  Kinézet ablakban váltod).
+  Beállítások ablakban váltod).
 - **Szűrők alapállapota** (`DEFAULT_FILTERS`): Filmek – Megnézendő – Nem letöltött – Összes műfaj – Franchise
   nélkül. „Folyamatban” / „Abbahagyva” csak sorozatos típusnál. A Mama-szűrő sorozatnál / franchise-ra szűrve nem
   szűr. Franchise választásakor a típus „all”, az állapot „Mind”; megszűnésekor vissza Filmek (a franchise-lista
@@ -327,7 +328,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   - `lib/useBackdropClose.js` `useBackdropClose(dialogRef, { onClose, canClose, onBlocked })`: kikattintásra zár
     (asztalon); ha nem zárhat, `nudgeDialog()`. A `DialogClose` ugyanazt kapja (`const closing = { onClose, canClose
     }`). Nem zár bevitel / szerkesztés / megerősítés / folyamatban lévő mentés vagy felvétel alatt (az adatlap net
-    nélkül zár); Statisztika, Leírás, Kinézet mindig zár; **az importablakok soha**.
+    nélkül zár); Statisztika, Leírás, Beállítások mindig zár; **az importablakok soha**.
   - `lib/backClose.js`: a Vissza gomb a legfelső réteget zárja (rétegenként `history.pushState`); a modális
     `<dialog>`-okat MutationObserver kezeli – **új ablakhoz nem kell semmi**; saját szabály: `dialog.backHandler` →
     'stay' | 'stepped' | 'closing'; nem dialog réteg: `useBackLayer(open, close)`. **Android**: nyitott modális

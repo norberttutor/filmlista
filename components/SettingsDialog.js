@@ -1,0 +1,151 @@
+'use client';
+
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useBackdropClose } from '@/lib/useBackdropClose';
+import { useMediaQuery } from '@/lib/useMediaQuery';
+import DialogClose from '@/components/DialogClose';
+import { ICONS } from '@/components/MoreMenu';
+import AppearanceSection from '@/components/settings/AppearanceSection';
+
+const PHONE_QUERY = '(max-width: 640px)';
+
+// A szakaszok sorrendben (terv-3 156): a többi (Lista, Letöltési mappa, Adatok, Fiók) a következő lépésekben költözik ide.
+// Egy szakasz: { id, label, description (telefonon a szakaszlistában), icon (MoreMenu ICONS), Body }
+const SECTIONS = [{ id: 'appearance', label: 'Kinézet', description: 'Téma és színpár', icon: 'palette', Body: AppearanceSection }];
+
+const Icon = ({ name }) => (
+  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {ICONS[name]}
+  </svg>
+);
+
+const Chevron = ({ back }) => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={back ? 'm15 6-6 6 6 6' : 'm9 6 6 6-6 6'} />
+  </svg>
+);
+
+// Beállítások (terv-3 156, a ⋮ menüből; látványterv – Norbi választása: „A”, 2026-12-19,
+// https://claude.ai/artifact/LkW9TzPENQReYRuDLotTpw). Asztalon bal oldalt a szakaszlista, jobbra a kiválasztott szakasz;
+// telefonon alsó lap: előbb a szakaszok (rövid leírással), egy érintéssel a szakasz, a „‹ Beállítások” gomb / Esc / a
+// Vissza (Androidon a gesztus is) visszalép a listára. A beállítások kattintásra érvényesek és mentődnek, ezért az
+// ablak kikattintásra mindig bezárul (bevitel, megerősítés a későbbi szakaszokkal jöhet – akkor canClose kell).
+export default function SettingsDialog({ onClose, initialSection = 'appearance' }) {
+  const dialogRef = useRef(null);
+  const headingRef = useRef(null);
+  const navRefs = useRef({});
+  const phone = useMediaQuery(PHONE_QUERY);
+  const [sectionId, setSectionId] = useState(initialSection);
+  const [step, setStep] = useState('list'); // csak telefonon: 'list' | 'section'
+  const closing = { onClose: () => dialogRef.current.close() };
+  const backdrop = useBackdropClose(dialogRef, closing);
+  const section = SECTIONS.find((s) => s.id === sectionId) ?? SECTIONS[0];
+  const inSection = phone && step === 'section';
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog.open) dialog.showModal();
+    headingRef.current?.focus();
+  }, []);
+
+  function openSection(id) {
+    setSectionId(id);
+    if (phone) setStep('section');
+  }
+
+  // telefonon a szakaszból vissza a szakaszlistára (a fókusz a lenti effektben a szakasz gombjára kerül)
+  function toList() {
+    setStep('list');
+  }
+
+  // szakaszváltás után az ablak a tetejére görget; telefonon a szakaszba lépve a fókusz a címre (a szakasz neve),
+  // a listára visszalépve az elhagyott szakasz gombjára
+  const shown = `${phone}:${step}:${sectionId}`;
+  const lastShown = useRef(shown); // a megnyitáskori (a fókusz ott a címen – useLayoutEffect)
+  useEffect(() => {
+    if (shown === lastShown.current) return;
+    lastShown.current = shown;
+    dialogRef.current.scrollTop = 0;
+    if (inSection) headingRef.current?.focus({ preventScroll: true });
+    else if (phone) navRefs.current[sectionId]?.focus({ preventScroll: true });
+  }, [shown, inSection, phone, sectionId]);
+
+  // telefonon a szakaszból az Esc a listára lép – már a billentyűnél, nem a „cancel” letiltásával (a letiltott
+  // „cancel” után a Chrome a következő Esc-et nem adja át – lásd PeopleDialog)
+  useEffect(() => {
+    if (!inSection) return;
+    const onKey = (e) => {
+      const d = dialogRef.current;
+      if (e.key !== 'Escape' || e.defaultPrevented || !d?.open) return;
+      if (document.activeElement !== document.body && !d.contains(document.activeElement)) return;
+      e.preventDefault();
+      toList();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  });
+
+  const Body = section.Body;
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="editor settings-dialog"
+      aria-labelledby="settings-title"
+      data-step={phone ? step : undefined}
+      data-section={section.id}
+      // a Vissza gomb (és Androidon a vissza-gesztus) „cancel”-t küld: a szakaszból a listára lép
+      onCancel={(e) => {
+        if (inSection) {
+          e.preventDefault();
+          toList();
+        }
+      }}
+      onClose={(e) => e.target === e.currentTarget && onClose()}
+      {...backdrop}
+    >
+      <DialogClose dialogRef={dialogRef} {...closing} />
+      <div className="import-body settings-body">
+        {inSection && (
+          <button type="button" className="ghost settings-back" onClick={toList}>
+            <Chevron back />
+            Beállítások
+          </button>
+        )}
+        <h2 id="settings-title" ref={headingRef} tabIndex={-1}>
+          {inSection ? section.label : 'Beállítások'}
+        </h2>
+
+        {!inSection && (
+          <nav className="settings-nav" aria-label="Beállítások szakaszai">
+            <ul>
+              {SECTIONS.map((s) => (
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    ref={(el) => (navRefs.current[s.id] = el)}
+                    aria-current={!phone && s.id === section.id ? 'true' : undefined}
+                    onClick={() => openSection(s.id)}
+                  >
+                    <Icon name={s.icon} />
+                    <span className="settings-nav-label">{s.label}</span>
+                    <span className="settings-nav-desc">{s.description}</span>
+                    <span className="settings-nav-go">
+                      <Chevron />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        {(!phone || inSection) && (
+          <div className="settings-panel" role="region" aria-label={section.label}>
+            <Body />
+          </div>
+        )}
+      </div>
+    </dialog>
+  );
+}

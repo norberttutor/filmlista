@@ -337,9 +337,10 @@ body:not(:has(.filters[data-stuck])) .top.collapsing[data-compact] {
   color: var(--muted);
 }
 
-/* ---------- Kinézet (ablak a ⋮ menüből, terv-3 142) ----------
+/* ---------- Kinézet (terv-3 142; a Beállítások ablak szakasza – terv-3 156, 07b-beallitasok.css) ----------
    Fent a téma (a Színészek ablak kapcsolócsoportja, .role-switch), alatta a színpárok: kerek végű gombok a pár három
-   pöttyével; a kiválasztotton a csúszó kijelölő (45-csuszo.css). Tékában a színpár nem választható. */
+   pöttyével; a kiválasztotton a csúszó kijelölő (45-csuszo.css). Tékában a színpár nem választható. Az
+   .appearance-dialog keretét (keskeny ablak) a Letöltési mappa ablaka használja. */
 .editor.appearance-dialog {
   width: min(30rem, calc(100vw - 2rem));
 }

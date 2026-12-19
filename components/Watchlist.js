@@ -23,7 +23,7 @@ import ListSkeleton from '@/components/ListSkeleton';
 import StatsDialog from '@/components/StatsDialog';
 import ManualDialog from '@/components/ManualDialog';
 import PasswordDialog from '@/components/PasswordDialog';
-import AppearanceDialog from '@/components/AppearanceDialog';
+import SettingsDialog from '@/components/SettingsDialog';
 import BackupsDialog from '@/components/BackupsDialog';
 import ErrorsDialog from '@/components/ErrorsDialog';
 import DownloadFolderDialog from '@/components/DownloadFolderDialog';
@@ -99,7 +99,7 @@ export default function Watchlist({ session }) {
   const [adding, setAdding] = useState(false);
   const [addQuery, setAddQuery] = useState(''); // a „Cím hozzáadása” panel kezdő keresése
   // a nyitott ablak: 'stats' | 'franchises' | 'people' (M4) | 'toplists' (terv-3 120) | 'backups' | 'errors' |
-  // 'manual' | 'password' (terv-3 27) | 'appearance' | 'folder' (terv-3 151), vagy null
+  // 'manual' | 'password' (terv-3 27) | 'settings' (terv-3 156) | 'folder' (terv-3 151), vagy null
   const [dialog, setDialog] = useState(null);
   const openDialog = (name) => setDialog(name);
   const closeDialog = () => setDialog(null);
@@ -611,7 +611,7 @@ export default function Watchlist({ session }) {
 
       {dialog === 'manual' && <ManualDialog onClose={closeDialog} />}
       {dialog === 'password' && <PasswordDialog email={session.user.email} onClose={closeDialog} />}
-      {dialog === 'appearance' && <AppearanceDialog onClose={closeDialog} />}
+      {dialog === 'settings' && <SettingsDialog onClose={closeDialog} />}
       {dialog === 'folder' && <DownloadFolderDialog folder={folder} onClose={closeDialog} />}
 
       {dialog === 'errors' && <ErrorsDialog userId={userId} onChanged={refreshErrorInfo} onClose={closeDialog} />}

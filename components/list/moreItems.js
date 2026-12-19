@@ -117,13 +117,13 @@ export function moreMenuItems({
           },
         ]
       : []),
-    // téma (a videotéka is – D10) és színpár (terv-3 142)
+    // Beállítások (terv-3 156): egyelőre a Kinézet – téma (a videotéka is, D10) és színpár (terv-3 142)
     {
-      id: 'appearance',
-      label: 'Kinézet',
-      description: 'Sötét, világos, OLED fekete vagy videotéka-téma; a gombok és a neonfelirat színpárja',
-      icon: 'palette',
-      onSelect: () => openDialog('appearance'),
+      id: 'settings',
+      label: 'Beállítások',
+      description: 'Kinézet: sötét, világos, OLED vagy videotéka-téma, a gombok és a neonfelirat színpárja',
+      icon: 'settings',
+      onSelect: () => openDialog('settings'),
     },
     {
       id: 'backups',

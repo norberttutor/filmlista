@@ -49,6 +49,14 @@
     border-radius: 28px;
   }
 
+  /* a Beállítások szakaszlistája telefonon kártya (terv-3 156); asztalon pirula marad */
+  @media (max-width: 640px) {
+    .settings-nav button {
+      corner-shape: squircle;
+      border-radius: 20px;
+    }
+  }
+
   /* ablakok és felugró panelek */
   .editor {
     corner-shape: squircle;
