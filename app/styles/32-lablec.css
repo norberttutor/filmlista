@@ -10,7 +10,8 @@
   color: var(--muted);
 }
 
-/* nincs szélességkorlát: asztali gépen egy sorba fér, keskeny képernyőn tördel */
+/* nincs szélességkorlát: a TMDB-mondat után kötött sortörés (SiteFooter), asztalon így két sor, keskeny képernyőn
+   tovább tördel */
 .site-footer p {
   flex: 1 1 auto;
   min-width: 0;
