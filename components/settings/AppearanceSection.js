@@ -4,7 +4,7 @@ import { useId } from 'react';
 import { useSlidingThumb } from '@/lib/useSlidingThumb';
 import { PALETTES, setPalette, setTheme, usePalette, useTheme } from '@/lib/theme';
 import { setMotion, useMotion } from '@/lib/motion';
-import { Why } from '@/components/settings/parts';
+import { Choice, Why } from '@/components/settings/parts';
 
 const THEMES = [
   { id: 'dark', name: 'Sötét' },
@@ -100,7 +100,6 @@ export default function AppearanceSection() {
 // rendszer kevesebb mozgást kér, a kapcsoló tiltva, és megmondja, miért (a mentett választás megmarad).
 function MotionPart() {
   const { on, system } = useMotion();
-  const thumb = useSlidingThumb();
   const whyId = useId();
   return (
     <section className="appearance-part" aria-labelledby="appearance-motion">
@@ -111,8 +110,8 @@ function MotionPart() {
             <b>Animációk</b>
             {system ? (
               <Why id={whyId}>
-                A gépeden be van kapcsolva a „Kevesebb mozgás” (Windows: Akadálymentesség → Vizuális effektusok), ezért
-                az app nem animál.
+                A készülékeden be van kapcsolva a „Kevesebb mozgás” (a rendszer akadálymentességi beállításai között),
+                ezért az app nem animál.
               </Why>
             ) : (
               <span className="appearance-hint">
@@ -121,28 +120,16 @@ function MotionPart() {
               </span>
             )}
           </span>
-          <div
-            className="role-switch sliding settings-choice settings-onoff"
-            ref={thumb}
-            role="group"
-            aria-label="Animációk"
-            aria-describedby={system ? whyId : undefined}
-          >
-            {[
-              [true, 'Be'],
-              [false, 'Ki'],
-            ].map(([value, label]) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={(system ? false : on) === value}
-                aria-disabled={system ? 'true' : undefined}
-                onClick={() => !system && setMotion(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <Choice
+            label="Animációk"
+            className="settings-onoff"
+            options={[true, false]}
+            value={system ? false : on}
+            onPick={setMotion}
+            text={(v) => (v ? 'Be' : 'Ki')}
+            disabled={system}
+            describedBy={system ? whyId : undefined}
+          />
         </div>
       </div>
     </section>

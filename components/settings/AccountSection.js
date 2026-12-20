@@ -10,9 +10,7 @@ import { ActionRow, Unavailable, useSectionGuard } from '@/components/settings/p
 
 const MIN_LENGTH = 8;
 
-// a jelenlegi jelszó ellenőrzése egy külön, semmit nem tároló klienssel: így a bejelentkezett
-// munkamenet (és a token) nem cserélődik, és a lap nem kap „SIGNED_IN” eseményt;
-// hibánál a hiba szövege (null: jó a jelszó)
+// a jelenlegi jelszó ellenőrzésének hibaszövegei (lib/authErrors.js signInErrorKind szerint)
 const CHECK_ERRORS = {
   offline: 'Nem sikerült elérni a szervert. Ellenőrizd az internetkapcsolatot, és próbáld újra.',
   rate: 'Túl sok próbálkozás. Várj néhány percet, és próbáld újra.',
@@ -20,6 +18,9 @@ const CHECK_ERRORS = {
   other: 'A jelenlegi jelszót most nem sikerült ellenőrizni. Próbáld újra néhány perc múlva.',
 };
 
+// a jelenlegi jelszó ellenőrzése egy külön, semmit nem tároló klienssel: így a bejelentkezett
+// munkamenet (és a token) nem cserélődik, és a lap nem kap „SIGNED_IN” eseményt;
+// hibánál a hiba szövege (null: jó a jelszó)
 async function checkPassword(email, password) {
   const probe = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false, storageKey: 'filmlista-jelszo-ellenorzes' },

@@ -5,10 +5,12 @@ import { pickDayLabel } from '@/lib/pickOfDay';
 import { motionOk } from '@/lib/motion';
 
 // A nap filmje (terv-3 143, Norbi választása: „C” + a „B” sorsolója): az adatlap tetején a szalag („A nap filmje ·
-// dátum”, „Másikat”), alatta a sorsoló – a letöltött filmek borítói végigpörögnek, és lassulva megállnak a nap
-// filmjén. Utána egy pillanat, a sorsoló összecsukódik, és az ablak kinő az adatlapra (Norbi döntése, „A”: pörgés
-// közben az ablak csak a szalag + a sorsoló – a TitleEditor az adatlapot addig kiveszi: data-picking; a méretváltozást
-// is az animálja). A „Másikat” újra pörget (spinKey). Kevesebb mozgásnál nincs pörgés, rögtön az eredmény.
+// dátum”, „Másikat”), alatta a sorsoló – a készlet filmjeinek (lib/pickOfDay.js pickPool: a letöltött, vagy a
+// Beállítások szerint minden megnézendő film) borítói végigpörögnek, és lassulva megállnak a nap filmjén. Utána egy
+// pillanat, a sorsoló összecsukódik, és az ablak kinő az adatlapra (Norbi döntése, „A”: pörgés közben az ablak csak a
+// szalag + a sorsoló – a TitleEditor az adatlapot addig kiveszi: data-picking; a méretváltozást is az animálja). A
+// „Másikat” újra pörget (spinKey). Kevesebb mozgásnál (a rendszeré vagy „Animációk: Ki” – lib/motion.js) nincs
+// pörgés, rögtön az eredmény.
 // spinning: a TitleEditor picking állapota – ebből csukódik össze a sorsoló, így az ablakkal egy lépésben vált.
 const THUMB = 'https://image.tmdb.org/t/p/w185'; // a lista képmérete (a service worker tárolja)
 const ROUNDS = 4; // ennyi kör a borítókból; a nyertes az utolsóban

@@ -89,14 +89,6 @@ const shortDate = (iso) => new Date(iso).toLocaleDateString('hu-HU', { month: 's
 const THUMB = 'https://image.tmdb.org/t/p/w92';
 const FEATURED = 6; // a kiemelt sáv címei (terv-3 46)
 
-// existingKeys: a listán lévők; rowState / onAdd: a kereső panel felvétele (ugyanaz, mint a
-// találatoknál); onPreview(cím, borítóElem): a borítóra kattintva a cím adatlapja (előnézet). A borítón ×
-// („Nem érdekel”, terv-3 39): az elrejtett címek nem látszanak; alul „Elrejtett ajánlások” –
-// „Mégis érdekel”. Fölül a kiemelt sáv (`FeaturedBand`, terv-3 46): a „Most a mozikban” első 6
-// (nem elrejtett) címe nagyban – a lenti mozis sor ezek nélkül, a következőtől folytatódik.
-// seeds: a „Neked ajánlott” sor kiinduló címei (recommendSeeds); ha nincs, a sor nem látszik.
-// A megnyitáskor már listán lévők minden sorból és a kiemelt sávból kimaradnak (M2, Norbi kérése); a most
-// felvettek „✓ A listán”-nal a helyükön maradnak.
 // a Felfedezés szabályai egy mondatban (a sorok fölött) – a Beállítások Ajánlások szakasza állítja
 function rulesText(rules) {
   const where = rules.hu_only ? 'Csak Magyarországon megjelent' : 'Bárhol megjelent';
@@ -108,6 +100,14 @@ function rulesText(rules) {
   return `${where}, ${lang} címek${dub}.${skipText} (Beállítások → Ajánlások)`;
 }
 
+// existingKeys: a listán lévők; rowState / onAdd: a kereső panel felvétele (ugyanaz, mint a
+// találatoknál); onPreview(cím, borítóElem): a borítóra kattintva a cím adatlapja (előnézet). A borítón ×
+// („Nem érdekel”, terv-3 39): az elrejtett címek nem látszanak; alul „Elrejtett ajánlások” –
+// „Mégis érdekel”. Fölül a kiemelt sáv (`FeaturedBand`, terv-3 46): a „Most a mozikban” első 6
+// (nem elrejtett) címe nagyban – a lenti mozis sor ezek nélkül, a következőtől folytatódik.
+// seeds: a „Neked ajánlott” sor kiinduló címei (recommendSeeds); ha nincs, a sor nem látszik.
+// A megnyitáskor már listán lévők minden sorból és a kiemelt sávból kimaradnak (M2, Norbi kérése); a most
+// felvettek „✓ A listán”-nal a helyükön maradnak.
 export default function Discover({ existingKeys, seeds = [], rowState, onAdd, onPreview }) {
   const [onListAtOpen] = useState(() => new Set(existingKeys));
   // a megnyitáskori szabályok (terv-3 158.8) – a panel nyitva tartása alatt nem változnak

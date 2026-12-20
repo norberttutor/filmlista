@@ -1,5 +1,5 @@
 /* ---------- OLED fekete téma (terv-3 148) ---------- */
-/* A Kinézet ablakból választható (<html data-theme="oled">, lib/theme.js). A sötét témára épül, csak a háttér és a
+/* A Beállítások Kinézet szakaszából választható (<html data-theme="oled">, lib/theme.js). A sötét témára épül, csak a háttér és a
    felületek mások (Norbi választása: „A – tiszta fekete”): a lap tiszta fekete – OLED kijelzőn a fekete képpont nem
    világít –, a panelek szinte feketék, semlegesek, és nincs derengés (aurora) és filmszemcse. A többi token (szövegek,
    kiemelőszínek, tartalomszínek, a színpárok – 02b) a sötété; a háttérből számolt tokenek (--control-border,

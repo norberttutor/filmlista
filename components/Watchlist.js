@@ -350,16 +350,16 @@ export default function Watchlist({ session }) {
             <NcoreInbox inbox={inbox} folder={folder} onOpenTitle={(t) => openEditor(t)} onSearch={openAdd} />
           )}
           {!loading && !loadError && <NotificationBell {...bellProps} />}
-          {/* az e-mail-címre kattintva a jelszó módosítása – a Beállítások Fiók szakasza (terv-3 27, 156; net nélkül csak
-              felirat) */}
+          {/* az e-mail-címre kattintva a Beállítások Fiók szakasza: jelszó módosítása, kilépés mindenhol (terv-3 27, 156;
+              net nélkül csak felirat) */}
           {readOnly ? (
             <span className="muted small">{session.user.email}</span>
           ) : (
             <button
               type="button"
               className="muted small account-email"
-              title="Jelszó módosítása"
-              aria-label={`${session.user.email} – jelszó módosítása`}
+              title="Fiók: jelszó módosítása, kilépés mindenhol"
+              aria-label={`${session.user.email} – fiók beállításai`}
               onClick={() => openSettings('account')}
             >
               {session.user.email}

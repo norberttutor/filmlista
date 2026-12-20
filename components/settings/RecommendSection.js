@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { pickPool } from '@/lib/pickOfDay';
 import { saveUserSettings, useUserSettings } from '@/lib/userSettings';
 import { DISCOVER_RULES, discoverRules, isDefaultRules } from '@/lib/discoverRules';
@@ -20,6 +20,7 @@ export default function RecommendSection({ ctx }) {
   const rules = discoverRules(settings.discover);
   const source = settings.pick_source === 'all' ? 'all' : 'downloaded';
   const [error, setError] = useState('');
+  const pickWhyId = useId();
   const counts = useMemo(
     () => ({ downloaded: pickPool(titles, 'downloaded').length, all: pickPool(titles, 'all').length }),
     [titles]
@@ -68,7 +69,7 @@ export default function RecommendSection({ ctx }) {
       <section className="appearance-part" aria-labelledby="rec-pick">
         <h3 id="rec-pick">A nap filmje</h3>
         <p className="appearance-hint">Miből sorsoljon naponta egy filmet. A szám: most ennyi film közül választ.</p>
-        {readOnly && <Why>{OFFLINE}</Why>}
+        {readOnly && <Why id={pickWhyId}>{OFFLINE}</Why>}
         <Choice
           label="A nap filmje forrása"
           className="settings-fit"
@@ -76,6 +77,7 @@ export default function RecommendSection({ ctx }) {
           value={source}
           onPick={(v) => save({ pick_source: v === 'all' ? 'all' : null })}
           disabled={readOnly}
+          describedBy={readOnly ? pickWhyId : undefined}
           text={(v) =>
             v === 'all' ? `Minden megnézendő film (${counts.all})` : `Letöltött filmek (${counts.downloaded})`
           }

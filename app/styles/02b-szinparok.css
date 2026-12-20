@@ -1,5 +1,5 @@
 /* ---------- Színpárok (terv-3 142) ---------- */
-/* A ⋮ menü „Kinézet” ablakában választható színpár (lib/theme.js – PALETTES, <html data-pal="…">; az Alapnál
+/* A Beállítások Kinézet szakaszában választható színpár (lib/theme.js – PALETTES, <html data-pal="…">; az Alapnál
    nincs jelző): a fő szín (--accent: gombok, kiválasztás, „Folyamatban”, a neon első csöve), a neon második csöve
    (--neon-2) és a saját jelölés (--accent-2) együtt cserélődik, sötétben és világosban. A tartalomszínek és az
    értékelés-skála maradnak; ahol egy pár színe túl közel esne, a pár azt is eltolja (EXTRA). A származtatott
