@@ -64,6 +64,7 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
   const runP = useRef(null); // a futó ellenőrzés (a mappaváltás / kikapcsolás megvárja)
   const gen = useRef(0); // mappaváltáskor / kikapcsoláskor lép: a régebbi ellenőrzés nem ír tovább
   const lastRun = useRef(0);
+  const touched = useRef(new Map()); // a futó ellenőrzés alatt megválaszolt sorok (név → változás)
   const handleRef = useRef(null);
   handleRef.current = handle;
 
@@ -90,7 +91,10 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     };
   }, [userId]);
 
-  const setRow = (name, changes) => setRows((rs) => rs.map((r) => (r.name === name ? { ...r, ...changes } : r)));
+  function setRow(name, changes) {
+    if (running.current) touched.current.set(name, { ...touched.current.get(name), ...changes });
+    setRows((rs) => rs.map((r) => (r.name === name ? { ...r, ...changes } : r)));
+  }
 
   // egy cím mentése a lista többi mentésével sorban (optimista)
   function saveTitle(t, changes) {
@@ -127,6 +131,7 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     // az engedély kérdezése alatt indulhatott másik ellenőrzés, vagy jöhetett másik mappa
     if (running.current || handleRef.current !== h) return;
     running.current = true;
+    touched.current.clear();
     lastRun.current = Date.now();
     setChecking(true);
     const myGen = gen.current;
@@ -175,6 +180,9 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     const now = new Date().toISOString();
     const write = [];
     const toMark = new Map(); // címenként egyszer (ugyanaz a film két változatban is lehet a mappában)
+    // a jelölendő filmek mappái: csak a sikeres „Letöltve” után számítanak látottnak (különben, ha a mentés elbukik, a
+    // film soha nem jelölődne) – a következő ellenőrzés újra próbálja
+    const held = [];
     const toSearch = [];
     let tv = 0;
 
@@ -190,8 +198,9 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
       const base = { name, query: parsed.query, query_year: parsed.year, seen_at: now, gone_at: null, tmdb_id: null, title: null, poster_path: null, release_year: null, corrected_at: null };
       const hit = matchOnList(parsed, list);
       if (hit?.sure) {
-        write.push({ ...base, title_id: hit.sure.id, ask: null });
-        if (OPEN.has(hit.sure.status) && !hit.sure.is_downloaded) toMark.set(hit.sure.id, hit.sure);
+        const mark = OPEN.has(hit.sure.status) && !hit.sure.is_downloaded;
+        if (mark) toMark.set(hit.sure.id, hit.sure);
+        (mark ? held : write).push({ ...base, title_id: hit.sure.id, ask: null });
       } else if (hit?.unsure) {
         write.push({ ...base, title_id: hit.unsure.id, ask: OPEN.has(hit.unsure.status) && !hit.unsure.is_downloaded ? 'unsure' : null });
       } else {
@@ -225,7 +234,7 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     } else {
       const goneNames = new Set(gone.map((r) => r.name));
       const presentIds = new Set(
-        [...present.filter((r) => !goneNames.has(r.name)), ...write].map((r) => r.title_id).filter(Boolean)
+        [...present.filter((r) => !goneNames.has(r.name)), ...write, ...held].map((r) => r.title_id).filter(Boolean)
       );
       for (const r of gone) write.push({ ...r, gone_at: now, ask: goneAsk(r, presentIds) });
     }
@@ -236,13 +245,16 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     alive();
     const byName = new Map(known.map((r) => [r.name, r]));
     for (const w of write) byName.set(w.name, { ...byName.get(w.name), ...w });
-    const next = [...byName.values()];
+    // ami az ellenőrzés közben megválaszolódott, az a betöltött sorokban még kérdés – ne jöjjön vissza
+    const written = new Set(write.map((w) => w.name));
+    const next = [...byName.values()].map((r) => (written.has(r.name) ? r : { ...r, ...touched.current.get(r.name) }));
     setRows(next);
 
-    if (toMark.size) await markFound([...toMark.values()], first);
+    if (toMark.size) await markFound([...toMark.values()], held, first);
     alive();
 
-    const films = next.filter((r) => !r.gone_at);
+    const heldNames = new Set(held.map((r) => r.name));
+    const films = [...next.filter((r) => !r.gone_at && !heldNames.has(r.name)), ...held];
     const nextInfo = {
       checkedAt: now,
       films: films.length,
@@ -253,8 +265,9 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     saveFolderInfo(userId, nextInfo);
   }
 
-  // a biztos találatok „Letöltve”; a sáv egy, a harangban filmenként egy bejegyzés (az első ellenőrzésnél nem)
-  async function markFound(found, first) {
+  // a biztos találatok „Letöltve”; a sáv egy, a harangban filmenként egy bejegyzés (az első ellenőrzésnél nem). A
+  // sikeresen jelöltek mappasorai (held) a végén mentődnek.
+  async function markFound(found, held, first) {
     const done = [];
     const queue = [...found];
     const worker = async () => {
@@ -298,6 +311,11 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
         needsNet: 'action',
       })
     );
+    const marked = new Set(done.map((t) => t.id));
+    const seen = held.filter((r) => marked.has(r.title_id));
+    await saveFolderRows(userId, seen);
+    const names = new Set(seen.map((r) => r.name));
+    setRows((rs) => [...rs.filter((r) => !names.has(r.name)), ...seen]);
   }
 
   // megnyitáskor és ≥ 10 perc rejtés után

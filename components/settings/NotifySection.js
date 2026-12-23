@@ -113,7 +113,7 @@ export default function NotifySection({ ctx }) {
   const settings = useUserSettings();
   const off = settings.notify_off ?? {};
   const [history, setHistory] = useState(null);
-  const [busy, setBusy] = useState(null); // az épp mentett fajta
+  const [busy, setBusy] = useState(() => new Set()); // az épp mentett fajták
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -127,8 +127,16 @@ export default function NotifySection({ ctx }) {
     };
   }, [readOnly]);
 
+  const setSaving = (kind, on) =>
+    setBusy((s) => {
+      const next = new Set(s);
+      if (on) next.add(kind);
+      else next.delete(kind);
+      return next;
+    });
+
   async function toggle(kind, on) {
-    setBusy(kind);
+    setSaving(kind, true);
     setError('');
     try {
       await setKindMuted(kind, !on);
@@ -136,7 +144,7 @@ export default function NotifySection({ ctx }) {
     } catch (err) {
       setError(err.message);
     }
-    setBusy(null);
+    setSaving(kind, false);
   }
 
   return (
@@ -158,7 +166,7 @@ export default function NotifySection({ ctx }) {
             k={k}
             on={!off[k.kind]}
             history={history ?? undefined}
-            busy={busy === k.kind}
+            busy={busy.has(k.kind)}
             readOnly={readOnly}
             onToggle={(on) => toggle(k.kind, on)}
           />

@@ -250,7 +250,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   API) a kiválasztott mappa almappái, filmenként egy (a mappa IndexedDB-ben, felhasználónként, eszközönként).
   Megnyitáskor és ≥ 10 perc rejtés után; **csak a változásra reagál** (új / eltűnt mappa – a kézzel levett
   „Letöltve” nem kerül vissza; megnézett / abbahagyott címhez nem nyúl). Biztos találat (a listán, cím + év ±1) →
-  „Letöltve” + sáv „Visszavonás”-sal + filmenként harangbejegyzés (`downloaded`); az első ellenőrzésnél csak egy sáv.
+  „Letöltve” + sáv „Visszavonás”-sal + filmenként harangbejegyzés (`downloaded`); az első ellenőrzésnél csak egy sáv; a
+  mappa sora csak a sikeres jelölés után mentődik (ha elbukik, a következő ellenőrzés újrapróbálja).
   A többi (év nélküli / bizonytalan, listán nem lévő – `POST /api/folder/match`, a TMDB-n nem talált, eltűnt →
   „Megnézted?”) kérdés a tálcán; **automatikusan soha**. Sorozatmappa (évadjelölés) kimarad. Üres mappa → semmi;
   tömeges eltűnés (`isMassGone`) → egy kérdés, addig jelenlévőnek számít. Másik mappa / kikapcsolás: a sorok
@@ -322,8 +323,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   mentésnél ezt használd**. `isOptimistic(row)` (mellékhatás csak mentett sorra), `rebasePending` (a háttérfrissítés
   a függő mentés alapjába ír). **Helyi írások jelölése** (`noteLocalWrite` / `writtenSince`): a csendes újratöltés és
   az élő szinkron a kérés indulása után helyben írt címnél a helyi sort tartja meg – **új, a fő listát helyben író
-  útnál (a `replaceTitle` / `handleAdded` / `applyRatingsLocally` / törlés mellett) jelölni kell**; az élő szinkron
-  `replaceTitle(row, { remote: true })`. A franchise-sorrendnél ugyanez: `orderWrittenSince`.
+  útnál (a `replaceTitle` / `handleAdded` / `applyRatingsLocally` / törlés mellett) jelölni kell**, az élő szinkronból
+  jött sort is. A franchise-sorrendnél ugyanez: `orderWrittenSince`.
 - `lib/fetchAll.js`: a PostgREST kérésenként legfeljebb **1000 sort** ad – **teljes listát lekérő új lekérdezésnél
   ezt használd**, egyértelmű rendezéssel; a címeknél kulcs szerinti lapozással (`afterId` / `afterCreated` –
   eltolással a két adag között felvett / törölt cím kettőzne vagy kimaradna).

@@ -25,7 +25,15 @@ export default function FolderSection({ ctx, guard }) {
   const [busy, setBusy] = useState(false); // mappaválasztás / -váltás / kikapcsolás folyamatban
   const [message, setMessage] = useState(null); // hiba az ablakon belül (a sáv az ablak fölött nem kattintható)
   const [notice, setNotice] = useState(null); // a kikapcsolás visszajelzése
-  useSectionGuard(guard, { canClose: () => !confirming && !busy, busy });
+  const why = phone
+    ? 'Csak számítógépen, Chrome-ban – a telefon böngészője nem tud mappát figyelni.'
+    : !folder.supported
+      ? 'Ez a böngésző nem tud mappát figyelni – számítógépen, Chrome-ban működik.'
+      : readOnly
+        ? 'Net nélkül nem érhető el – ha visszajön a net, itt állíthatod.'
+        : null;
+  // (ha a megerősítés közben megy el a net, a kérdés nem látszik – olyankor zárható)
+  useSectionGuard(guard, { canClose: () => !busy && (!confirming || Boolean(why)), busy });
   useHoldEscape(busy);
 
   async function run(fn) {
@@ -41,13 +49,6 @@ export default function FolderSection({ ctx, guard }) {
     }
   }
 
-  const why = phone
-    ? 'Csak számítógépen, Chrome-ban – a telefon böngészője nem tud mappát figyelni.'
-    : !folder.supported
-      ? 'Ez a böngésző nem tud mappát figyelni – számítógépen, Chrome-ban működik.'
-      : readOnly
-        ? 'Net nélkül nem érhető el – ha visszajön a net, itt állíthatod.'
-        : null;
   if (why)
     return (
       <section className="appearance-part folder-part" aria-labelledby="folder-where">

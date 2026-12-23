@@ -65,7 +65,7 @@ export default function AccountSection({ ctx, guard }) {
   // csak az új jelszó számít beírtnak: a „Jelenlegi jelszó” mezőt a böngésző jelszókezelője magától kitölti (az első
   // kattintáskor – a „Bezárás”-ra is – adja át az értéket), és akkor az ablak semmivel nem zárult volna
   useSectionGuard(guard, {
-    canClose: () => !busy && leave === null && (done || !(next || again)),
+    canClose: () => !busy && leave === null && (done || readOnly || !(next || again)), // net nélkül az űrlap nem látszik
     busy: busy || leave === 'busy',
   });
   useHoldEscape(busy || leave === 'busy'); // mentés / kilépés közben a második Esc sem zárja (K2.4)

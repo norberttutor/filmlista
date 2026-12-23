@@ -157,7 +157,7 @@ function BackupsPart({ ctx, guard, wipe }) {
   // a szakasz egyetlen őre a helyben tárolt adatok ürítését is figyeli (megerősítés: nem zár kikattintásra; ürítés:
   // semmi nem zár – az oldal úgyis újratölt)
   useSectionGuard(guard, {
-    canClose: () => !busy && confirmId == null && wipe === null,
+    canClose: () => !busy && (confirmId == null || readOnly) && wipe === null, // net nélkül a megerősítés nem látszik
     busy: Boolean(busy) || wipe === 'busy',
   });
   useHoldEscape(Boolean(busy) || wipe === 'busy'); // mentés / visszaállítás közben a második Esc sem zár (K2.4)
