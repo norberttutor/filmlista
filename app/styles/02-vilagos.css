@@ -84,7 +84,7 @@
    fejléce, a Franchise-ok logódoboza) világosban is sötétek, mint egy mozivászon – a filmlogók fehérek,
    és a franchise-logókat sötét alapra fehérítjük (Norbi döntése, 2026-10-08). A sötét tokeneket a fenti
    :root szabály adja nekik; a szöveg színe innen öröklődik */
-:root[data-theme='light'] :is(.featured-slide, .featured-sk, .collection-banner[data-backdrop], .share-hero[data-backdrop], .fr-logo, .gallery-lightbox, .backdrop-pager, .backdrop-dots) {
+:root[data-theme='light'] :is(.featured-slide, .featured-sk, .collection-banner[data-backdrop], .share-hero[data-backdrop], .fr-logo, .gallery-lightbox, .trailer-lightbox, .backdrop-pager, .backdrop-dots) {
   color: var(--text);
 }
 

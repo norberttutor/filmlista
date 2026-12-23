@@ -211,8 +211,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   `pickBasis`): csak ha a TMDB jelzi, a hiánya nem jelent semmit. Mamánál, a kártyán és a listában nincs.
 - Részek: `TopCast` (`/api/tmdb/credits`), `PersonPage` (`/api/tmdb/person`, közös forrás `lib/server/people.js`),
   `TitleGallery` (az Esc a window rögzítő fázisában), `WatchProviders` (HU `flatrate` + `free` + `ads`; **kötelező
-  „Forrás: JustWatch”**), `SimilarTitles`, `Trailer` (`youtube-nocookie.com`). A később érkező részek beúsznak
-  (`lib/useArrival.js`).
+  „Forrás: JustWatch”**), `SimilarTitles`, `Trailer` (`youtube-nocookie.com`; asztalon nagy nézet, telefonon /
+  tableten helyben – **a mód az indításkor dől el**, különben az elforgatott telefon elölről kezdené a videót). A később
+  érkező részek beúsznak (`lib/useArrival.js`).
 - **A nap filmje** (`lib/pickOfDay.js`, `PickOfDay`): a letöltött, megnézendő filmekből (Beállítások → Ajánlások:
   `pick_source = 'all'` → minden megnézendő filmből – `pickPool`); a napi film a budapesti
   dátumból és a felhasználóból számolódik, a „Másikat” választása eszközönként aznapra (`filmlista-napfilmje:<userId>`).
@@ -495,7 +496,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   - `--ambient` (a film / franchise színe): keverési arány `min(100%, calc(N% * var(--ambient-k)))`, teli színű vonal
     / ikon `var(--ambient-ink)`; kivétel a `--ambient-label` és a `::backdrop`.
   - **Sötét szigetek**: a képes sávok világosban is sötétek (`.featured-slide`, `.featured-sk`,
-    `.collection-banner[data-backdrop]`, `.share-hero[data-backdrop]`, `.fr-logo`, galéria) – a sötét tokeneket a
+    `.collection-banner[data-backdrop]`, `.share-hero[data-backdrop]`, `.fr-logo`, galéria, előzetes) – a sötét tokeneket a
     `:root` szabály kiválasztója adja nekik (a P3-asé is); új képes sávot ide is fel kell venni.
   - `--accent` (neon türkiz): gombok, állapotok („Folyamatban” is), kiválasztott szűrők, fókuszkeret. Teli türkiz
     csak a fő műveleteknél (Cím hozzáadása, Hozzáadás a listához, Belépés); a kiválasztott állapot `--accent-soft`

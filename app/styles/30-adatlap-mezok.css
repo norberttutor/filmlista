@@ -247,7 +247,8 @@
   margin-top: 0.8rem;
 }
 
-/* előzetes (TMDB → YouTube, adatkímélő mód): gomb a cím adatai alatt, kattintásra 16:9 lejátszó */
+/* előzetes (TMDB → YouTube, adatkímélő mód): gomb a cím adatai alatt, kattintásra 16:9 lejátszó – asztalon nagy
+   nézetben (.trailer-lightbox), telefonon helyben */
 .trailer-btn {
   display: inline-flex;
   align-items: center;
@@ -275,6 +276,56 @@
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+/* nagy nézet asztalon: a videó az ablak 80%-a, mögötte az adatlap elsötétül – sötét sziget mindkét témában (a :root
+   szabály adja a sötét tokeneket) */
+.trailer-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  color: var(--text);
+  background: rgb(var(--scrim) / 0.88);
+  outline: none;
+  transition: opacity 0.16s ease-out;
+}
+
+@starting-style {
+  .trailer-lightbox {
+    opacity: 0;
+  }
+}
+
+/* a 80% a szűkebb irány szerint (a videó 16:9-es) */
+.trailer-stage {
+  display: grid;
+  gap: 0.8rem;
+  width: min(80vw, calc(80dvh * 16 / 9));
+}
+
+.trailer-stage .trailer {
+  margin: 0;
+}
+
+.trailer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.trailer-top b {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trailer-top button {
+  flex: none;
 }
 
 .field {

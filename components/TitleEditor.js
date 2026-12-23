@@ -35,7 +35,7 @@ import { usePosterColor, ambientProps } from '@/lib/posterColor';
 import { canMorph, MORPH_NAME, afterTransition } from '@/lib/viewTransition';
 import { motionOk, scrollBehavior } from '@/lib/motion';
 import { nudgeDialog, useBackdropClose } from '@/lib/useBackdropClose';
-import { TrailerButton, TrailerPlayer } from '@/components/Trailer';
+import { TrailerButton, TrailerLightbox, TrailerPlayer } from '@/components/Trailer';
 import { pushDialogPage, popDialogPage } from '@/lib/backClose';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useTheme } from '@/lib/theme';
@@ -471,7 +471,7 @@ function TitlePage({
   // csak akkor jelenik meg, ha van. A lejátszó csak kattintásra töltődik (YouTube, adatkímélő mód).
   // A háttérben érkező adatok a megnyitás mozgásának végét megvárják (afterTransition).
   const [trailer, setTrailer] = useState(null);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(null); // null | 'large' | 'inline' (components/Trailer.js)
   // a képgaléria nagy nézete (terv-3 95): a kép indexe, vagy null – itt, mert az elhagyott lap (lent) zárja
   const [zoom, setZoom] = useState(null);
   useEffect(() => {
@@ -486,7 +486,7 @@ function TitlePage({
   if (wasActive !== active) {
     setWasActive(active);
     if (!active) {
-      setPlaying(false);
+      setPlaying(null);
       setZoom(null);
     }
   }
@@ -810,7 +810,7 @@ function TitlePage({
       )}
       {/* keskenyebben (< 900 px, nincs nagy borító) itt, az előzetes fölött */}
       <WatchProviders providers={providers} className="inline" />
-      <TrailerButton trailer={trailer} playing={playing} onToggle={() => setPlaying((p) => !p)} />
+      <TrailerButton trailer={trailer} playing={playing} onPlaying={setPlaying} />
       {!hero && player}
       {t.overview ? (
         <>
@@ -1130,6 +1130,8 @@ function TitlePage({
           onClose={() => setZoom(null)}
         />
       )}
+      {/* az előzetes nagy nézete asztalon */}
+      {active && <TrailerLightbox trailer={trailer} playing={playing} title={t.title} onClose={() => setPlaying(null)} />}
     </div>
   );
 }

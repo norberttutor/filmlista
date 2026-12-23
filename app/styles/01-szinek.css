@@ -5,7 +5,7 @@
    Ez a sötét téma (az alap); a világos lent, „Világos téma”. A felsorolt elemek a „sötét szigetek”:
    világos témában is ezekkel a színekkel rajzolódnak (lent). */
 :root,
-:root[data-theme='light'] :is(.featured-slide, .featured-sk, .collection-banner[data-backdrop], .share-hero[data-backdrop], .fr-logo, .gallery-lightbox, .backdrop-pager, .backdrop-dots) {
+:root[data-theme='light'] :is(.featured-slide, .featured-sk, .collection-banner[data-backdrop], .share-hero[data-backdrop], .fr-logo, .gallery-lightbox, .trailer-lightbox, .backdrop-pager, .backdrop-dots) {
   --bg: oklch(22.04% 0.0199 258.35);          /* #151b24 vetítőterem-kék háttér */
   --surface: oklch(26.97% 0.0259 255.74);     /* #1e2733 */
   --line: oklch(33.59% 0.0296 252.57);        /* #2c3846 */
@@ -106,7 +106,7 @@
    nagyobb telítettség (a P3 határának 90%-a), így az olvashatóság nem változik */
 @media (color-gamut: p3) {
   :root,
-  :root[data-theme='light'] :is(.featured-slide, .featured-sk, .collection-banner[data-backdrop], .share-hero[data-backdrop], .fr-logo, .gallery-lightbox, .backdrop-pager, .backdrop-dots) {
+  :root[data-theme='light'] :is(.featured-slide, .featured-sk, .collection-banner[data-backdrop], .share-hero[data-backdrop], .fr-logo, .gallery-lightbox, .trailer-lightbox, .backdrop-pager, .backdrop-dots) {
     --accent: oklch(83.05% 0.1832 204.05);
     --accent-2: oklch(82.45% 0.1819 73.35);
   }

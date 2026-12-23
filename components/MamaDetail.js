@@ -8,7 +8,7 @@ import { usePosterColor, ambientProps } from '@/lib/posterColor';
 import ImdbBadge from '@/components/ImdbBadge';
 import { formatRuntime } from '@/lib/titles';
 import WatchProviders from '@/components/WatchProviders';
-import { TrailerButton, TrailerPlayer } from '@/components/Trailer';
+import { TrailerButton, TrailerLightbox, TrailerPlayer } from '@/components/Trailer';
 
 const IMG = 'https://image.tmdb.org/t/p/';
 
@@ -24,7 +24,7 @@ export default function MamaDetail({ item: t, onMark, onClose }) {
   // telefonon: a fogantyút lefelé húzva bezárul
   const sheetDrag = useSheetDrag(dialogRef, () => dialogRef.current?.close());
   const [trailer, setTrailer] = useState(null);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(null); // null | 'large' | 'inline' (components/Trailer.js)
   const [providers, setProviders] = useState(null);
   const [error, setError] = useState(''); // elbukó jelölés (B16): helyben – az értesítősáv az ablak mögött volna
   const mark = (choice) => {
@@ -76,7 +76,7 @@ export default function MamaDetail({ item: t, onMark, onClose }) {
             {[t.release_year, genres, formatRuntime({ ...t, media_type: 'movie' })?.text].filter(Boolean).join(' · ')}
             <ImdbBadge title={t} />
           </p>
-          <TrailerButton trailer={trailer} playing={playing} onToggle={() => setPlaying((p) => !p)} />
+          <TrailerButton trailer={trailer} playing={playing} onPlaying={setPlaying} />
           <TrailerPlayer trailer={trailer} playing={playing} title={t.title} />
           {t.overview && <p className="mama-detail-overview">{t.overview}</p>}
           <WatchProviders providers={providers} />
@@ -96,6 +96,7 @@ export default function MamaDetail({ item: t, onMark, onClose }) {
           Nem érdekel
         </button>
       </div>
+      <TrailerLightbox trailer={trailer} playing={playing} title={t.title} onClose={() => setPlaying(null)} />
     </dialog>
   );
 }

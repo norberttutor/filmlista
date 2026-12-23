@@ -12,7 +12,7 @@
 
 /* Mérgező: lime gombok, lila saját jelölés */
 :root[data-pal='mergezo']:is(:not([data-theme]), [data-theme='oled']),
-:root[data-theme='light'][data-pal='mergezo'] :is(.featured-slide, .featured-sk, .collection-banner[data-backdrop], .share-hero[data-backdrop], .fr-logo, .gallery-lightbox, .backdrop-pager, .backdrop-dots) {
+:root[data-theme='light'][data-pal='mergezo'] :is(.featured-slide, .featured-sk, .collection-banner[data-backdrop], .share-hero[data-backdrop], .fr-logo, .gallery-lightbox, .trailer-lightbox, .backdrop-pager, .backdrop-dots) {
   --accent: oklch(84% 0.24 135);              /* #7eea19 */
   --accent-ink: oklch(24% 0.05 135);          /* #14240b */
   --accent-2: oklch(78% 0.1509 310);          /* #d59aff */
@@ -34,7 +34,7 @@
 
 /* Vaporwave: rózsaszín gombok, cián második cső, napsárga saját jelölés */
 :root[data-pal='vaporwave']:is(:not([data-theme]), [data-theme='oled']),
-:root[data-theme='light'][data-pal='vaporwave'] :is(.featured-slide, .featured-sk, .collection-banner[data-backdrop], .share-hero[data-backdrop], .fr-logo, .gallery-lightbox, .backdrop-pager, .backdrop-dots) {
+:root[data-theme='light'][data-pal='vaporwave'] :is(.featured-slide, .featured-sk, .collection-banner[data-backdrop], .share-hero[data-backdrop], .fr-logo, .gallery-lightbox, .trailer-lightbox, .backdrop-pager, .backdrop-dots) {
   --accent: oklch(72% 0.2097 350);            /* #ff61b7 */
   --accent-ink: oklch(24% 0.05 350);          /* #301423 */
   --accent-2: oklch(90% 0.139 92);            /* #ffdb68 */
@@ -56,7 +56,7 @@
 
 /* Mélytenger: elektromos kék gombok, aqua második cső, citromsárga saját jelölés */
 :root[data-pal='melytenger']:is(:not([data-theme]), [data-theme='oled']),
-:root[data-theme='light'][data-pal='melytenger'] :is(.featured-slide, .featured-sk, .collection-banner[data-backdrop], .share-hero[data-backdrop], .fr-logo, .gallery-lightbox, .backdrop-pager, .backdrop-dots) {
+:root[data-theme='light'][data-pal='melytenger'] :is(.featured-slide, .featured-sk, .collection-banner[data-backdrop], .share-hero[data-backdrop], .fr-logo, .gallery-lightbox, .trailer-lightbox, .backdrop-pager, .backdrop-dots) {
   --accent: oklch(72% 0.1466 258);            /* #68a5ff */
   --accent-ink: oklch(24% 0.05 258);          /* #0f1f37 */
   --accent-2: oklch(90% 0.1872 100);          /* #fcdf00 */
@@ -76,7 +76,7 @@
 
 /* Zöld + sárga: neonzöld gombok, neonsárga második cső és saját jelölés */
 :root[data-pal='zoldsarga']:is(:not([data-theme]), [data-theme='oled']),
-:root[data-theme='light'][data-pal='zoldsarga'] :is(.featured-slide, .featured-sk, .collection-banner[data-backdrop], .share-hero[data-backdrop], .fr-logo, .gallery-lightbox, .backdrop-pager, .backdrop-dots) {
+:root[data-theme='light'][data-pal='zoldsarga'] :is(.featured-slide, .featured-sk, .collection-banner[data-backdrop], .share-hero[data-backdrop], .fr-logo, .gallery-lightbox, .trailer-lightbox, .backdrop-pager, .backdrop-dots) {
   --accent: oklch(84% 0.24 145);              /* #40f159 */
   --accent-ink: oklch(24% 0.05 145);          /* #0e2510 */
   --accent-2: oklch(90% 0.1872 100);          /* #fcdf00 */
