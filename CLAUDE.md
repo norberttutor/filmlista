@@ -207,6 +207,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - **Nézetváltás** (`lib/viewTransition.js`): a borító átsiklik az adatlapra, ezért a `showModal()`
   `useLayoutEffect`-ben fut. Csak az első lapról siklik vissza, törléskor nem.
 - Hangulatszín: az ablak saját háttere, nem `::before` réteg (az görgetéskor felgördült).
+- „Miből készült” (`StoryBasis`, a műfajok alatt; `basis` a `/api/tmdb/credits` válaszában, a TMDB kulcsszavaiból –
+  `pickBasis`): csak ha a TMDB jelzi, a hiánya nem jelent semmit. Mamánál, a kártyán és a listában nincs.
 - Részek: `TopCast` (`/api/tmdb/credits`), `PersonPage` (`/api/tmdb/person`, közös forrás `lib/server/people.js`),
   `TitleGallery` (az Esc a window rögzítő fázisában), `WatchProviders` (HU `flatrate` + `free` + `ads`; **kötelező
   „Forrás: JustWatch”**), `SimilarTitles`, `Trailer` (`youtube-nocookie.com`). A később érkező részek beúsznak

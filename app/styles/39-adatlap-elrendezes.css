@@ -274,7 +274,7 @@
     font-size: 0.88rem;
   }
 
-  .editor-page.has-hero .editor-backdrop :is(.meta, .editor-genres, .editor-overview, .back-link) {
+  .editor-page.has-hero .editor-backdrop :is(.meta, .editor-genres, .editor-basis, .editor-overview, .back-link) {
     text-shadow: 0 1px 10px rgb(var(--glass) / 0.6);
   }
 

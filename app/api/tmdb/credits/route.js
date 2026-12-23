@@ -8,7 +8,8 @@ import { loadCredits } from '@/lib/server/credits';
 // a credits, sorozatnál az aggregate_credits (az összes évad) sorrendjében. Filmnél a rendező(k) is (M4: a
 // nevére kattintva a lapja, követhető); sorozatnál nincs. Egy napig gyorsítótárazva. Ha a cím már nincs a
 // TMDB-n, üres lista.
-// Válasz: { cast: [{ id, name, character, profile_path }], directors: [{ id, name, profile_path }] }.
+// Az adatlap „miből készült” sora is innen jön (basis: 'real' | 'book' | 'comic' | 'game' – terv-3 159).
+// Válasz: { cast: [{ id, name, character, profile_path }], directors: [{ id, name, profile_path }], basis: [kód] }.
 export async function GET(request) {
   const auth = await checkAuth(request);
   if (auth.response) return auth.response;

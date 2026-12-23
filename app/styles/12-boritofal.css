@@ -63,6 +63,34 @@
   color: var(--muted);
 }
 
+/* alattuk: miből készült (terv-3 159, components/StoryBasis.js) – az ikon a film színével; ha két jelzés nem fér egy
+   sorba, egymás alá kerülnek, a felirat nem törik ketté */
+.editor-basis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.editor-basis li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.editor-basis svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--ambient-ink, var(--muted));
+}
+
 /* nézési sorrendben (terv-3 28) a sorozat évadonként külön tétel: „2. évad” a cím alatt / a soron
    (a csíkon nincs kiemelés – Norbi kérése, 2026-10-06). Önálló szabály: 2026-10-06-ig véletlenül a
    megnézett kártyák halványító szabályának közepére került, így rámutatáskor nőtt (Norbi jelezte). */

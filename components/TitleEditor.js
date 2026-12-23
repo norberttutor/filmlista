@@ -26,6 +26,7 @@ import { Lock } from '@/components/TitleTable';
 import ImdbBadge, { CriticBadges } from '@/components/ImdbBadge';
 import ReleaseBadge from '@/components/ReleaseBadge';
 import WatchProviders from '@/components/WatchProviders';
+import StoryBasis from '@/components/StoryBasis';
 import TopCast from '@/components/TopCast';
 import PersonPage from '@/components/PersonPage';
 import { hasSeasons, SeasonList, SeasonTimeline, useSeasonActions } from '@/components/Seasons';
@@ -569,6 +570,7 @@ function TitlePage({
   // filmnél a rendező is (M4 – a nevére kattintva a lapja, követhető)
   const [cast, setCast] = useState(null);
   const [directors, setDirectors] = useState(null);
+  const [basis, setBasis] = useState(null); // miből készült (terv-3 159) – ugyanabban a válaszban
   useEffect(() => {
     const controller = new AbortController();
     apiGet('/api/tmdb/credits', { type: t.media_type, id: t.tmdb_id, v: CREDITS_V }, { signal: controller.signal })
@@ -577,6 +579,7 @@ function TitlePage({
           if (controller.signal.aborted) return;
           setCast(data.cast);
           setDirectors(data.directors ?? []);
+          setBasis(data.basis ?? []);
         })
       )
       .catch((err) => err.name !== 'AbortError' && console.warn('Szereplők:', err.message));
@@ -795,6 +798,7 @@ function TitlePage({
           {t.genres?.length > 0 && (
             <p className="editor-genres">{t.genres.map((g) => (typeof g === 'string' ? g : g.name)).join(' · ')}</p>
           )}
+          <StoryBasis basis={basis} />
         </div>
       </div>
       {entry.added && (
