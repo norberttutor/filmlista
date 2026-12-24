@@ -7,11 +7,10 @@ import { useBackdropClose } from '@/lib/useBackdropClose';
 import { usePosterColor, ambientProps, franchisePosterPath } from '@/lib/posterColor';
 import WatchOrder from '@/components/WatchOrder';
 import { useSlidingThumb } from '@/lib/useSlidingThumb';
-import { FranchiseActions, FranchiseLogoPicker } from '@/components/FranchiseActions';
+import { FranchiseActions, FranchiseEditForm, FranchiseLogoPicker, useFranchiseEdit } from '@/components/FranchiseActions';
 import DialogClose from '@/components/DialogClose';
 import { useHoldEscape } from '@/lib/useHoldEscape';
 import { useLateError, useSaveError } from '@/lib/useSaveError';
-import { article } from '@/lib/franchiseSuggest';
 
 const IMG = 'https://image.tmdb.org/t/p/';
 const byYear = (a, b) => (a.release_year ?? 9999) - (b.release_year ?? 9999);
@@ -264,12 +263,14 @@ export function CollectionDialog({
   const [searching, setSearching] = useState(false); // a „+ TMDB-gyűjtemény” kereső nyitva
   const [ordering, setOrdering] = useState(false); // a nézési sorrend szerkesztése folyik ('saving': a „Kész” mentése)
   const [sharing, setSharing] = useState(false); // a megosztás visszavonásának megerősítése ('saving': a link kérése fut)
-  const [edit, setEdit] = useState(null); // { mode: 'rename' | 'delete', name, error, busy } – terv-3 57
+  // a fejléc átnevezése / törlése (terv-3 57); a { mode: 'logo' } a logóválasztó
+  const editForm = useFranchiseEdit({ onRename, onDelete });
+  const { edit, setEdit } = editForm;
   const [savingManual, setSavingManual] = useState(false);
   const busyAny = Object.values(state).some((s) => s.busy);
   const working = busyAny || savingManual || sharing === 'saving'; // felvétel / mentés alatt az ablak nem zárható
-  // a sorrend / a fejléc mentése közben a második Esc sem zárja (K2.4)
-  useHoldEscape(working || ordering === 'saving' || !!edit?.busy);
+  // felvétel / a sorrend mentése közben a második Esc sem zárja (K2.4)
+  useHoldEscape(working || ordering === 'saving');
   const tabRefs = useRef({});
   const tabsThumb = useSlidingThumb(); // csúszó kijelölő a füleken (terv-3 100)
   const uniqueParts = (keep) => [
@@ -353,35 +354,6 @@ export function CollectionDialog({
     onBlocked,
   });
 
-  // mentés közben a „Mégse” / Esc elveti a szerkesztést (B11): a válasz után csak a még nyitott, ugyanolyan
-  // módú szerkesztés változik (a null-ból nem lesz mód nélküli objektum – az ablak nem zárt volna)
-  const sameEdit = (mode) => (fn) => setEdit((e) => (e?.mode === mode ? fn(e) : e));
-
-  async function saveRename(event) {
-    event.preventDefault();
-    const name = edit.name.trim();
-    if (!name) return;
-    const update = sameEdit('rename');
-    update((e) => ({ ...e, busy: true, error: '' }));
-    try {
-      await onRename(franchise.id, name);
-      update(() => null);
-    } catch (err) {
-      update((e) => ({ ...e, busy: false, error: err.message }));
-    }
-  }
-
-  // törlés után a franchise eltűnik: az ablak a szülővel együtt bezárul
-  async function confirmDelete() {
-    const update = sameEdit('delete');
-    update((e) => ({ ...e, busy: true, error: '' }));
-    try {
-      await onDelete(franchise.id);
-    } catch (err) {
-      update((e) => ({ ...e, busy: false, error: err.message }));
-    }
-  }
-
   // a fülek között nyilakkal is (Home / End: az első / az utolsó)
   function tabKey(e) {
     const i = TABS.findIndex((t) => t.id === tab);
@@ -460,51 +432,22 @@ export function CollectionDialog({
             {countsNote(counts)}
           </span>
         </p>
-        {edit?.mode === 'rename' ? (
-          <form className="fr-edit collection-actions" onSubmit={saveRename}>
-            <input
-              autoFocus
-              aria-label={`„${franchise.name}” új neve`}
-              value={edit.name}
-              onChange={(e) => setEdit((x) => ({ ...x, name: e.target.value }))}
-            />
-            <button type="submit" className="primary mini" disabled={edit.busy}>
-              Mentés
-            </button>
-            <button type="button" className="ghost mini" onClick={() => setEdit(null)}>
-              Mégse
-            </button>
-          </form>
-        ) : edit?.mode === 'delete' ? (
-          <div className="fr-edit fr-confirm collection-actions">
-            <span className="confirm-text">
-              Törlöd {article(franchise.name)} „{franchise.name}” franchise-t? A címekről lekerül, a címek maradnak.
-            </span>
-            <button type="button" className="ghost mini" autoFocus onClick={() => setEdit(null)}>
-              Mégse
-            </button>
-            <button type="button" className="danger mini" disabled={edit.busy} onClick={confirmDelete}>
-              Törlés
-            </button>
-          </div>
+        {edit && edit.mode !== 'logo' ? (
+          // törlés után a franchise eltűnik: az ablak a szülővel együtt bezárul
+          <FranchiseEditForm className="collection-actions" name={franchise.name} form={editForm} />
         ) : (
           (onShow || !readOnly) && (
             <FranchiseActions
               className="collection-actions"
               onShow={onShow && (() => onShow(franchise.id))}
               showDisabled={counts.onList === 0}
-              onRename={!readOnly && onRename ? () => setEdit({ mode: 'rename', name: franchise.name, error: '' }) : null}
+              onRename={!readOnly && onRename ? () => editForm.startRename(franchise) : null}
               // a logó választása (átnézés J8): a fejléc alatt nyíló panel; újra kattintva bezárul
               onLogo={readOnly ? null : () => setEdit((e) => (e?.mode === 'logo' ? null : { mode: 'logo' }))}
               logoOpen={edit?.mode === 'logo'}
-              onDelete={!readOnly && onDelete ? () => setEdit({ mode: 'delete', error: '' }) : null}
+              onDelete={!readOnly && onDelete ? () => editForm.startDelete(franchise) : null}
             />
           )
-        )}
-        {edit?.error && (
-          <p className="error small" role="alert">
-            {edit.error}
-          </p>
         )}
       </div>
 

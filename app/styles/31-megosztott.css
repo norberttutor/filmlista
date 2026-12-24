@@ -271,7 +271,7 @@ a.wo-share-open {
   padding-inline: var(--gutter, 1rem);
 }
 
-.error-actions {
+.error-screen .error-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;

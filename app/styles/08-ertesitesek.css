@@ -206,8 +206,8 @@
   background-color: var(--hover-tint);
 }
 
-/* fajtánként saját szín (terv-3 51.5, Norbi választása, 2026-10-08 – látványterv:
-   munka/terv-3/terv-51/): megjelent évad zsálya (lejátszás), bejelentett évad indigó (naptár),
+/* fajtánként saját szín (terv-3 51.5, Norbi választása, 2026-10-08):
+   megjelent évad zsálya (lejátszás), bejelentett évad indigó (naptár),
    digitális megjelenés égkék (letöltés), Mama borostyán („M” – saját jelölés). A leírás ebben a
    színben, a borító jobb alsó sarkán kis kerek ikon */
 .notif-item {

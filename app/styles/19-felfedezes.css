@@ -9,8 +9,8 @@
   margin-top: 0.2rem;
 }
 
-/* soronként saját szín (terv-3 51.4, Norbi választása, 2026-10-08 – látványterv:
-   munka/terv-3/terv-51/): a cím előtt kerek ikonjelvény a sor színében – Most a mozikban korall
+/* soronként saját szín (terv-3 51.4, Norbi választása, 2026-10-08):
+   a cím előtt kerek ikonjelvény a sor színében – Most a mozikban korall
    (filmcsapó), Hamarosan indigó (naptár), Új digitálisan égkék (letöltés), Népszerű sorozatok zsálya
    (tévé), Neked ajánlott rózsa (szív). A szín a tartalomfajta jele, nem gomb */
 .discover-row {
@@ -210,8 +210,8 @@
   }
 }
 
-/* Kiemelt sáv a Felfedezés tetején (terv-3 46, Norbi választása: „A” látványterv – munka/terv-3/
-   terv-46/): egy nagy, széles jelenetkép jobbra, balra a sötétbe olvadva; rajta logó / cím, adatok,
+/* Kiemelt sáv a Felfedezés tetején (terv-3 46, Norbi választása: „A”):
+   egy nagy, széles jelenetkép jobbra, balra a sötétbe olvadva; rajta logó / cím, adatok,
    leírás, gombok; jobbra lent pöttyök és nyilak, alatta a kis képek. Telefonon fent a kép, alatta a
    szöveg, a kis képek és a nyilak nélkül (ujjal lapozható). */
 .featured {

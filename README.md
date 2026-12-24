@@ -28,7 +28,8 @@ A projekt mappájában másold le a `.env.local.example` fájlt `.env.local` né
 
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_KEY` – Supabase → Project Settings → API Keys
 - `TMDB_READ_TOKEN` – a film- és sorozatadatokhoz (themoviedb.org → Settings → API)
-- `OMDB_API_KEY` – az IMDb-értékelésekhez (nem kötelező)
+- `OMDB_API_KEY` – a Metacritic-számhoz és a felvételkori IMDb-értékeléshez (nem kötelező; a többi
+  értékelés kulcs nélkül, az IMDb napi adatfájljából jön)
 - `NCORE_RSS_URL` – a „Döntésre vár” hírcsatornája (nem kötelező; a fiókhoz SQL-ből kell kötni az
   `ncore_feeds` táblában, lásd a `.env.local.example`-t)
 
@@ -56,9 +57,10 @@ Utána nyisd meg: http://localhost:3000 – és lépj be az 1. pontban létrehoz
 
 ### 5. Heti mentés
 
-Az adatbázis hétfőnként maga ment a listáról (8 hétig őrzi meg; az appban: ⋮ → Mentések). A
-GitHub ugyanekkor egy külső másolatot is eltesz 56 napra (`.github/workflows/mentes.yml`,
-Actions → „Heti mentés” → Artifacts). Ehhez a GitHubon egyszer be kell állítani a titkot:
+Az adatbázis hétfőnként maga ment a listáról (8 hétig őrzi meg; az appban: ⋮ → Beállítások →
+Adatok → Mentések). A GitHub ugyanekkor egy külső másolatot is eltesz 56 napra
+(`.github/workflows/mentes.yml`, Actions → „Heti mentés” → Artifacts). Ehhez a GitHubon egyszer
+be kell állítani a titkot:
 **Settings → Secrets and variables → Actions → New repository secret**, név: `BACKUP_DB_URL`,
 érték: a `.env.local` `BACKUP_DB_URL` sora az egyenlőségjel után (a `backup_reader` szerep
 kapcsolata: a `SUPABASE_DB_URL`, de a felhasználónév `backup_reader.<projekt>` és a szerep

@@ -34,6 +34,7 @@ export async function POST(request) {
   }
 
   let batch;
+  let remaining = 0;
   if (single != null) {
     const { data, error } = await db.from('titles').select(FIELDS).eq('id', single).maybeSingle();
     if (error) {
@@ -62,7 +63,7 @@ export async function POST(request) {
       }
       batch = rows;
     }
-    batch.remaining = due.length - batch.length;
+    remaining = due.length - batch.length;
   }
 
   // a címek mostani műfajai (az eltérés eldöntéséhez)
@@ -120,7 +121,7 @@ export async function POST(request) {
     if (!row) ({ data: row } = await db.from('titles_with_genres').select('*').eq('id', single).single());
     return Response.json({ row, changed: changedIds.length > 0, gone: goneIds.length > 0 });
   }
-  return Response.json({ updated: rows, checked, remaining: failed ? 0 : batch.remaining });
+  return Response.json({ updated: rows, checked, remaining: failed ? 0 : remaining });
 }
 
 // egy cím frissítése → { changed: valami változott (a sor a details_checked_at-tel együtt megíródott), gone: a TMDB-n

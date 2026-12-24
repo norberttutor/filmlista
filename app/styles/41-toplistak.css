@@ -1,17 +1,16 @@
 /* ---------- Toplisták (terv-3 120) ---------- */
 /* ⋮ „Toplisták”: rangsor soronként (Norbi választása: „A”) – helyezés, kis borító, cím és év, IMDb a
    szavazatszámmal, műfajok, jobbra a „+ Hozzáadás” / „Már láttam” vagy a „✓ A listán”. Az ablak teteje
-   rögzített (mint a Színészek és rendezőké), így fül- és szűrőváltáskor nem ugrik. A videotéka-téma
-   szabályai a téka-szakaszban („A hét slágerei”). */
+   rögzített (mint a Színészek és rendezőké), így fül- és szűrőváltáskor nem ugrik. A szélessége, a belső margója és a
+   sorköze a Statisztikáé (.stats-dialog, 42-statisztika.css). A videotéka-téma szabályai a téka-szakaszban („A hét
+   slágerei”). */
 .editor.toplist-dialog {
-  width: min(64rem, calc(100vw - 2rem));
   margin-block: min(8vh, 4rem) auto;
   max-height: calc(100dvh - min(8vh, 4rem) - 1rem);
 }
 
 .toplist-dialog > div:not(.dialog-close-bar) {
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
 }
 
 .toplist-bar {
@@ -221,10 +220,6 @@
 }
 
 @media (max-width: 640px) {
-  .toplist-dialog > div:not(.dialog-close-bar) {
-    padding: 1.2rem 1rem 1.6rem;
-  }
-
   .toplist-tab-full {
     display: none;
   }

@@ -362,11 +362,6 @@ body:not(:has(.filters[data-stuck])) .top.collapsing[data-compact] {
   justify-self: start;
 }
 
-.appearance-themes > button {
-  padding: 0.4rem 1rem;
-  font-size: 0.9rem;
-}
-
 /* színpárok soronként (terv-3 157, „B”): kör / pipa | név + leírás | kis minta a pár színeivel (a neonfelirat két
    csöve, teli fő színű gomb, csillagok, Mama-jelölés – a színek a sor --pa / --pn / --ps / --pi változóiban, a
    lib/theme.js PALETTES-éből, mert a pár színei csak a <html>-en érvényesek). A kiválasztott soron a csúszó kijelölő

@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { apiGet } from '@/lib/api';
 import { mapLimit } from '@/lib/bulkImport';
 import { releaseKey, setFranchiseLogo } from '@/lib/titles';
+import { useHoldEscape } from '@/lib/useHoldEscape';
+import { article } from '@/lib/franchiseSuggest';
 import { FranchiseLogo } from '@/components/FranchiseFilter';
 
 const icon = (d) => (
@@ -52,6 +54,92 @@ export function FranchiseActions({ className = '', name, compact, onShow, showDi
         </button>
       )}
     </div>
+  );
+}
+
+// Az átnevezés és a törlés megerősítése – a Franchise-ok csempéjén és a gyűjtemény-ablak fejlécében ugyanaz.
+// edit: null | { id, mode: 'rename' | 'delete', name, error, busy } (a gyűjtemény-ablaknak saját 'logo' módja is van);
+// onRename(id, név) és onDelete(id): ahogy az ablak kapja – hibánál dobnak.
+export function useFranchiseEdit({ onRename, onDelete }) {
+  const [edit, setEdit] = useState(null);
+  useHoldEscape(Boolean(edit?.busy)); // mentés közben a második Esc sem zárja az ablakot (K2.4)
+
+  // Mentés közben a „Mégse” / Esc elveti a szerkesztést (B11): a válasz után csak a még nyitott, ugyanarra a
+  // franchise-ra szóló szerkesztés változik (a null-ból nem lesz mód nélküli objektum – az ablak nem zárt volna)
+  async function run(save) {
+    const { id, mode } = edit;
+    const update = (fn) => setEdit((e) => (e?.id === id && e.mode === mode ? fn(e) : e));
+    update((e) => ({ ...e, busy: true, error: '' }));
+    try {
+      await save(id);
+      update(() => null);
+    } catch (err) {
+      update((e) => ({ ...e, busy: false, error: err.message }));
+    }
+  }
+
+  return {
+    edit,
+    setEdit,
+    startRename: ({ id, name }) => setEdit({ id, mode: 'rename', name, error: '' }),
+    startDelete: ({ id }) => setEdit({ id, mode: 'delete', error: '' }),
+    saveRename(event) {
+      event.preventDefault();
+      const name = edit.name.trim();
+      if (name) run((id) => onRename(id, name));
+    },
+    confirmDelete: () => run(onDelete),
+  };
+}
+
+// a szerkesztőmezőben az Esc csak a szerkesztést zárja, az ablakot nem
+export const escToCancel = (cancel) => (event) => {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    cancel();
+  }
+};
+
+// a hozzá tartozó űrlap (a műveletek gombjai helyén): az új név mezője, ill. a törlés megerősítése, alatta a hiba
+export function FranchiseEditForm({ className = '', name, form: { edit, setEdit, saveRename, confirmDelete } }) {
+  const cancel = () => setEdit(null);
+  return (
+    <>
+      {edit.mode === 'rename' ? (
+        <form className={`fr-edit ${className}`.trim()} onSubmit={saveRename}>
+          <input
+            autoFocus
+            aria-label={`„${name}” új neve`}
+            value={edit.name}
+            onChange={(e) => setEdit((x) => ({ ...x, name: e.target.value }))}
+            onKeyDown={escToCancel(cancel)}
+          />
+          <button type="submit" className="primary mini" disabled={edit.busy}>
+            Mentés
+          </button>
+          <button type="button" className="ghost mini" onClick={cancel}>
+            Mégse
+          </button>
+        </form>
+      ) : (
+        <div className={`fr-edit fr-confirm ${className}`.trim()}>
+          <span className="confirm-text">
+            Törlöd {article(name)} „{name}” franchise-t? A címekről lekerül, a címek maradnak.
+          </span>
+          <button type="button" className="ghost mini" autoFocus onClick={cancel}>
+            Mégse
+          </button>
+          <button type="button" className="danger mini" disabled={edit.busy} onClick={confirmDelete}>
+            Törlés
+          </button>
+        </div>
+      )}
+      {edit.error && (
+        <p className="error small" role="alert">
+          {edit.error}
+        </p>
+      )}
+    </>
   );
 }
 

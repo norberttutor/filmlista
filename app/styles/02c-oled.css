@@ -5,7 +5,7 @@
    kiemelőszínek, tartalomszínek, a színpárok – 02b) a sötété; a háttérből számolt tokenek (--control-border,
    --star-empty) a :root-on a fekete hátteret veszik (ugyanaz az elem). Az ablakok mögötti sötétítés erősebb (a
    fekete lapon a sötét téma sötétítése alig látszana). A sötét és a világos téma nem változik.
-   Kontraszt (munka/terv-3/terv-148/terv.html): halvány szöveg a lapon 8,0:1, a panelen 7,4:1, megnézett cím 5,9:1,
+   Kontraszt (mérve): halvány szöveg a lapon 8,0:1, a panelen 7,4:1, megnézett cím 5,9:1,
    mezők kerete a lapon 3,3:1, a panelen 3,1:1. */
 :root[data-theme='oled'] {
   --bg: oklch(0% 0 0);                          /* #000000 */

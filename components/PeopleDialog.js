@@ -24,7 +24,7 @@ const TABS = [
   { id: 'director', label: 'Rendezők', empty: 'Még nem követsz rendezőt.' },
 ];
 
-// ⋮ „Színészek és rendezők” (M4, Norbi választása, 2026-10-17 – munka/terv-3/terv-m4/): a követett
+// ⋮ „Színészek és rendezők” (M4, Norbi választása, 2026-10-17): a követett
 // személyek csempéi ábécérendben, két fülön (Színészek | Rendezők). Asztalon portrérács (álló fotó – „B”), telefonon
 // vízszintes csempék (kerek fotó – „A”); csak a CSS más. Csempénként mérő és „x/y megnézve · m további
 // főszerep” (a megnézettek a listán lévők közül; a további: a listán nem lévő, már megjelent

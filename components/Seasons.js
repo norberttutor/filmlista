@@ -235,9 +235,6 @@ const SEASON_CHOICES = [
   { code: 'watched', name: 'Megnézve' },
 ];
 
-// Évadlista: évadonként állapot (a kiválasztottra újra kattintva üres) és "Letöltve";
-// alul "Mind megnézve", "Nem nézem tovább" / "Mégis folytatom", "+ Évad hozzáadása",
-// "Utolsó évad törlése" (megerősítéssel), visszavonás.
 // Évadok idővonala (szerkesztő ablak, legalább 2 évadnál): évadonként egy pötty a megjelenés
 // napján, az állapot színével; a bejelentett (jövőbeli vagy dátum nélküli) szaggatott. A tengely
 // legfeljebb egy évvel tart túl a mán / az utolsó megjelent évadon: a dátum nélküli fél évvel
@@ -311,6 +308,9 @@ export function SeasonTimeline({ title, onPick }) {
   );
 }
 
+// Évadlista: évadonként állapot (a kiválasztottra újra kattintva üres) és "Letöltve";
+// alul "Mind megnézve", "Nem nézem tovább" / "Mégis folytatom", "+ Évad hozzáadása",
+// "Utolsó évad törlése" (megerősítéssel), visszavonás.
 export function SeasonList({ title, actions }) {
   const id = useId();
   const today = todayDate();

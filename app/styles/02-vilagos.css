@@ -46,7 +46,7 @@
   --scrim: 20 28 42;   /* az ablakok mögött enyhe sötétítés */
   --scrim-k: 0.5;
   /* a hangulatszín (L 0,72) a krémes papíron csak ~58%-os erővel üt el: ×1,7, így ugyanolyan erős,
-     mint sötétben (terv-3 52.6, „A”, mérés: munka/terv-3/terv-52-6/meres.mjs) */
+     mint sötétben (terv-3 52.6, „A”) */
   --ambient-k: 1.7;
   --glint: 255 255 255;
   --lg-fill: 88%;

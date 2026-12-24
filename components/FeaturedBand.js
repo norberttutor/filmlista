@@ -22,8 +22,8 @@ function runtimeText(min) {
   return h ? `${h} óra${min % 60 ? ` ${min % 60} perc` : ''}` : `${min} perc`;
 }
 
-// Kiemelt sáv a Felfedezés tetején (terv-3 46, Norbi választása: „A” látványterv –
-// munka/terv-3/terv-46/): a „Most a mozikban” első címei egyenként, nagy jelenetképpel, logóval
+// Kiemelt sáv a Felfedezés tetején (terv-3 46, Norbi választása: „A”):
+// a „Most a mozikban” első címei egyenként, nagy jelenetképpel, logóval
 // (ha nincs, a cím), évvel, műfajjal, játékidővel, a mozis bemutató napjával, a leírással és az
 // „Adatlap” / „+ Hozzáadás” gombbal. Lapozás: ‹ / › és a pöttyök, asztalon alatta a kis képek,
 // telefonon ujjal húzva. Magától nem lapoz (Norbi döntése). A nem listán lévőn × („Nem érdekel”).
@@ -75,6 +75,7 @@ export default function FeaturedBand({ items, existingKeys, rowState, onAdd, onP
       </div>
       <div
         className="featured-slide"
+        role="group"
         aria-roledescription="kiemelés"
         aria-label={`${current + 1} / ${count}: ${it.title}`}
         onPointerDown={(e) => {

@@ -250,7 +250,7 @@ export default function StatsDialog({ titles, franchiseName, onClose }) {
                               <span className="meter" aria-hidden="true">
                                 <i style={{ width: `${(Math.abs(x.diff) / devMax) * 100}%` }} />
                               </span>
-                              <b aria-label={`${formatSigned(x.diff)} pont az IMDb-hez képest, ${x.count} cím`}>
+                              <b role="img" aria-label={`${formatSigned(x.diff)} pont az IMDb-hez képest, ${x.count} cím`}>
                                 {formatSigned(x.diff)}
                               </b>
                             </li>
@@ -307,7 +307,7 @@ export default function StatsDialog({ titles, franchiseName, onClose }) {
                       <i style={{ width: `${(x.watched / x.aired) * 100}%` }} />
                       <i className="watching" style={{ width: `${(x.watching / x.aired) * 100}%` }} />
                     </span>
-                    <b aria-label={`${x.watched} / ${x.aired} évad megnézve`}>
+                    <b role="img" aria-label={`${x.watched} / ${x.aired} évad megnézve`}>
                       {x.watched}/{x.aired}
                     </b>
                   </li>

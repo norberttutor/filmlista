@@ -130,10 +130,13 @@
   border-radius: 8px;
 }
 
+/* egy tétel gombsora (a hibalapé – .error-screen – a 31-megosztott.css-ben) */
 .error-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
 }
 
 /* az „Összes törlése” megerősítése a gombsor helyén (mint a mentés visszaállításáé) */

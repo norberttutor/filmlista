@@ -61,7 +61,6 @@
     margin-top: 0.5rem;
     font-size: 0.85rem;
     line-height: 1.2;
-    overflow-wrap: anywhere; /* hosszú szó se lógjon ki a keskeny kártyáról */
   }
 
   .card :is(.original, .meta, .genres, .card-franchise) {

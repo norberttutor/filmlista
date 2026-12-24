@@ -1,6 +1,6 @@
 /* ---------- Videotéka-téma (D10) – színek ---------- */
 /* Norbi választása a látványterv után (2026-10-19 – https://claude.ai/artifact/VzCx6F4njpfmNG7FvuUnp5): harmadik,
-   választható téma a 90-es évek tékájának stílusában (a ⋮ menüből; <html data-theme="teka">). A sötétre épül: csak
+   választható téma a 90-es évek tékájának stílusában (Beállítások → Kinézet; <html data-theme="teka">). A sötétre épül: csak
    az itt felsorolt tokenek mások. Feltétel (Norbi): a sötét és a világos kinézet semmiben nem változhat – ezért
    MINDEN téka-szabály a :root[data-theme='teka'] kiválasztóval kezdődik (a felület szabályai lent, „Videotéka-téma
    (D10) – felület”), és a meglévő szabályokhoz nem nyúl. Kontraszt a háttéren (mérve): szöveg 16,9:1, halvány

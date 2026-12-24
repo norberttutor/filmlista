@@ -520,8 +520,8 @@
   overflow-x: hidden;
 }
 
-/* a franchise színében (terv-3 51.10, Norbi választása, 2026-10-08 – látványterv:
-   munka/terv-3/terv-51/): ugyanaz a szín, mint a Franchise-ok csempéjén (franchisePosterPath); az
+/* a franchise színében (terv-3 51.10, Norbi választása, 2026-10-08):
+   ugyanaz a szín, mint a Franchise-ok csempéjén (franchisePosterPath); az
    ablak halványan átdereng, a mögötte lévő sötétítés is kicsit ezt veszi fel, a szakaszcímek előtt
    jelölővonal. A mérő zöld marad (Norbi döntése, 2026-10-06), a fülek türkizek */
 .editor.collection-dialog[data-ambient] {
@@ -576,10 +576,6 @@
 .collection-head > * {
   position: relative;
   margin: 0;
-}
-
-.collection-head h2 {
-  font-size: 1.9rem;
 }
 
 .collection-head h2:focus {

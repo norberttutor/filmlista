@@ -7,7 +7,7 @@ import { toast } from '@/lib/toast';
 import { dismissNotifications, loadNotifications, markNotificationsRead, restoreNotifications } from '@/lib/notifications';
 
 export function useNotificationList() {
-  const [notifications, setNotifications] = useState([]); // új évadokról, legutóbbi 30
+  const [notifications, setNotifications] = useState([]); // a legutóbbi 30
   // itt már olvasottnak jelöltek: egy közben beérkező (korábban indult) lekérdezés se írja vissza
   // őket olvasatlannak. Azonosító → created_at: az újra jelzett értesítés (Mama újra „Érdekli”, újra letöltött film)
   // ugyanaz a sor új created_at-tel – arra a régi jelölés már nem érvényes

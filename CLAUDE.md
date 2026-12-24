@@ -508,6 +508,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 ## Konvenciók
 - Felületi szövegek magyarul, mondatkezdő nagybetűvel, cselekvő igékkel („Hozzáadás a listához”, nem „Submit”). A
   hibaüzenet mondja meg, mi a baj és mit tegyen a felhasználó.
+- `aria-label` csak szereppel bíró elemre: sima `<div>`, `<span>`, `<b>` mellé `role="img"` / `role="group"` is kell,
+  különben a képernyőolvasó nem mondja ki.
 - Az alapállapot (`to_watch`, `DEFAULT_STATUS`) a felületen **üresen** jelenik meg (csak a szűrőgomb nevezi meg). Az
   adatlapon a kiválasztott állapotra / Mamára újra kattintva üres lesz.
 - Megnézett és abbahagyott cím: fekete-fehér, fakó borító, tompított, de olvasható szöveg (`--watched-text`, ≥ 4,5:1)
@@ -522,8 +524,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   - `--ambient` (a film / franchise színe): keverési arány `min(100%, calc(N% * var(--ambient-k)))`, teli színű vonal
     / ikon `var(--ambient-ink)`; kivétel a `--ambient-label` és a `::backdrop`.
   - **Sötét szigetek**: a képes sávok világosban is sötétek (`.featured-slide`, `.featured-sk`,
-    `.collection-banner[data-backdrop]`, `.share-hero[data-backdrop]`, `.fr-logo`, galéria, előzetes) – a sötét tokeneket a
-    `:root` szabály kiválasztója adja nekik (a P3-asé is); új képes sávot ide is fel kell venni.
+    `.collection-banner[data-backdrop]`, `.share-hero[data-backdrop]`, `.fr-logo`, galéria, előzetes) – a sötét tokeneket
+    a szabályok kiválasztójában álló lista adja nekik, hét helyen: `01-szinek.css` (a `:root`-é és a P3-asé),
+    `02-vilagos.css`, `02b-szinparok.css` (a négy páré); **új képes sávot mind a hétbe fel kell venni**.
   - `--accent` (neon türkiz): gombok, állapotok („Folyamatban” is), kiválasztott szűrők, fókuszkeret. Teli türkiz
     csak a fő műveleteknél (Cím hozzáadása, Hozzáadás a listához, Belépés); a kiválasztott állapot `--accent-soft`
     háttér + `--accent-line` keret. P3-on élénkebb `--accent` / `--accent-2`.
@@ -599,6 +602,8 @@ Norbi sok kinézeti és funkcióötletet elvetett. **Új ötlet vagy funkció ja
   asztalon és telefonon), `eszkoz/kinezet.mjs` (`pickTheme`, `pickPalette`).
 - **Valódi „még meg nem jelent” címre épülő teszt** (bejelentett, „Hamarosan”, „várható”) a böngésző óráját a megjelenés
   elé állítsa (`beforeDune3` a keretben, `ctx.clock.install`) – a film idővel megjelenik, és a teszt elavulna.
+- **A közös táblákat (`toplists`, `imdb_ratings`) író kód tesztje ne az élő adatbázisba írjon** (Norbi is azokat látja):
+  `eszkoz/szerver-modul.mjs` – szerveroldali modul ál-adatbázissal, szerver nélkül.
 - **A tesztek próbacímeinél minden `*_checked_at` „most” legyen** (`checkedNow()`), különben a frissítő teszt közben
   átírja a sort; a próbalista (`eszkoz/proba-lista.mjs`) is így vesz fel.
 - A régi fő teszt 11 szakasza (`eszkoz/fo-kozos.mjs`) felvett kiinduló állapotból indul (`eszkoz/minta/fo-teszt/`,

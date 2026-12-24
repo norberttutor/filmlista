@@ -44,7 +44,7 @@
   100% { opacity: 1; }
 }
 
-/* mikro-átmenetek (terv-3 74, Norbi választása, 2026-10-13 – látványterv: munka/terv-3/tervek-1013/):
+/* mikro-átmenetek (terv-3 74, Norbi választása, 2026-10-13):
    állapotváltáskor a pálca / állapotcsík színe, a megnézett sor / kártya szürkülése és a szövegek
    halványulása 0,2 s alatt úszik át (eddig ugrott; a gombok, lenyílók és a borító már eddig is
    0,15 s-mal váltottak – azok saját átmenetét ez nem írja felül) */

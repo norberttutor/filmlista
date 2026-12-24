@@ -110,7 +110,7 @@ function Tabs({ label, tabs, value, onChange, short }) {
   );
 }
 
-// ⋮ „Toplisták” (terv-3 120, Norbi választása: „A” – rangsor; munka/terv-3/terv-120/): a legjobb filmek / sorozatok
+// ⋮ „Toplisták” (terv-3 120, Norbi választása: „A” – rangsor): a legjobb filmek / sorozatok
 // IMDb-értékelés szerint, csak a magyarul is megjelent címekből (a szerver dönti el – lib/server/toplists.js). Három
 // lista (Minden idők, Az elmúlt 5 év, Rejtett gyöngyszemek), szűrők: Műfaj, Évtized (az 5 évesnél nincs), „A listámon
 // lévők elrejtése”. Legfeljebb 100 cím (a szűrők után), 25-ösével. A listán lévő „✓ A listán” / „✓ Megnézve” (+ saját
@@ -325,7 +325,7 @@ export default function ToplistsDialog({ titles, onClose, onPreview, onAdded, re
               </p>
               {!entry.data.complete && (
                 <p className="toplist-note">
-                  Néhány cím IMDb-értékelése még hiányzik (az OMDb napi kerete elfogyott) – holnapra teljes lesz a lista.
+                  Néhány cím adata most hiányzik – holnapra teljes lesz a lista.
                 </p>
               )}
               {page.length === 0 ? (

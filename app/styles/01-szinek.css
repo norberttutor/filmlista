@@ -3,7 +3,8 @@
    színek egyformán olvashatók. Mellettük a régi hex érték – a hagyományos (sRGB) kijelzőn
    pontosan ez látszik. A széles színterű (P3) kijelzőn a két kiemelőszín élénkebb (lent).
    Ez a sötét téma (az alap); a világos lent, „Világos téma”. A felsorolt elemek a „sötét szigetek”:
-   világos témában is ezekkel a színekkel rajzolódnak (lent). */
+   világos témában is ezekkel a színekkel rajzolódnak (lent). Ugyanez a lista hét helyen áll: itt kétszer, a
+   02-vilagos.css-ben, a 02b-szinparok.css-ben négyszer – új képes sávot mindegyikbe fel kell venni. */
 :root,
 :root[data-theme='light'] :is(.featured-slide, .featured-sk, .collection-banner[data-backdrop], .share-hero[data-backdrop], .fr-logo, .gallery-lightbox, .trailer-lightbox, .backdrop-pager, .backdrop-dots) {
   --bg: oklch(22.04% 0.0199 258.35);          /* #151b24 vetítőterem-kék háttér */

@@ -16,9 +16,9 @@ import { fold } from '@/lib/listSearch'; // kis- és nagybetű, ékezet nélkül
 import { useBackdropClose } from '@/lib/useBackdropClose';
 import { useHoldEscape } from '@/lib/useHoldEscape';
 import { usePosterColor, ambientProps, franchisePosterPath } from '@/lib/posterColor';
-import { article, franchiseSuggestions } from '@/lib/franchiseSuggest';
+import { franchiseSuggestions } from '@/lib/franchiseSuggest';
 import FranchiseSuggestions from '@/components/FranchiseSuggestions';
-import { FranchiseActions } from '@/components/FranchiseActions';
+import { FranchiseActions, FranchiseEditForm, escToCancel, useFranchiseEdit } from '@/components/FranchiseActions';
 import DialogClose from '@/components/DialogClose';
 
 // ábécérend névelő nélkül (Norbi döntése): „A majmok bolygója” az M-nél, „The Purge” a P-nél
@@ -55,7 +55,8 @@ export default function FranchisesDialog({
   const pending = useRef(new Set());
   const controllerRef = useRef(null);
   const [openId, setOpenId] = useState(null); // a gyűjtemény-ablak ehhez a franchise-hoz
-  const [edit, setEdit] = useState(null); // { id, mode: 'rename' | 'delete', name, error, busy }
+  const editForm = useFranchiseEdit({ onRename, onDelete });
+  const { edit, setEdit } = editForm;
   const [creating, setCreating] = useState(null); // { name, error, busy }
   // asztalon kikattintásra bezárul – szerkesztés közben (átnevezés, törlés megerősítése, új név) nem,
   // hogy a beírt szöveg ne vesszen el; a nyitott gyűjtemény-ablakot a saját kikattintása zárja
@@ -64,7 +65,7 @@ export default function FranchisesDialog({
   const collectionShown = openId != null && loaded.has(openId);
   const closing = { onClose: () => dialogRef.current.close(), canClose: () => !edit && !creating && !collectionShown };
   const backdrop = useBackdropClose(dialogRef, closing);
-  useHoldEscape(Boolean(edit?.busy || creating?.busy)); // mentés közben a második Esc sem zár (K2.4)
+  useHoldEscape(Boolean(creating?.busy)); // mentés közben a második Esc sem zár (K2.4)
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -184,35 +185,6 @@ export default function FranchisesDialog({
     knownIds.current = ids;
   }, [franchises, openId]);
 
-  // Mentés közben a „Mégse” / Esc elveti a szerkesztést (B11): a válasz után csak a még nyitott, ugyanarra a
-  // franchise-ra szóló szerkesztés változik (a null-ból nem lesz mód nélküli objektum – az ablak nem zárt volna)
-  const sameEdit = (id, mode) => (fn) => setEdit((e) => (e?.id === id && e.mode === mode ? fn(e) : e));
-
-  async function saveRename(event) {
-    event.preventDefault();
-    const name = edit.name.trim();
-    if (!name) return;
-    const update = sameEdit(edit.id, 'rename');
-    update((e) => ({ ...e, busy: true, error: '' }));
-    try {
-      await onRename(edit.id, name);
-      update(() => null);
-    } catch (err) {
-      update((e) => ({ ...e, busy: false, error: err.message }));
-    }
-  }
-
-  async function confirmDelete() {
-    const update = sameEdit(edit.id, 'delete');
-    update((e) => ({ ...e, busy: true, error: '' }));
-    try {
-      await onDelete(edit.id);
-      update(() => null);
-    } catch (err) {
-      update((e) => ({ ...e, busy: false, error: err.message }));
-    }
-  }
-
   // a mentés közben elvetett új franchise (B11) gyűjtemény-ablaka nem nyílik meg
   const creatingRef = useRef(creating);
   useEffect(() => {
@@ -233,14 +205,6 @@ export default function FranchisesDialog({
       setCreating((c) => c && { ...c, busy: false, error: err.message });
     }
   }
-
-  // a szerkesztőmezőben az Esc csak a szerkesztést zárja, az ablakot nem
-  const escToCancel = (cancel) => (event) => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      cancel();
-    }
-  };
 
   return (
     <dialog
@@ -294,7 +258,7 @@ export default function FranchisesDialog({
             // rákattintott, de a gyűjteményei még töltődnek (átnézés H9): a betöltés után nyílik
             const opening = openId === f.id && !loaded.has(f.id);
             return (
-              <FranchiseTile key={f.id} posterPath={tintPoster(f, titles)} data-editing={editing ? editing.mode : undefined}>
+              <FranchiseTile key={f.id} posterPath={franchisePosterPath(f.id, titles)} data-editing={editing ? editing.mode : undefined}>
                 <button
                   type="button"
                   className="fr-main"
@@ -323,48 +287,17 @@ export default function FranchisesDialog({
                   </span>
                 </button>
 
-                {editing?.mode === 'rename' ? (
-                  <form className="fr-edit" onSubmit={saveRename}>
-                    <input
-                      autoFocus
-                      aria-label={`„${f.name}” új neve`}
-                      value={editing.name}
-                      onChange={(e) => setEdit((x) => ({ ...x, name: e.target.value }))}
-                      onKeyDown={escToCancel(() => setEdit(null))}
-                    />
-                    <button type="submit" className="primary mini" disabled={editing.busy}>
-                      Mentés
-                    </button>
-                    <button type="button" className="ghost mini" onClick={() => setEdit(null)}>
-                      Mégse
-                    </button>
-                  </form>
-                ) : editing?.mode === 'delete' ? (
-                  <div className="fr-edit fr-confirm">
-                    <span className="confirm-text">
-                      Törlöd {article(f.name)} „{f.name}” franchise-t? A címekről lekerül, a címek maradnak.
-                    </span>
-                    <button type="button" className="ghost mini" autoFocus onClick={() => setEdit(null)}>
-                      Mégse
-                    </button>
-                    <button type="button" className="danger mini" disabled={editing.busy} onClick={confirmDelete}>
-                      Törlés
-                    </button>
-                  </div>
+                {editing ? (
+                  <FranchiseEditForm name={f.name} form={editForm} />
                 ) : (
                   <FranchiseActions
                     compact
                     name={f.name}
                     onShow={() => onShow(f.id)}
                     showDisabled={ownCount === 0}
-                    onRename={readOnly ? null : () => setEdit({ id: f.id, mode: 'rename', name: f.name, error: '' })}
-                    onDelete={readOnly ? null : () => setEdit({ id: f.id, mode: 'delete', error: '' })}
+                    onRename={readOnly ? null : () => editForm.startRename(f)}
+                    onDelete={readOnly ? null : () => editForm.startDelete(f)}
                   />
-                )}
-                {editing?.error && (
-                  <p className="error small" role="alert">
-                    {editing.error}
-                  </p>
                 )}
               </FranchiseTile>
             );
@@ -441,10 +374,6 @@ export default function FranchisesDialog({
 // legjobb IMDb-értékelésű, borítós címének borítójából (lib/posterColor.js, mint az adatlapé) – a
 // keret, a logó háttere és a csempe teteje halványan ebben a színben (CSS: .fr-tile[data-ambient]).
 // A választás közös (franchisePosterPath): a Statisztika és a gyűjtemény-ablak is ezt használja.
-function tintPoster(franchise, titles) {
-  return franchisePosterPath(franchise.id, titles);
-}
-
 function FranchiseTile({ posterPath, children, ...rest }) {
   const ambient = usePosterColor(posterPath);
   const { style, ...data } = ambientProps(ambient);

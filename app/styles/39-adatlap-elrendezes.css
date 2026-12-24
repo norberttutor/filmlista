@@ -90,7 +90,7 @@
 
 /* keskenyebben (< 900 px, nincs nagy borító) a jelenetképes adatlapon a borító kicsiben, balra a kép aljára
    úszik, mellette a cím és az adatok – az asztali elrendezés kicsiben (terv-3 72, Norbi választása: „A”,
-   2026-10-13; látványterv: munka/terv-3/tervek-1013/). Asztalon a burkolók nem számítanak. */
+   2026-10-13). Asztalon a burkolók nem számítanak. */
 .editor-titlebar,
 .editor-titletext {
   display: contents;
@@ -146,7 +146,7 @@
 }
 
 /* moziszerű fejléc (terv-3 104, Norbi választása a látványterv után, 2026-10-15 –
-   https://claude.ai/artifact/BDiSAgUT78ijod5PEMQLfs, munka/terv-3/terv-99/): asztalon (≥ 900 px) a jelenetképes lapon
+   https://claude.ai/artifact/BDiSAgUT78ijod5PEMQLfs): asztalon (≥ 900 px) a jelenetképes lapon
    (.has-hero – a TitleEditor ugyanezzel a feltétellel teszi a fejlécet a képre) a kép legalább 27 rem magas, balról és
    alulról a felületbe olvad; rajta balra lent a kisebb borító, mellette a nagy cím, az adatok, a leírás (3 sorban,
    „Tovább”) és az előzetes gombja. A bal oszlopban a „Hol nézhető?” és a Szereplők marad; a lejátszó a kép alatt, a

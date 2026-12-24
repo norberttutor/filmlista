@@ -1,9 +1,9 @@
 import { checkAuth } from '@/lib/server/auth';
 import { tmdbFetch, tmdbErrorResponse, yearOf, pickSeasons, pickReleaseDates, pickOverview, pickFacts, cached, cachedResponse, HOUR_S, titleParams } from '@/lib/server/tmdb';
-
-const HOUR = HOUR_S * 1000;
 import { omdbEnabled, fetchImdbRating } from '@/lib/server/omdb';
 import { providerIds } from '@/lib/providers';
+
+const HOUR = HOUR_S * 1000;
 
 // IMDb-értékelés + Metacritic az OMDb-ből (1 óráig tárolva – az OMDb napi kerete véges; a hibás válasz nem
 // tárolódik); ha nem sikerül, a cím attól még felvehető, a hiányzó értékelést a

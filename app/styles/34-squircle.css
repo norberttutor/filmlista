@@ -86,7 +86,6 @@
     border-radius: 20px;
   }
 
-  .tile,
   .fr-tile {
     corner-shape: squircle;
     border-radius: 18px;

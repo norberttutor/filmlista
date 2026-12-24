@@ -608,8 +608,8 @@ body:has(.filters[data-stuck]):not(:has(.filters [aria-expanded='true'])) .title
 }
 
 /* ---------- Szűrősor asztalon: állapotsáv, Letöltés-gombcsoport, lenyílók (M3) ---------- */
-/* Norbi választása, 2026-10-17 (látványterv: https://claude.ai/artifact/KSVj66nfYKQDykEBn312AJ, helyben
-   munka/terv-3/terv-m3/): az állapot „Mind” gombja külön, elválasztóval; az állapotok egy közös sávban, ikonnal és
+/* Norbi választása, 2026-10-17 (látványterv: https://claude.ai/artifact/KSVj66nfYKQDykEBn312AJ):
+   az állapot „Mind” gombja külön, elválasztóval; az állapotok egy közös sávban, ikonnal és
    darabszám-pirulával, teltebb, üveges csúszó kijelölővel. A Letöltés gombcsoport. A lenyílók (FranchiseFilter)
    gombján kis címke az érték fölött, a nem alapértelmezett érték halvány türkiz; a panel elmosott üveg, soronként
    ikon, név, darabszám, pipa; a műfajpanel rácsos. Telefonon minden a régi (a beépített lenyílók maradnak). */
@@ -868,11 +868,9 @@ body:has(.filters[data-stuck]):not(:has(.filters [aria-expanded='true'])) .title
   margin-left: auto;
 }
 
-/* nagyítós keresőmező (a böngésző saját törlés gombjával) */
+/* keresőmező (a böngésző saját törlés gombjával) – nagyító nincs benne */
 .list-search {
   width: 15rem;
-  padding-left: 2.3rem;
-  background: var(--surface) var(--icon-search) no-repeat 0.75rem 50% / 1rem;
 }
 
 .list-search:hover {
@@ -974,7 +972,6 @@ body:has(.filters[data-stuck]):not(:has(.filters [aria-expanded='true'])) .title
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
 }
 
 .chip {

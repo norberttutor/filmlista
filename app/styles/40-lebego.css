@@ -24,10 +24,6 @@
     background: var(--accent);
     border: 0;
     border-radius: 50%;
-    box-shadow:
-      0 6px 16px -4px rgb(var(--shade) / calc(0.6 * var(--shade-k))),
-      inset 0 0 0 1px rgb(var(--tint) / 0.12),
-      0 0 24px -4px color-mix(in oklab, var(--accent) 60%, transparent);
     transition: translate 0.2s ease-out, background-color 0.15s;
   }
 
@@ -49,8 +45,8 @@
    Norbi választása a látványterv után (2026-10-15 – https://claude.ai/artifact/BDiSAgUT78ijod5PEMQLfs): a tartalom
    fölött lebegő gombok áttetsző, élénkítő üveget kapnak – a felső élen csillanás (--glint, mindkét témában fehér), a
    széleken fénylő keret, a sarokban halvány fényfolt (::before, soft-light). A türkiz „+” türkiz marad (világosban
-   átlátszatlanabb – --lg-fill –, a fehér ikon miatt). Érinti: a telefonos lebegő „+”, a letapadt szűrősor „↑” gombja
-   (asztal; a „+”-a a 99 óta nincs), a galéria lapozója a jelenetképen (telefon; sötét sziget). Valódi fénytörés
+   átlátszatlanabb – --lg-fill –, a fehér ikon miatt). Érinti: a telefonos lebegő „+”, a letapadt szűrősor gyorsgombjai
+   (asztal: „↑”, „+”, harang, ⋮), a galéria lapozója a jelenetképen (telefon; sötét sziget). Valódi fénytörés
    (SVG-szűrő) nincs. */
 .fab,
 .stuck-tools > .primary {

@@ -7,8 +7,8 @@ export const maxDuration = 60;
 
 // GET /api/tmdb/toplist?type=movie|tv&list=all|recent|gems (terv-3 120)
 // A ⋮ „Toplisták” egy listája: { items, complete, built_at }. Az items legfeljebb 250 cím a rangsor
-// szerint (a böngésző szűr műfajra / évtizedre, és 100-at mutat). complete: hamis, ha az OMDb napi
-// kerete elfogyott – a hiányzó értékelések holnap jönnek. Kész listánál egy óráig a böngészőben tárolva.
+// szerint (a böngésző szűr műfajra / évtizedre, és 100-at mutat). complete: hamis, ha néhány cím adata most
+// hiányzik – másnap újraépül. Teljes listánál egy óráig a böngészőben tárolva.
 export async function GET(request) {
   const auth = await checkAuth(request);
   if (auth.response) return auth.response;

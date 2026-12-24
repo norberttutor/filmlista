@@ -2,7 +2,6 @@
 input[type='email'],
 input[type='password'],
 input[type='search'],
-input[type='date'],
 textarea,
 select {
   font: inherit;

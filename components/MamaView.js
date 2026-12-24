@@ -68,7 +68,7 @@ function mamaMark(id, choice) {
   return run;
 }
 
-// Mama oldala (terv-3 13, Norbi választása: „B” látványterv – munka/terv-3/terv-13/): Norbi
+// Mama oldala (terv-3 13, Norbi választása: „B”): Norbi
 // listájából a mama_list() filmjei (franchise nélküli, megnézendő, jelöletlen, már megjelent + az
 // „Érdekli”-k a Megkaptáig), a legutóbb hozzáadott elöl; szűrő: „Filmek” (jelöletlen, alapból) /
 // „Érdekel”. Soronként borító, cím, év, műfaj, IMDb, leírás és a két gomb; a sorra kattintva az

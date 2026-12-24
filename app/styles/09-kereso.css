@@ -185,7 +185,6 @@
    20 egyforma, teli türkiz gomb vonja el a figyelmet a borítókról (a keret belső árnyék,
    a méret nem változik) */
 .result .primary {
-  margin-top: 0.6rem;
   padding: 0.35rem 0.8rem;
   font-size: 0.85rem;
   color: var(--accent);

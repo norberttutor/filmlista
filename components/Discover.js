@@ -175,7 +175,7 @@ export default function Discover({ existingKeys, seeds = [], rowState, onAdd, on
       <p className="muted small">{rulesText(rules)}</p>
       <HideNote note={note} onUndo={undo} />
       {featured === undefined ? (
-        <div className="sk featured-sk" aria-busy="true" aria-label="Kiemelések betöltése…" />
+        <div className="sk featured-sk" role="img" aria-busy="true" aria-label="Kiemelések betöltése…" />
       ) : (
         featuredItems.length > 0 && (
           <FeaturedBand
@@ -209,7 +209,7 @@ export default function Discover({ existingKeys, seeds = [], rowState, onAdd, on
                 {data.error}
               </p>
             ) : !data ? (
-              <div className="discover-list" aria-busy="true" aria-label={`${s.title} betöltése…`}>
+              <div className="discover-list" role="img" aria-busy="true" aria-label={`${s.title} betöltése…`}>
                 {Array.from({ length: 8 }, (_, i) => (
                   <span key={i} className="sk discover-sk" />
                 ))}

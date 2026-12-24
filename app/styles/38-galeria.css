@@ -89,6 +89,7 @@
   cursor: zoom-in;
 }
 
+/* az üveg háttere és a gombjaié: „Folyékony üveg”, 40-lebego.css */
 .backdrop-pager {
   position: absolute;
   top: 0.9rem;
@@ -100,8 +101,6 @@
   padding: 0.2rem;
   border-radius: 999px;
   color: var(--text);
-  background: rgb(var(--glass) / 0.55);
-  backdrop-filter: blur(8px);
   font-size: 0.82rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -116,7 +115,6 @@
   border: 0;
   border-radius: 50%;
   color: inherit;
-  background: rgb(var(--tint) / 0.12);
 }
 
 .backdrop-pager span {
