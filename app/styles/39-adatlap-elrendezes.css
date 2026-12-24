@@ -122,6 +122,7 @@
     max-width: 100%;
     aspect-ratio: 2 / 3;
     margin-top: -5.2rem; /* a jelenetkép aljára úszik */
+    align-self: start; /* a képhez igazodik: a hosszabb címblokk (műfajok, „Miből készült”) nem tolja le róla */
     object-fit: cover;
     border-radius: 12px;
     background: var(--placeholder-bg);
