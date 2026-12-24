@@ -13,6 +13,7 @@ import {
 import { clearOrder, itemDone, itemLabel, itemMeta, nextItem, orderedItems, saveOrder } from '@/lib/watchOrder';
 import { seasonRange } from '@/components/Seasons';
 import { saveRow } from '@/lib/rowSaves';
+import { useSaveError } from '@/lib/useSaveError';
 import StarRating from '@/components/StarRating';
 import ShareOrder from '@/components/ShareOrder';
 
@@ -38,13 +39,14 @@ export default function WatchOrder({
   onOrderChanged,
   onUpdated,
   onShareBusyChange,
+  active, // látszik-e a füle (a rejtett fülön maradt hiba sávba kerül)
   readOnly, // net nélkül (terv-3 44): csak nézni lehet – a pipák tiltva, szerkesztés / megosztás nincs
 }) {
   const { items, stored } = orderedItems(franchise.id, titles, orders);
   const [draft, setDraft] = useState(null); // szerkesztés közben a tételkulcsok sorrendje
   const [reset, setReset] = useState(false); // „Megjelenés szerint” után (azóta nem mozdult)
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useSaveError(franchise.name, active);
   const [busy, setBusy] = useState({}); // tételkulcs → mentés folyamatban
   const [asking, setAsking] = useState(null); // tételkulcs: alatta „Hogy tetszett?”
   const [struck, setStruck] = useState(null); // tételkulcs: most pipálva – a kihúzás behúzódik
@@ -193,7 +195,7 @@ export default function WatchOrder({
         onUpdated
       );
     } catch (err) {
-      setError(err.message);
+      setError(err.message, t.title);
     }
   }
 
@@ -237,7 +239,7 @@ export default function WatchOrder({
       }
       if (t.status !== 'watched' && row.status === 'watched' && !row.my_rating) setAsking(i.key);
     } catch (err) {
-      setError(err.message);
+      setError(err.message, t.title);
     } finally {
       setBusy((b) => ({ ...b, [i.key]: false }));
     }
@@ -253,7 +255,7 @@ export default function WatchOrder({
         onUpdated
       );
     } catch (err) {
-      setError(err.message);
+      setError(err.message, t.title);
     }
   }
 
@@ -295,7 +297,7 @@ export default function WatchOrder({
                   Sorrend szerkesztése
                 </button>
               )}
-              <ShareOrder franchise={franchise} onBusyChange={onShareBusyChange} />
+              <ShareOrder franchise={franchise} active={active} onBusyChange={onShareBusyChange} />
             </>
           )
         )}

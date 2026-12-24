@@ -4,21 +4,30 @@
 // visszavonással és az app ikonjának száma. A betöltésük a lista betöltésével együtt fut (useListData.js).
 import { useEffect, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
-import { dismissNotifications, markNotificationsRead, restoreNotifications } from '@/lib/notifications';
+import { dismissNotifications, loadNotifications, markNotificationsRead, restoreNotifications } from '@/lib/notifications';
 
 export function useNotificationList() {
   const [notifications, setNotifications] = useState([]); // új évadokról, legutóbbi 30
   // itt már olvasottnak jelöltek: egy közben beérkező (korábban indult) lekérdezés se írja vissza
-  // őket olvasatlannak
-  const readIds = useRef(new Set());
-  // itt törölt értesítések: a közben beérkező lekérdezés se hozza vissza őket
-  const dismissedIds = useRef(new Set());
+  // őket olvasatlannak. Azonosító → created_at: az újra jelzett értesítés (Mama újra „Érdekli”, újra letöltött film)
+  // ugyanaz a sor új created_at-tel – arra a régi jelölés már nem érvényes
+  const readIds = useRef(new Map());
+  // itt törölt értesítések (ugyanígy): a közben beérkező lekérdezés se hozza vissza őket
+  const dismissedIds = useRef(new Map());
 
   // egy friss lekérdezés eredménye a helyben már olvasottnak jelöltekkel / töröltekkel
   const fresh = (ns) =>
     ns
-      .filter((n) => !dismissedIds.current.has(n.id))
-      .map((n) => (!n.read_at && readIds.current.has(n.id) ? { ...n, read_at: new Date().toISOString() } : n));
+      .filter((n) => dismissedIds.current.get(n.id) !== n.created_at)
+      .map((n) =>
+        !n.read_at && readIds.current.get(n.id) === n.created_at ? { ...n, read_at: new Date().toISOString() } : n
+      );
+
+  // a lista újra az adatbázisból, gyűjtés nélkül (élő szinkron, letöltési mappa, Értesítések szakasz)
+  const reload = () =>
+    loadNotifications({ collect: false })
+      .then((ns) => setNotifications(fresh(ns)))
+      .catch((err) => console.warn(err.message));
 
   // visszaállítás (Mentések) után: a visszaállítás előtt olvasottnak jelölt / törölt értesítések már nem
   // érvényesek – a visszaállított állapot számít, egy késő lekérdezés se rejtse el őket (kódaudit #50)
@@ -31,8 +40,9 @@ export function useNotificationList() {
   // közben keletkezett, még nem látott értesítés olvasatlan marad)
   function readNotifications() {
     const now = new Date().toISOString();
-    const ids = notifications.filter((n) => !n.read_at).map((n) => n.id);
-    for (const id of ids) readIds.current.add(id);
+    const unread = notifications.filter((n) => !n.read_at);
+    const ids = unread.map((n) => n.id);
+    for (const n of unread) readIds.current.set(n.id, n.created_at);
     const read = new Set(ids);
     setNotifications((ns) => ns.map((n) => (read.has(n.id) && !n.read_at ? { ...n, read_at: now } : n)));
     markNotificationsRead(ids);
@@ -49,7 +59,7 @@ export function useNotificationList() {
         )
       );
     };
-    for (const id of ids) dismissedIds.current.add(id);
+    for (const n of list) dismissedIds.current.set(n.id, n.created_at);
     setNotifications((ns) => ns.filter((n) => !ids.includes(n.id)));
     try {
       await dismissNotifications(ids);
@@ -76,7 +86,7 @@ export function useNotificationList() {
     });
   }
 
-  return { notifications, setNotifications, fresh, forgetLocal, readNotifications, removeNotifications };
+  return { notifications, setNotifications, fresh, reload, forgetLocal, readNotifications, removeNotifications };
 }
 
 // a telepített app ikonján (pl. a tálcán) is látszik az olvasatlan értesítések száma,

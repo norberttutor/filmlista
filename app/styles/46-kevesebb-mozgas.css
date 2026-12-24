@@ -36,3 +36,16 @@
 :root[data-motion='off'] :is(.titles-table tbody tr:hover .thumb img, .result:hover .thumb img, .stars label:hover svg) {
   transform: none;
 }
+
+/* a natív lenyílók listája külön: ahol a böngésző nem ismeri a ::picker()-t, a fenti listákat érvénytelenítené */
+@supports (appearance: base-select) {
+  @media (prefers-reduced-motion: reduce) {
+    ::picker(select) {
+      animation: none !important;
+    }
+  }
+
+  :root[data-motion='off'] ::picker(select) {
+    animation: none !important;
+  }
+}

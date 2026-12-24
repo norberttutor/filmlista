@@ -71,8 +71,9 @@ export async function POST(request) {
           ...(r && { imdb_rating: r.rating, imdb_votes: r.votes }),
           imdb_rating_updated_at: stamp,
           // a 40_mc_checked.sql előtti sor: az MC eddigi ideje az értékelésé volt – átvesszük, mert az értékelés
-          // ideje mostantól (a friss címeknél naponta) lép, és az MC soha nem lenne esedékes
-          ...(t.mc_checked_at == null && t.imdb_rating_updated_at && { mc_checked_at: t.imdb_rating_updated_at }),
+          // ideje mostantól (a friss címeknél naponta) lép, és az MC soha nem lenne esedékes. Ha értékelés-idő sincs
+          // (a felvételkor az OMDb hibázott), az MC-t még nem néztük: esedékes marad (különben 14 napig kimaradna)
+          ...(t.mc_checked_at == null && { mc_checked_at: t.imdb_rating_updated_at ?? new Date(0).toISOString() }),
         });
       }
     } catch (err) {

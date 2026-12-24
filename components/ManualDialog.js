@@ -81,7 +81,7 @@ export default function ManualDialog({ onClose }) {
         ) : error ? (
           <div className="manual-state" role="alert">
             <p>Nem sikerült betölteni a leírást. Ellenőrizd az internetkapcsolatot, és próbáld újra.</p>
-            <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+            <button type="button" className="ghost" onClick={() => setAttempt((n) => n + 1)}>
               Újrapróbálás
             </button>
           </div>

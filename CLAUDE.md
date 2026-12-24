@@ -67,7 +67,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   (4 mp, net nélkül 0,3 mp) a tárolt munkamenettel megy (`storedSession()`, `offline: true`). Kilépés (`signOut()`,
   `lib/offline.js`) csak ezen az eszközön (`scope: 'local'`); net nélkül / 5 mp után helyben. „Kilépés minden
   eszközről” (Fiók, `signOutEverywhere()`): `scope: 'global'`, hibánál helyben sem lép ki; a többi eszköz a tokenje
-  lejártakor (≤ 1 óra) – a szerver `getClaims()`-e a visszavont munkamenet tokenjét addig elfogadja.
+  lejártakor (≤ 1 óra; a megszűnt munkamenetnél ott a tárolt lista is törlődik) – a szerver `getClaims()`-e a visszavont munkamenet tokenjét addig elfogadja.
 - Ikonok: mind a `munka/e2e/eszkoz/ikon.mjs`-ből (ellenőrzés: `eszkoz/ikon-ellenorzes.mjs`).
 - `app/manifest.js` gyorsindítói (`/?nyit=…`) a `Watchlist` `SHORTCUTS`-ával párban.
 - `components/SiteFooter.js`: kötelező TMDB- és JustWatch-forrásmegjelölés, ne töröld; a szponzor `span.sponsor`,
@@ -81,7 +81,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   vedd fel**: `:is(:not([data-theme]), [data-theme='oled'])`.
 - Választás felhasználónként (`filmlista-tema:<userId>`); alapból Mama világos, más sötét; a boot-szkript és a
   belépési oldal az utoljára használtat (`filmlista-tema`), a megosztott oldal a `prefers-color-scheme`-et veszi. A
-  nap / hold gomb OLED-ből világosra, onnan sötétre vált; OLED és téka csak a Beállítások Kinézet szakaszából.
+  nap / hold gomb OLED-ből világosra, onnan sötétre vált; OLED és téka csak a Beállítások Kinézet szakaszából. A
+  böngésző sávja a `--bg-top` színe – **négy helyen hexként is**: `lib/theme.js`, `app/layout.js`, `app/manifest.js`, a megosztott oldal.
 - **Beállítások ablak** (`SettingsDialog`, ⋮ menü; szakaszai `components/settings/`: Kinézet, Lista – sűrűség, lapméret, alapszűrő –, Ajánlások, Értesítések, Letöltési mappa, Adatok
   – importok, CSV, Mentések, helyben tárolt adatok –, Fiók – jelszó, kilépés mindenhol –, Névjegy; a fejléc e-mail-címe a Fiókot nyitja). Ha egy
   szakaszból másik ablak nyílik (Névjegy: leírás, Hibák), a `ctx.openAfter(név)` + `close()` kell: a Watchlist a
@@ -156,7 +157,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - **Tömeges szerkesztés** (`useBulkEdit`, `BulkBar`): csak az asztali listanézetben, írható listán. **A `td.col-pick`
   jelölőnégyzet az első cella – a `td:first-child` szabályok (állapotpálca, sarkok) ide esnek.** Mentés címenként
   `saveRow`, de egy kötegelt kérésben (`updateTitlesBatch`), ami csak akkor indul, amikor minden érintett sor sorra
-  került; visszavonás: a régi mezőértékek visszaírása. Évados sorozatnál „Megnézve” = minden megjelent évad,
+  került; visszavonás: a régi mezőértékek visszaírása, franchise-váltásnál a régi hely a nézési sorrendben is
+  (`orderOf` / `restoreOrder`, `useListChanges` – az adatlapon is). Évados sorozatnál „Megnézve” = minden megjelent évad,
   „Abbahagyva” közvetlenül; a többi állapot és a „Letöltve” kimarad (a sáv megmondja).
 - „Hogy tetszett?”: táblázatból Megnézve-re váltott, értékelés nélküli címnél, csak a mentett sorra, egyszer; a
   szerkesztőből nem.
@@ -186,7 +188,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - `StarRating` és `lib/radioKeys.js` (**új, azonnal mentő rádiógomb-csoportnál ezt használd**): a nyíl csak a
   fókuszt / előnézetet viszi, Enter / Szóköz ment; a kiválasztottra kattintva `null`, Delete töröl.
 - `Toaster` + `lib/toast.js`: `toast({ text, image, content, action, hideClose, duration = 8000, onExpire, kind,
-  needsNet })`; az `onExpire` lejáratkor és ×-re fut (az action-re nem); legfeljebb 3; `duration: null` nem jár le.
+  needsNet, separate })`; az `onExpire` lejáratkor és ×-re fut (az action-re nem); legfeljebb 3 (a `separate`
+  hibasávok külön számítanak, így a függő törlést nem szorítják ki); `duration: null` nem jár le.
   **Nyitott `<dialog>` fölött a sáv nem kattintható** – ablakon belül helyi visszajelzés kell.
 
 ### Adatlap – `components/TitleEditor.js`
@@ -259,7 +262,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   „Letöltve” + sáv „Visszavonás”-sal + filmenként harangbejegyzés (`downloaded`); az első ellenőrzésnél csak egy sáv; a
   mappa sora csak a sikeres jelölés után mentődik (ha elbukik, a következő ellenőrzés újrapróbálja).
   A többi (év nélküli / bizonytalan, listán nem lévő – `POST /api/folder/match`, a TMDB-n nem talált, eltűnt →
-  „Megnézted?”) kérdés a tálcán; **automatikusan soha**. Sorozatmappa (évadjelölés) kimarad. Üres mappa → semmi;
+  „Megnézted?”) kérdés a tálcán; **automatikusan soha**. Az „új a mappában” film, ha közben máshonnan a listára
+  került, „ez az?” kérdés lesz. Sorozatmappa (évadjelölés) kimarad. Üres mappa → semmi;
   tömeges eltűnés (`isMassGone`) → egy kérdés, addig jelenlévőnek számít. Másik mappa / kikapcsolás: a sorok
   törlődnek. Elveszett engedélynél magától nem kérdez (a szakaszban „Engedély kérése”; a ⋮ „Beállítások” pontja szól, és
   ezt a szakaszt nyitja). Teszt: ál-mappa
@@ -292,7 +296,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - `MoreMenu` (⋮): pontok `{ id, label, description, icon, onSelect, disabled? }` – a tiltott pont látszik
   (`aria-disabled`), a leírása mondja meg, miért.
 - `NotificationBell` + `lib/notifications.js`: `loadNotifications()` előbb lefuttatja a `collect_*_notifications()`-t;
-  olvasottra csak azonosító szerint; törlés = `dismissed_at`. A `mama_interested` csak akkor látszik, ha a
+  olvasottra csak azonosító szerint; törlés = `dismissed_at`. Az újra jelzett értesítés ugyanaz a sor új
+  `created_at`-tel: a helyben olvasottnak / töröltnek jelöltet ezzel együtt nézzük. A `mama_interested` csak akkor látszik, ha a
   `mama_status` most is „Érdekli” / „Megkapta”. Fajtánként kikapcsolható (Beállítások → Értesítések, `NOTIFY_KINDS`,
   `user_settings.notify_off`: fajta → a kikapcsolás ideje): a kikapcsolt fajtát a betöltés kihagyja (a gyűjtők írják),
   visszakapcsoláskor az azóta jött olvasatlanok olvasottak lesznek. **Új értesítésfajtánál a `NOTIFY_KINDS`-ba is.**
@@ -331,6 +336,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   az élő szinkron a kérés indulása után helyben írt címnél a helyi sort tartja meg – **új, a fő listát helyben író
   útnál (a `replaceTitle` / `handleAdded` / `applyRatingsLocally` / törlés mellett) jelölni kell**, az élő szinkronból
   jött sort is. A franchise-sorrendnél ugyanez: `orderWrittenSince`.
+- `lib/useSaveError.js`: a sikertelen mentés hibája helyben jelenik meg, vagy ha az ablak / sor közben eltűnt,
+  értesítősávban (`useSaveError(cím, active)`, tételenkénti hibánál `useLateError()`) – **új, ablakból vagy sorból
+  induló mentésnél ezt használd**.
 - `lib/fetchAll.js`: a PostgREST kérésenként legfeljebb **1000 sort** ad – **teljes listát lekérő új lekérdezésnél
   ezt használd**, egyértelmű rendezéssel; a címeknél kulcs szerinti lapozással (`afterId` / `afterCreated` –
   eltolással a két adag között felvett / törölt cím kettőzne vagy kimaradna).
@@ -396,7 +404,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
     `updated_at`-et is visszaadja (a `details-refresh` a csak ellenőrzöttekét is, `checked`). Kivétel: `seasons`, és a
     `details-refresh` változott címei.
   - Az értesítést írók (`collection-parts`, `people/refresh`) **előbb az értesítést, utána az ismerteket írják**, és
-    első ellenőrzéskor csak megjegyeznek; le nem tölthető gyűjteményt nem jelölnek ellenőrzöttnek.
+    első ellenőrzéskor csak megjegyeznek; le nem tölthető gyűjteményt nem jelölnek ellenőrzöttnek. A
+    `people/refresh`-nél a dátum nélküli film nem ismert (különben a dátuma kiírásakor nem szólna); a
+    `collection-parts` a dátum nélküli részt is megjegyzi, és rögtön szól róla.
   - A `tmdb/seasons` az állapothoz nem nyúl, kivéve az első kitöltést (az évad nélkül kézzel beállított állapot /
     „Letöltve” a megjelent évadokra kerül); a `series_status` / `runtime` itt frissül, a megnézett sorozatoknál is.
   - **IMDb-értékelés: az IMDb napi adatfájljából** (`title.ratings.tsv.gz`, `lib/server/imdbDataset.js`, 6 óráig a
@@ -404,9 +414,10 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
     adja. Az OMDb csak a Metacriticet (saját ütem: `mc_checked_at`, napi keret) és a felvételkori értéket adja (ha nincs
     értékelés, az `imdb_rating_updated_at` üres – a következő betöltés pótolja). Ami nincs az adatfájlban, annál a
     meglévő érték marad. Ütem: `imdbRefreshDays()`.
-  - A `details-refresh` a címet **csak akkor** cseréli magyarra, ha most az eredeti áll ott; a saját adatokhoz nem nyúl.
+  - A `details-refresh` a címet **csak akkor** cseréli magyarra, ha most az eredeti áll ott; a hiányzó `imdb_id`-t
+    pótolja (a meglévőt nem írja át); a saját adatokhoz nem nyúl.
 - `app/api/keepalive` + `vercel.json`: napi cron, a Supabase ingyenes projekt ébren tartása.
-- `.github/workflows/mentes.yml`: heti külső mentés (`BACKUP_DB_URL`), 8 napnál régebbi mentésnél hibával áll le.
+- `.github/workflows/mentes.yml`: heti külső mentés (`BACKUP_DB_URL`), 7 napnál régebbi mentésnél hibával áll le.
   Visszatöltés: `munka/e2e/eszkoz/mentes-feltoltes.mjs <fájl.json> <e-mail>`; a `backup_reader` jelszavának cseréje:
   `eszkoz/mentes-olvaso.mjs`, utána a GitHub-titok is.
 - `supabase/*.sql`: a már lefuttatott adatbázis-szkriptek (számozva).
@@ -418,7 +429,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   'interested' | 'declined' | 'received'. `franchise_id` on delete set null. `my_rating` 1–10. `release_date`
   sorozatnál `first_air_date`. `runtime` perc, sorozatnál a legutóbbi részé (a TMDB `episode_run_time` szinte mindig
   üres). `series_status` a TMDB `status` szövege (a kliens fordítja). `mc_rating` 0–100 (sorozatnál gyakran
-  nincs; `mc_checked_at` NULL → az `imdb_rating_updated_at` számít); az `rt_rating` (Rotten Tomatoes) oszlop a régi értékekkel megmaradt, de az OMDb már nem adja – semmi nem írja
+  nincs; `mc_checked_at` NULL → az `imdb_rating_updated_at` számít, 1970: a felvételkor az OMDb hibázott, esedékes); az `rt_rating` (Rotten Tomatoes) oszlop a régi értékekkel megmaradt, de az OMDb már nem adja – semmi nem írja
   / olvassa. `watch_providers` int[] (`[]` sehol, NULL még nem néztük). `*_checked_at` ellenőrzési időbélyegek.
 - Triggerek: „Megnézve”-re váltáskor `is_downloaded` hamis (utána kézzel bejelölhető; a felület is leveszi).
   `title_seasons` (PK `(title_id, season_number)`): a sorozat `status` / `is_downloaded` / `watched_at` az évadokból
@@ -428,7 +439,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - `franchises`: `logo_path` null = még nincs, `''` = „Csak a név”; `tmdb_collection_ids` NULL is lehet (üresnek
   veendő); egyedi `(user_id, lower(name))`.
 - `franchise_order` (`season_number` 0 = film); `set_franchise_order` egy tranzakcióban, csak a franchise-ban lévő
-  címeket veszi fel. Trigger: más franchise-ba került cím kikerül a régi sorrendből.
+  címeket veszi fel. Trigger: más franchise-ba került cím kikerül a régi sorrendből. Nincs az élő szinkronban, és az
+  RPC a teljes sorrendet újraírja: **meglévő sorrend módosítása előtt az adatbázisból olvasd** (`loadOrder`), ne a helyi
+  másolatból.
 - `franchise_collection_parts`, `followed_person_credits`: ismert részek / filmek (ebből derül ki, mi új). A
   `followed_person_credits` jelzősora (`tmdb_id = 0`) **az első (csendes) ellenőrzés jele** (a `checked_at` nem jó – a
   mentés visszahozza).
@@ -521,7 +534,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   megjegyzéssel: aurora (`04-alap.css`), telefonos alsó lap (`39-adatlap-elrendezes.css`, `44-mama.css`), csúszó
   kijelölő (`45-csuszo.css`). A `46-kevesebb-mozgas.css` mindent kikapcsol – a rendszer „kevesebb mozgás”
   beállításánál és a Beállítások „Animációk: Ki” kapcsolójánál (`<html data-motion="off">`, eszközönként,
-  `lib/motion.js`; a boot-szkript is állítja) – a két blokkja egyforma legyen. **A JS-ből indított mozgás (Web
+  `lib/motion.js`; a boot-szkript is állítja) – a két blokkja egyforma legyen (a natív lenyílóké külön). **A JS-ből indított mozgás (Web
   Animations, nézetváltás, sima görgetés) a `motionOk()` / `scrollBehavior()`-t kérdezze** (`lib/motion.js`), ne
   közvetlenül a `prefers-reduced-motion`-t.
 - Görgetősáv: saját (`::-webkit-scrollbar`); elemre ne adj `scrollbar-width` / `scrollbar-color`-t (Chrome-ban akkor

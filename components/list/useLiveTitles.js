@@ -7,7 +7,6 @@
 import { useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { isPendingDelete } from '@/lib/titles';
-import { loadNotifications } from '@/lib/notifications';
 import { useLiveSync } from '@/lib/liveSync';
 import { hasPendingSave, noteLocalWrite, writeMark, writtenSince } from '@/lib/rowSaves';
 import { byName, loadFranchises } from '@/components/list/useListData';
@@ -138,11 +137,7 @@ export function useLiveTitles(enabled, userId, { data, notes, replaceTitle }) {
 
   useLiveSync(enabled, userId, {
     onTitles: (ids, deletedIds) => syncTitles(ids, deletedIds),
-    onNotifications() {
-      loadNotifications({ collect: false })
-        .then((ns) => notes.setNotifications(notes.fresh(ns)))
-        .catch((err) => console.warn('Élő szinkron:', err.message));
-    },
+    onNotifications: notes.reload,
     onFranchises: syncFranchises,
     onResync: reload,
   });

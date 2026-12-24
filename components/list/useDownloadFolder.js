@@ -113,6 +113,13 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     );
   }
 
+  // „új a mappában” film, ami közben máshonnan (kereső, ncore, másik változat) került a listára: a mappa hozzá kötődik
+  // (a sor az új kérdésével; null: nincs a listán)
+  function linkToList(row) {
+    const t = row.ask === 'new' && titlesRef.current.find((x) => x.media_type === 'movie' && x.tmdb_id === row.tmdb_id);
+    return t ? { ...row, title_id: t.id, ask: OPEN.has(t.status) && !t.is_downloaded ? 'unsure' : null } : null;
+  }
+
   // eltűnt sor kérdése: csak ha a film most is a listán, „Letöltve” és nincs megnézve – és nincs meg egy másik
   // mappában (presentIds: a jelen lévő mappák címei; pl. a 1080p eltűnt, de a 2160p megvan)
   function goneAsk(row, presentIds) {
@@ -185,6 +192,12 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     const held = [];
     const toSearch = [];
     let tv = 0;
+    const byKey = new Map(list.map((t) => [titleKey(t), t]));
+
+    for (const r of present) {
+      const linked = names.includes(r.name) && linkToList(r);
+      if (linked) write.push(linked);
+    }
 
     // (a sorozat- és a nem bontható mappa nem tárolódik: minden ellenőrzéskor újként jön, így számolható)
     for (const name of [...added, ...back.map((r) => r.name)]) {
@@ -210,7 +223,6 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
     if (toSearch.length) {
       const results = await matchFolders(toSearch.map((b) => ({ query: b.query, year: b.query_year })));
       alive();
-      const byKey = new Map(list.map((t) => [titleKey(t), t]));
       toSearch.forEach((b, i) => {
         const r = results[i];
         if (!r || r.error) return; // a következő ellenőrzés újra próbálja
@@ -236,7 +248,10 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
       const presentIds = new Set(
         [...present.filter((r) => !goneNames.has(r.name)), ...write, ...held].map((r) => r.title_id).filter(Boolean)
       );
-      for (const r of gone) write.push({ ...r, gone_at: now, ask: goneAsk(r, presentIds) });
+      for (const r of gone) {
+        const row = linkToList(r) ?? r;
+        write.push({ ...row, gone_at: now, ask: goneAsk(row, presentIds) });
+      }
     }
 
     alive();
@@ -586,7 +601,10 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
       const presentIds = new Set(
         rows.filter((r) => !r.gone_at && !listNames.has(r.name)).map((r) => r.title_id).filter(Boolean)
       );
-      const write = list.map((r) => ({ ...r, gone_at: now, ask: askEach ? goneAsk(r, presentIds) : null }));
+      const write = list.map((r) => {
+        const row = linkToList(r) ?? r;
+        return { ...row, gone_at: now, ask: askEach ? goneAsk(row, presentIds) : null };
+      });
       const names = new Map(write.map((w) => [w.name, w]));
       const before = new Map(list.map((r) => [r.name, r]));
       // egyszerre: a tömeges sor helyén rögtön az egyenkénti kérdések (közte ne legyen üres a tálca)

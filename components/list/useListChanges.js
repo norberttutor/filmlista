@@ -20,13 +20,18 @@ import { toast, dismissToast } from '@/lib/toast';
 import { afterDialogs } from '@/lib/afterDialogs';
 import { article, collectionFranchiseMap, suggestedFranchiseId } from '@/lib/franchiseSuggest';
 import { isOptimistic, noteLocalWrite, saveRow } from '@/lib/rowSaves';
+import { loadOrder, orderWith, saveOrder } from '@/lib/watchOrder';
 import { byName, frKey } from '@/components/list/useListData';
 
 const TOAST_THUMB = 'https://image.tmdb.org/t/p/w92';
 
 // data: useListData.js; keepShown / releaseFranchise: useListFilters.js; openFranchises: a Franchise-ok ablak
 export function useListChanges({ data, keepShown, releaseFranchise, openFranchises }) {
-  const { setTitles, titlesRef, franchises, setFranchises, setOrders } = data;
+  const { setTitles, titlesRef, franchises, setFranchises, orders, setOrders } = data;
+  const ordersRef = useRef(orders);
+  useEffect(() => {
+    ordersRef.current = orders;
+  }, [orders]);
 
   // a nyitott szerkesztő ablak is a friss sort kapja (pl. évadok változása után); a sor a
   // szűrés változásáig a helyén marad – de csak ha eddig is látszott (keepShown). A közben induló újratöltés nem írja
@@ -48,6 +53,28 @@ export function useListChanges({ data, keepShown, releaseFranchise, openFranchis
   // a franchise nézési sorrendje mentve (rows: az új sorok; üres: megjelenés szerint)
   function handleOrderChanged(franchiseId, rows) {
     setOrders((os) => [...os.filter((o) => o.franchise_id !== franchiseId), ...rows]);
+  }
+
+  // franchise-váltás visszavonásához: a megadott franchise-ok sorrend-sorai a váltás előtt
+  const orderOf = (franchiseIds) => ordersRef.current.filter((o) => franchiseIds.includes(o.franchise_id));
+
+  // a visszavonás mentése után: a váltáskor kikerült címek (moved) vissza a régi helyükre (before: az orderOf sorai). A
+  // mostani sorrend az adatbázisból: a másik eszközön átrendezettről a helyi másolat nem tud (a franchise_order nincs az
+  // élő szinkronban), és nem írható felül – ilyenkor a cím a végén marad
+  async function restoreOrder(before, moved) {
+    const left = new Set(before.filter((o) => moved.includes(o.title_id)).map((o) => o.franchise_id));
+    for (const id of left) {
+      const old = before.filter((o) => o.franchise_id === id);
+      const others = old.map((o) => o.title_id).filter((titleId) => !moved.includes(titleId));
+      const now = await loadOrder(id);
+      // üres, pedig a franchise többi címe megvan: közben „Megjelenés szerint”-re állították
+      const cleared = !now.length && titlesRef.current.some((t) => t.franchise_id === id && others.includes(t.id));
+      const rows = cleared ? null : orderWith(old, now, moved);
+      if (rows) {
+        const items = rows.map((o) => ({ title: { id: o.title_id }, season: o.season_number }));
+        handleOrderChanged(id, await saveOrder(id, items));
+      } else if (now.length) handleOrderChanged(id, now);
+    }
   }
 
   // az IMDb-importból beírt csillagok helyben is
@@ -328,6 +355,8 @@ export function useListChanges({ data, keepShown, releaseFranchise, openFranchis
     requestDelete,
     applyRatingsLocally,
     handleOrderChanged,
+    orderOf,
+    restoreOrder,
     handleCreateFranchise,
     handleRenameFranchise,
     handleDeleteFranchise,

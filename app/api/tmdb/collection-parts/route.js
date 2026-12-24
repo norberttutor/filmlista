@@ -1,9 +1,8 @@
 import { checkAuth, supabaseAsUser } from '@/lib/server/auth';
-import { loadCollection } from '@/lib/server/collections';
+import { MAX_COLLECTIONS, loadCollections } from '@/lib/server/collections';
 import { COLLECTION_PARTS_DAYS } from '@/lib/refreshDue';
 
 const BATCH = 8; // egy kérésben legfeljebb ennyi franchise (a szerverfüggvény időkorlátja miatt)
-const MAX_COLLECTIONS = 15; // franchise-onként (mint a gyűjtemény-ablakban)
 
 // POST /api/tmdb/collection-parts
 // Új rész egy franchise TMDB-gyűjteményében → értesítés (terv-3 36, 21_collection_parts.sql).
@@ -66,9 +65,11 @@ export async function POST(request) {
     const collections = [...collectionsOf.get(f.id)].slice(0, MAX_COLLECTIONS);
     // a TMDB-n már nem létező (törölt / összevont) gyűjtemény (404) üresnek számít – különben a
     // franchise örökre esedékes maradna, és soha nem szólna (kódaudit #4)
-    const loaded = await Promise.all(
-      collections.map((id) => loadCollection(id).catch((err) => (err.status === 404 ? { id, parts: [] } : null)))
-    );
+    const loaded = await loadCollections(collections, (err, id) => {
+      if (err.status === 404) return { id, parts: [] };
+      console.error(err);
+      return null;
+    });
     if (loaded.some((c) => c === null)) continue; // a TMDB most nem érhető el: legközelebb újra
     const knownHere = known.get(f.id) ?? new Map();
     for (const c of loaded) {

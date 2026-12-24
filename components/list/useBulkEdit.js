@@ -27,8 +27,8 @@ const TEXT_FIELD = 'input:not([type="checkbox"]):not([type="radio"]), select, te
 
 // enabled: asztali listanézet, írható lista; visible / paged: a szűrt lista és az oldal bejegyzései ({ key, title, item });
 // rowOf(id): a cím mostani sora a listán; show(sor): a sor kirajzolása (handleRowUpdated, kérdés nélkül);
-// requestDelete(címek)
-export function useBulkEdit({ enabled, visible, paged, filterKey, statuses, franchises, rowOf, show, requestDelete }) {
+// requestDelete(címek); orderOf / restoreOrder: a nézési sorrend visszaállítása (useListChanges.js)
+export function useBulkEdit({ enabled, visible, paged, filterKey, statuses, franchises, rowOf, show, requestDelete, orderOf, restoreOrder }) {
   const [picked, setPicked] = useState(() => new Set()); // kijelölt cím-azonosítók
   // „Mind a N találat” – csak a sáv feliratához: a kijelölés a kattintáskori találatok pillanatképe (a picked-ben), a
   // később felkerülő / visszavont cím nem kerül bele magától (K2.7)
@@ -230,13 +230,14 @@ export function useBulkEdit({ enabled, visible, paged, filterKey, statuses, fran
       toast({ text: skipped ? `Nem változott semmi – ${skipNote(what, skipped)}.` : 'Nem változott semmi: a kijelölt címek már ilyenek.' });
       return;
     }
+    const order = what === 'franchise' ? orderOf(plan.map((p) => p.t.franchise_id)) : [];
     const [batch, seasons] = await Promise.all([saveBatch(plan), seasonsWatched(seasonRows)]);
     const seasonsDone = seasons.filter((s) => !s.error);
     const error = batch.error ?? seasons.find((s) => s.error)?.error;
     const saved = batch.done.length + seasonsDone.length;
     // részleges hibánál is visszavonható, ami mentődött (K2.6)
     const undoAction = saved > 0 && {
-      action: { label: 'Visszavonás', onClick: () => undo(batch.done, seasonsDone) },
+      action: { label: 'Visszavonás', onClick: () => undo(batch.done, seasonsDone, order) },
       needsNet: 'action',
     };
     if (error) {
@@ -257,12 +258,13 @@ export function useBulkEdit({ enabled, visible, paged, filterKey, statuses, fran
     });
   }
 
-  async function undo(done, seasonsDone) {
+  async function undo(done, seasonsDone, order) {
     // a mostani sorokból (a közben máshol tett módosítás ne tűnjön el a képernyőről); a már törölt kimarad
     const now = (items) => items.map((x) => ({ ...x, t: rowOf(x.t.id) })).filter((x) => x.t);
     const plan = now(done).map(({ t, before }) => ({ t, changes: before }));
     const [batch, seasons] = await Promise.all([saveBatch(plan), undoSeasons(now(seasonsDone))]);
-    const error = batch.error ?? seasons.find((s) => s?.error)?.error;
+    const orderError = await restoreOrder(order, batch.done.map(({ t }) => t.id)).catch((err) => err);
+    const error = batch.error ?? seasons.find((s) => s?.error)?.error ?? orderError;
     if (error) toast({ text: `Nem sikerült mindent visszavonni. ${error.message}` });
   }
 

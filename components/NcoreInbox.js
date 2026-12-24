@@ -138,9 +138,13 @@ export default function NcoreInbox({ inbox, folder, onOpenTitle, onSearch }) {
     setOpen(true);
   }
 
+  // a felvétel / mentés alatt bezárta a tálcát, vagy máshová lépett: a fókusz ott marad, ahol van
+  const movedOn = () => !panelRef.current || (document.activeElement && document.activeElement !== document.body);
+
   // döntés után a fókusz a következő (különben az előző) sor első gombjára, ha nincs több, a gombra
   function decided(index) {
     requestAnimationFrame(() => {
+      if (movedOn()) return;
       const rows = listRef.current?.querySelectorAll('.inbox-actions');
       const next = rows?.[Math.min(index, rows.length - 1)]?.querySelector('button, input');
       (next ?? buttonRef.current)?.focus();
@@ -151,6 +155,7 @@ export default function NcoreInbox({ inbox, folder, onOpenTitle, onSearch }) {
   // „Nem ez?” gombjára; ha a sor közben eltűnt (pl. a választott film már a listán van), a decided szerint
   function focusRow(key, sel, index) {
     requestAnimationFrame(() => {
+      if (movedOn()) return;
       const row = [...(listRef.current?.querySelectorAll('.inbox-item') ?? [])].find((li) => li.dataset.key === key);
       const target = row?.querySelector(sel);
       if (target) target.focus();
@@ -173,7 +178,7 @@ export default function NcoreInbox({ inbox, folder, onOpenTitle, onSearch }) {
         }}
         onPick={async (c) => {
           const key = await repoint(c);
-          setPicking(null);
+          setPicking((p) => (p === e.key ? null : p)); // közben másik sor választóját nyithatta ki
           focusRow(key, '.inbox-actions button', index);
         }}
       />

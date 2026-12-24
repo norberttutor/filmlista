@@ -27,7 +27,7 @@ const TMDB_IMAGE_RE = /^\/t\/p\/([^/]+)(\/.+)$/;
 
 const STATIC_RE = /\/_next\/static\/[^"'\s)\\]+/g;
 
-// a lap HTML-jében hivatkozott programfájlok
+// a lap HTML-jében hivatkozott programfájlok; → megvan-e mind
 async function cacheStaticFrom(html) {
   const urls = [...new Set(html.match(STATIC_RE) ?? [])];
   const cache = await caches.open(STATIC);
@@ -42,6 +42,8 @@ async function cacheStaticFrom(html) {
       }
     })
   );
+  // a tárolóból nézve: az itt elbukott fájl közben más úton (a lap újratöltésével) is megjöhetett
+  return (await Promise.all(urls.map((u) => cache.match(u)))).every(Boolean);
 }
 
 self.addEventListener('install', (event) => {
@@ -218,7 +220,8 @@ async function syncOnce() {
   }
 }
 
-async function navigate(request) {
+async function navigate(event) {
+  const { request } = event;
   const cache = await caches.open(SHELL);
   const network = fetch(request).then(async (res) => {
     if (res.ok && res.type === 'basic') {
@@ -236,7 +239,19 @@ async function navigate(request) {
     // nincs net: a tárolt lap
   }
   const cached = await cache.match('/');
-  if (cached) return cached;
+  if (cached) {
+    // a késve megérkező lap is a tárolóba kerül, de nem az töltődött be: a programfájljait itt kell mellé tenni,
+    // különben (új kiadás után) net nélkül nem indulna el. Ha nem jön le mind (elment a net), a mostani lap marad
+    const current = cached.clone();
+    event.waitUntil(
+      network
+        .then(async (res) => {
+          if (res.ok && !(await cacheStaticFrom(await res.text()))) await cache.put('/', current);
+        })
+        .catch(() => {})
+    );
+    return cached;
+  }
   return network; // nincs tárolt lap: a böngésző saját hibaoldala
 }
 
@@ -319,7 +334,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
-    if (url.pathname === '/') respond(event, () => navigate(request));
+    if (url.pathname === '/') respond(event, () => navigate(event));
     return;
   }
   if (url.pathname.startsWith('/_next/static/')) {

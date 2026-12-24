@@ -52,6 +52,9 @@ export default function Home() {
     };
     const resolve = ({ data, error }) => {
       if (data.session) return setSession(data.session);
+      // a munkamenet megszűnt (pl. egy másik eszközről kiléptették): a tárolt lista se maradjon – a SIGNED_OUT a lenti
+      // feliratkozás előtt is lefuthatott. Net nélkül / szerverhibánál a tárolt munkamenet megvan, a lista is marad.
+      if (!storedSession(supabase.auth.storageKey)) clearSnapshots();
       const offline = !navigator.onLine || error?.name === 'AuthRetryableFetchError';
       setSession(offline ? storedOffline() : null);
     };

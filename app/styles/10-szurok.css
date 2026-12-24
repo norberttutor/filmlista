@@ -1038,6 +1038,5 @@ body:has(.filters[data-stuck]):not(:has(.filters [aria-expanded='true'])) .title
 
 .state {
   padding: 2rem var(--gutter);
-  color: var(--muted);
   max-width: 40rem;
 }

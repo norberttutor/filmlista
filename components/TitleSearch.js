@@ -6,6 +6,7 @@ import { addTitle, titleKey } from '@/lib/titles';
 import Discover from '@/components/Discover';
 import OnList from '@/components/OnList';
 import { flyToList } from '@/lib/flyPoster';
+import { useLateError } from '@/lib/useSaveError';
 
 const THUMB_BASE = 'https://image.tmdb.org/t/p/w154';
 const FACE_BASE = 'https://image.tmdb.org/t/p/w185';
@@ -24,6 +25,7 @@ export default function TitleSearch({ existingKeys, recommendSeeds, onAdded, onP
   const [found, setFound] = useState(NOTHING);
   // találatonként: { busy } mentés közben, { error } ha nem sikerült
   const [rowState, setRowState] = useState({});
+  const lateError = useLateError(); // a felvétel hibája, ha a panelt közben bezártad, vagy a találat eltűnt
   // megnyitáskor a mezőé a fókusz, de görgetés nélkül: a megnyitó (Watchlist openAdd) simán a lap tetejére görget,
   // az autoFocus görgetése ezt félbeszakította – telefonon a lap a mező szélénél megállt (T1)
   const inputRef = useRef(null);
@@ -64,6 +66,9 @@ export default function TitleSearch({ existingKeys, recommendSeeds, onAdded, onP
       if (result.poster_path) flyToList(img ?? from, THUMB_BASE + result.poster_path);
     } catch (err) {
       setRowState((s) => ({ ...s, [key]: { error: err.message } }));
+      // a felvétel alatt új keresést írva a találat sora, és vele a hibája eltűnik (vagy mindjárt eltűnik)
+      const gone = from?.isConnected === false || inputRef.current?.value.trim() !== q;
+      lateError(`${result.title}: ${err.message}`, gone);
     }
   }
 

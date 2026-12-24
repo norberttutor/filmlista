@@ -10,6 +10,7 @@ import { useSlidingThumb } from '@/lib/useSlidingThumb';
 import { FranchiseActions, FranchiseLogoPicker } from '@/components/FranchiseActions';
 import DialogClose from '@/components/DialogClose';
 import { useHoldEscape } from '@/lib/useHoldEscape';
+import { useLateError, useSaveError } from '@/lib/useSaveError';
 import { article } from '@/lib/franchiseSuggest';
 
 const IMG = 'https://image.tmdb.org/t/p/';
@@ -254,14 +255,20 @@ export function CollectionDialog({
   const dialogRef = useRef(null);
   const headingRef = useRef(null);
   const [state, setState] = useState({}); // tmdb_id → { busy } | { error }
-  const [error, setError] = useState('');
-  const [searching, setSearching] = useState(false); // a „+ TMDB-gyűjtemény” kereső nyitva
   const [tab, setTab] = useState('collection');
+  // a „Gyűjtemény” fül hibái (a részeké a résznél látszik): a másik fülről bezárva – vagy ha az ablak a kérés alatt
+  // mégis bezárult (Android: a második vissza-gesztus) – sávban. Az error szakasza net nélkül sem látszik
+  const [error, setError] = useSaveError(franchise.name, tab === 'collection' && !readOnly);
+  const lateError = useLateError(tab === 'collection');
+  const [searching, setSearching] = useState(false); // a „+ TMDB-gyűjtemény” kereső nyitva
   const [ordering, setOrdering] = useState(false); // a nézési sorrend szerkesztése folyik ('saving': a „Kész” mentése)
-  const [sharing, setSharing] = useState(false); // a megosztás visszavonásának megerősítése / kérése
+  const [sharing, setSharing] = useState(false); // a megosztás visszavonásának megerősítése ('saving': a link kérése fut)
   const [edit, setEdit] = useState(null); // { mode: 'rename' | 'delete', name, error, busy } – terv-3 57
+  const [savingManual, setSavingManual] = useState(false);
+  const busyAny = Object.values(state).some((s) => s.busy);
+  const working = busyAny || savingManual || sharing === 'saving'; // felvétel / mentés alatt az ablak nem zárható
   // a sorrend / a fejléc mentése közben a második Esc sem zárja (K2.4)
-  useHoldEscape(ordering === 'saving' || !!edit?.busy);
+  useHoldEscape(working || ordering === 'saving' || !!edit?.busy);
   const tabRefs = useRef({});
   const tabsThumb = useSlidingThumb(); // csúszó kijelölő a füleken (terv-3 100)
   const uniqueParts = (keep) => [
@@ -288,6 +295,7 @@ export function CollectionDialog({
       setState((s) => ({ ...s, [p.tmdb_id]: {} }));
     } catch (err) {
       setState((s) => ({ ...s, [p.tmdb_id]: { error: err.message } }));
+      lateError(`${p.title}: ${err.message}`);
     }
   }
 
@@ -299,6 +307,7 @@ export function CollectionDialog({
       setState((s) => ({ ...s, [p.tmdb_id]: {} }));
     } catch (err) {
       setState((s) => ({ ...s, [p.tmdb_id]: { error: err.message } }));
+      lateError(`${p.title}: ${err.message}`);
     }
   }
 
@@ -311,7 +320,6 @@ export function CollectionDialog({
 
   // hozzárendelés / eltávolítás: mentés közben a többi gomb tiltva – két gyors kattintásnál a második
   // a még régi listából számolna, és felülírná az elsőt (kódaudit #36)
-  const [savingManual, setSavingManual] = useState(false);
   async function changeManual(ids) {
     setError('');
     setSavingManual(true);
@@ -323,14 +331,13 @@ export function CollectionDialog({
     setSavingManual(false);
   }
 
-  const busyAny = Object.values(state).some((s) => s.busy);
   // asztalon kikattintásra bezárul – felvétel közben, a nézési sorrend szerkesztése közben és a
   // megosztás visszavonásának megerősítésekor nem.
   // A nyitott TMDB-gyűjtemény-kereső nem tartja nyitva (Norbi kérése, 2026-10-07: a beírt keresés
   // elvesztése nem baj). onOutsideClose: a Franchise-ok ablakból nyitva az is bezárul
   // A „Bezárás” gomb ugyanígy, de csak ezt az ablakot zárja.
   // a nyitott logóválasztó nem tartja nyitva (nincs benne bevitel – a kattintás azonnal ment)
-  const canClose = () => !busyAny && !ordering && !sharing && (!edit || edit.mode === 'logo');
+  const canClose = () => !working && !ordering && !sharing && (!edit || edit.mode === 'logo');
   // ha a rejtett „Nézési sorrend” fülön maradt szerkesztés / megerősítés tartja nyitva, az a fül jön elő (B12) –
   // különben az ablak ok nélkül billegne
   const onBlocked = () => {
@@ -397,7 +404,8 @@ export function CollectionDialog({
       // az Esc-et ezeknél a lenti keydown kezeli)
       onCancel={(e) => {
         if (e.target !== e.currentTarget) return;
-        if (ordering) {
+        if (working) e.preventDefault();
+        else if (ordering) {
           e.preventDefault();
           if (ordering !== 'saving') setOrdering(false);
         } else if (edit) {
@@ -538,6 +546,7 @@ export function CollectionDialog({
           onOrderChanged={onOrderChanged}
           onUpdated={onUpdated}
           onShareBusyChange={setSharing}
+          active={tab === 'order'}
           readOnly={readOnly}
         />
       </div>

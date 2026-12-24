@@ -1,10 +1,9 @@
 import { checkAuth } from '@/lib/server/auth';
 import { cached, tmdbFetch, tmdbErrorResponse, cachedResponse, DAY_S } from '@/lib/server/tmdb';
-import { loadCollection } from '@/lib/server/collections';
+import { MAX_COLLECTIONS, loadCollections } from '@/lib/server/collections';
 
 const DAY = 24 * 60 * 60 * 1000;
-const MAX_MOVIES = 60; // ennyi filmnél nézzük meg, melyik TMDB-gyűjteménybe tartozik
-const MAX_COLLECTIONS = 15;
+const MAX_MOVIES = 150; // ennyi filmnél nézzük meg, melyik TMDB-gyűjteménybe tartozik
 
 const ids = (value) =>
   (value ?? '')
@@ -51,8 +50,9 @@ export async function GET(request) {
       );
       found.push(...batch);
     }
-    const unique = [...new Set([...found.filter(Boolean), ...extra])].slice(0, MAX_COLLECTIONS);
-    const collections = (await Promise.all(unique.map((id) => loadCollection(id).catch(skip))))
+    // a kézzel hozzárendeltek elöl: a felső határnál se maradjanak ki
+    const unique = [...new Set([...extra, ...found.filter(Boolean)])].slice(0, MAX_COLLECTIONS);
+    const collections = (await loadCollections(unique, skip))
       .filter((c) => c && c.parts.length > 0)
       .sort((a, b) => (a.parts[0].release_date || '9999').localeCompare(b.parts[0].release_date || '9999'));
     return failed ? Response.json({ collections }) : cachedResponse({ collections }, DAY_S);

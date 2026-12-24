@@ -16,7 +16,8 @@ const RECENT_DAYS = 30; // ennél régebben megjelent „új” filmről nem sz�
 //   (tmdb_id 0) is hagy;
 // - utána az új film → person_new értesítés, ha van megjelenési dátuma (Norbi döntése: csak a
 //   dátummal bejelentett), az nem régebbi 30 napnál, nincs a listán és nincs elrejtve („Nem érdekel”);
-//   személyenként egyszer (egyedi kulcs).
+//   személyenként egyszer (egyedi kulcs). A dátum nélküli film nem ismert (a korábban annak jegyzett sem marad az):
+//   akkor lesz új, amikor dátumot kap (különben arról soha nem szólna).
 // Ha a TMDB most nem érhető el, a személyt nem jelöli ellenőrzöttnek (legközelebb újra).
 // Válasz: { notified: az új értesítések száma, remaining: maradt-e esedékes személy }
 export async function POST(request) {
@@ -66,8 +67,12 @@ export async function POST(request) {
   const newCredits = []; // followed_person_credits sorok
   const candidates = []; // { person, film }
   const checked = [];
+  const undated = []; // { person, ids }: ismertnek jegyzett, de most dátum nélküli filmek
   for (const p of batch) {
-    const loaded = await loadPerson(p.person_id, p.role).catch(() => null);
+    const loaded = await loadPerson(p.person_id, p.role).catch((err) => {
+      console.error(err);
+      return null;
+    });
     if (!loaded) continue; // a TMDB most nem érhető el: legközelebb újra
     const seen = known.get(keyOf(p));
     // csak az első ellenőrzés csendes (megjegyez): amíg a személynek egy ismert sora sincs. Minden ellenőrzés hagy egy
@@ -78,10 +83,12 @@ export async function POST(request) {
     if (!seen?.has(0)) newCredits.push({ person_id: p.person_id, role: p.role, tmdb_id: 0 });
     const films = loaded.credits.filter((c) => c.media_type === 'movie' && c.lead && !c.minor_genre);
     for (const film of films) {
-      if (seen?.has(film.tmdb_id)) continue;
+      if (!film.release_date || seen?.has(film.tmdb_id)) continue;
       newCredits.push({ person_id: p.person_id, role: p.role, tmdb_id: film.tmdb_id });
-      if (!silent && film.release_date && film.release_date >= recent) candidates.push({ person: p, film });
+      if (!silent && film.release_date >= recent) candidates.push({ person: p, film });
     }
+    const ids = films.filter((f) => !f.release_date && seen?.has(f.tmdb_id)).map((f) => f.tmdb_id);
+    if (ids.length) undated.push({ person: p, ids });
     checked.push(p);
   }
 
@@ -141,6 +148,17 @@ export async function POST(request) {
       console.error(creditsError);
       return Response.json({ error: 'Nem sikerült menteni az ismert filmeket.' }, { status: 500 });
     }
+  }
+
+  // (a jelzősor után; ha elbukik, a következő ellenőrzés újra próbálja)
+  for (const { person, ids } of undated) {
+    const { error: undatedError } = await db
+      .from('followed_person_credits')
+      .delete()
+      .eq('person_id', person.person_id)
+      .eq('role', person.role)
+      .in('tmdb_id', ids);
+    if (undatedError) console.error(undatedError);
   }
 
   const now = new Date().toISOString();

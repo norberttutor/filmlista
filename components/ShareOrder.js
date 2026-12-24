@@ -2,13 +2,15 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createShare, loadShare, revokeShare, shareUrl } from '@/lib/shares';
+import { useSaveError } from '@/lib/useSaveError';
 
 // „Megosztás” a nézési sorrend sávjában (terv-3 41): a gomb alatt kinyíló panel – link nélkül
 // „Link létrehozása”, utána a link (kijelölhető mező), „Link másolása”, telefonon „Küldés…” (a
 // rendszer megosztója), „Megnyitás” (új lapon) és „Megosztás visszavonása” megerősítéssel. A link
 // csak olvasható: belépés nélkül, borítókkal, a megnézett állapot nélkül (app/sorrend/[token]).
-// onBusyChange: a megerősítés és a kérések alatt a gyűjtemény-ablak ne záródjon kikattintásra.
-export default function ShareOrder({ franchise, onBusyChange }) {
+// onBusyChange: a megerősítés (true) alatt a gyűjtemény-ablak ne záródjon kikattintásra, a kérések alatt ('saving')
+// Esc-re és a Vissza gombra sem. active: látszik-e a „Nézési sorrend” füle.
+export default function ShareOrder({ franchise, active, onBusyChange }) {
   const [token, setToken] = useState(undefined); // undefined: még tölt, null: nincs link
   const [loadError, setLoadError] = useState(false); // a betöltés nem sikerült (ilyenkor nem tudjuk, van-e link)
   const [attempt, setAttempt] = useState(0); // „Újrapróbálás”
@@ -16,7 +18,7 @@ export default function ShareOrder({ franchise, onBusyChange }) {
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useSaveError(franchise.name, active);
   const inputRef = useRef(null);
   const copiedTimer = useRef(null);
   const canShare = typeof navigator !== 'undefined' && !!navigator.share;
@@ -37,7 +39,7 @@ export default function ShareOrder({ franchise, onBusyChange }) {
   // layout-effektben: a jelzés még a következő kattintás előtt beáll (a sima effekt csak a
   // kirajzolás után futna – egy gyors kikattintás addig bezárná az ablakot); eltűnéskor elengedi
   useLayoutEffect(() => {
-    onBusyChange?.(busy || confirming);
+    onBusyChange?.(busy ? 'saving' : confirming);
   }, [busy, confirming, onBusyChange]);
   useEffect(() => () => onBusyChange?.(false), [onBusyChange]);
 
@@ -90,6 +92,7 @@ export default function ShareOrder({ franchise, onBusyChange }) {
         aria-controls="wo-share-panel"
         data-shared={token ? '' : undefined}
         onClick={() => {
+          if (busy) return; // a kérés alatt nyitva marad: a hibája itt látszik
           setOpen((o) => !o);
           setConfirming(false);
           setError('');

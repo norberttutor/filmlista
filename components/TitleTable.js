@@ -20,6 +20,7 @@ import ReleaseBadge from '@/components/ReleaseBadge';
 import { hasSeasons, SeasonCell, SeasonDownloads } from '@/components/Seasons';
 import { useDrain, useStrike } from '@/lib/useStrike';
 import { saveRow } from '@/lib/rowSaves';
+import { useSaveError } from '@/lib/useSaveError';
 import { Hl, useSearchHighlight } from '@/components/Highlight';
 import { usePrefetchOnHover } from '@/lib/prefetch';
 import Reflow from '@/components/Reflow';
@@ -149,7 +150,7 @@ function TitleRow({
   picked, // a sor kijelölt
 }) {
   const [saveState, setSaveState] = useState(''); // '' | 'saving' | 'saved'
-  const [error, setError] = useState('');
+  const [error, setError] = useSaveError(t.title);
   const savedTimer = useRef(null);
   const link = externalLink(t);
   // a borító hangulatszíne: a sor mindig halványan felveszi (terv-3 59, „B” – oldalanként 10 sor, így

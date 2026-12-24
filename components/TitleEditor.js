@@ -40,6 +40,7 @@ import { pushDialogPage, popDialogPage } from '@/lib/backClose';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useTheme } from '@/lib/theme';
 import { useOnline } from '@/lib/offline';
+import { useSaveError } from '@/lib/useSaveError';
 import { radioKeys } from '@/lib/radioKeys';
 import { galleryList, GalleryStrip, BackdropPager, GalleryLightbox } from '@/components/TitleGallery';
 import DialogClose from '@/components/DialogClose';
@@ -420,6 +421,8 @@ function TitlePage({
   existingKeys,
   onAdded,
   onChanged,
+  orderOf, // a nézési sorrend visszaállítása franchise-váltás visszavonásakor (useListChanges.js)
+  restoreOrder,
   onDelete,
   readOnly, // net nélkül (terv-3 44): csak nézni lehet
 }) {
@@ -447,7 +450,7 @@ function TitlePage({
   const copyTitle = useCopyTitle(t.title, titleRef); // a cím végén a másolás-gomb (terv-3 146)
 
   const [busy, setBusy] = useState(false); // előnézet: a felvétel alatt
-  const [error, setError] = useState('');
+  const [error, setError] = useSaveError(t.title, active);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const seasonal = hasSeasons(t);
   // Mama-csoport csak franchise nélküli filmnél (terv-3 58) – a franchise átállításakor azonnal; a már
@@ -620,10 +623,12 @@ function TitlePage({
     setFlash({ field, id });
     flashTimer.current = setTimeout(() => setFlash(null), 2100);
     clearTimeout(undoTimer.current);
-    if (undo) setUndos((u) => [...u, { id, field, label, before }]);
+    const order = 'franchise_id' in changes ? orderOf([t.franchise_id]) : [];
+    if (undo) setUndos((u) => [...u, { id, field, label, before, order }]);
     undoTimer.current = setTimeout(() => setUndos([]), 10000);
     try {
       await saveRow(t, apply, () => updateTitle(t.id, changes), onChanged);
+      return true;
     } catch (err) {
       setError(err.message);
       setFlash((f) => (f?.id === id ? null : f));
@@ -655,11 +660,12 @@ function TitlePage({
   }
 
   // a legutóbbi módosítás visszavonása (a következő Visszavonás az előzőt)
-  function undoLast() {
+  async function undoLast() {
     const last = undos[undos.length - 1];
     if (!last) return;
     setUndos((u) => u.slice(0, -1));
-    save(last.field, last.before, null, false);
+    if (!(await save(last.field, last.before, null, false))) return;
+    await restoreOrder(last.order, [t.id]).catch((err) => setError(err.message));
   }
 
   function changeStatus(code) {

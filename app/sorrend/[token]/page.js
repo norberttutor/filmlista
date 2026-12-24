@@ -18,6 +18,15 @@ import ShareAmbient from '@/components/ShareAmbient';
 const IMG = 'https://image.tmdb.org/t/p/';
 const FRANCHISE_ID = 1; // a shared_watch_order csak egy franchise címeit adja: helyi azonosító
 
+// a böngésző címsorának színe: a lap a rendszer világos / sötét beállítását követi, a közös layout csak a sötétet
+// adja (--bg-top; ugyanezek a színek: lib/theme.js)
+export const viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fcf9f4' },
+    { media: '(prefers-color-scheme: dark)', color: '#1a222d' },
+  ],
+};
+
 const loadShared = cache(async (token) => {
   await connection();
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_KEY, {

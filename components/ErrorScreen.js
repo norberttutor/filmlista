@@ -20,7 +20,7 @@ export default function ErrorScreen({ error, retry, className }) {
           Az oldal egy része nem töltődött be. Próbáld újra; ha nem segít, töltsd újra az oldalt.
         </p>
         <div className="error-actions">
-          <button type="button" onClick={() => retry()}>
+          <button type="button" className="ghost" onClick={() => retry()}>
             Újrapróbálás
           </button>
           <button type="button" className="ghost" onClick={() => window.location.reload()}>

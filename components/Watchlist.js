@@ -32,7 +32,7 @@ import PeopleDialog from '@/components/PeopleDialog';
 import ToplistsDialog from '@/components/ToplistsDialog';
 import Toaster from '@/components/Toaster';
 import EmptyState from '@/components/EmptyState';
-import { loadNotifications, shownNotifications } from '@/lib/notifications';
+import { shownNotifications } from '@/lib/notifications';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { canMorph, MORPH_NAME, trackTransition } from '@/lib/viewTransition';
 import { scrollBehavior } from '@/lib/motion';
@@ -219,10 +219,7 @@ export default function Watchlist({ session }) {
     onAdded: handleAdded,
     onUpdated: onUpdatedQuiet,
     // a harang friss listája (a „Letöltve” bejegyzések után)
-    reloadNotifications: () =>
-      loadNotifications({ collect: false })
-        .then((ns) => notes.setNotifications(notes.fresh(ns)))
-        .catch((err) => console.warn(err.message)),
+    reloadNotifications: notes.reload,
   });
 
   // tömeges szerkesztés (terv-3 145, Norbi döntése): csak az asztali listanézetben, írható listán
@@ -236,6 +233,8 @@ export default function Watchlist({ session }) {
     rowOf: (id) => data.titlesRef.current.find((t) => t.id === id),
     show: onUpdatedQuiet,
     requestDelete,
+    orderOf: changes.orderOf,
+    restoreOrder: changes.restoreOrder,
   });
 
   useLiveTitles(!loading && !readOnly && !failed, userId, {
@@ -371,7 +370,8 @@ export default function Watchlist({ session }) {
           {/* világos / sötét téma (terv-3 50, Norbi kérése: a ⋮ menü mellett) */}
           <ThemeToggle />
           {/* a ritkábban használt műveletek a ⋮ menüben (mint a Chrome-ban); az importok a Beállítások Adatok
-              szakaszából nyílnak (a tömeges import csak asztali nézetben) */}
+              szakaszából nyílnak (a tömeges import csak asztali nézetben – de az ablaka keskenyebben is a lapon van:
+              nyitva, a beírt címekkel, ne tűnjön el, ha a böngésző közben 1400 px alá szűkül) */}
           {!loading && !loadError && (
             <>
               <MoreMenu items={moreItems} />
@@ -381,13 +381,7 @@ export default function Watchlist({ session }) {
                 onApplied={changes.applyRatingsLocally}
                 onAdded={handleAdded}
               />
-              {isDesktop && (
-                <BulkImport
-                  ref={bulkImportRef}
-                  existingKeys={existingKeys}
-                  onAdded={handleAdded}
-                />
-              )}
+              <BulkImport ref={bulkImportRef} existingKeys={existingKeys} onAdded={handleAdded} />
             </>
           )}
         </div>
@@ -647,10 +641,7 @@ export default function Watchlist({ session }) {
             userId: session.user.id,
             listFilters: f,
             // a harang listája újra (az Értesítések szakasz be- / kikapcsolása után – terv-3 158.9)
-            reloadNotifications: () =>
-              loadNotifications({ collect: false })
-                .then((ns) => notes.setNotifications(notes.fresh(ns)))
-                .catch((err) => console.warn(err.message)),
+            reloadNotifications: notes.reload,
             onRestored: data.reloadAfterRestore,
             errorInfo,
             openAfter: (name) => (afterSettings.current = name),
@@ -698,6 +689,8 @@ export default function Watchlist({ session }) {
           existingKeys={existingKeys}
           onAdded={handleAdded}
           onChanged={changes.replaceTitle}
+          orderOf={changes.orderOf}
+          restoreOrder={changes.restoreOrder}
           onDelete={requestDelete}
           readOnly={readOnly}
           morphTo={editorFrom.current}

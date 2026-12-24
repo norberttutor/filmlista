@@ -603,6 +603,11 @@
   font-weight: 650;
 }
 
+/* a kis „Mégse” mellett: a keret nélküli piros gomb ugyanakkora, mint a keretes szomszédja */
+.ghost.mini + .danger.mini {
+  padding: calc(0.25rem + 1px) calc(0.6rem + 1px);
+}
+
 .danger:hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--danger) 82%, white);
 }
