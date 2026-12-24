@@ -90,11 +90,15 @@ export default function Home() {
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
-    supabase
-      .from('list_viewers')
-      .select('owner_id')
-      .eq('viewer_id', userId)
-      .maybeSingle()
+    // csak élő belépéssel kérdezi: lejárt, épp meg nem újítható tokennel a kérés névtelenül menne, és hiba nélkül
+    // „nem néző” lenne a válasz
+    supabase.auth
+      .getSession()
+      .then(({ data: { session: live }, error }) =>
+        live
+          ? supabase.from('list_viewers').select('owner_id').eq('viewer_id', userId).maybeSingle()
+          : { data: null, error: error ?? new Error('Nincs élő belépés.') }
+      )
       .then(({ data, error }) => {
         if (error) reportError(error);
         else rememberViewer(userId, data);

@@ -110,6 +110,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   ellenőrzéskor is léptetik), a hiányzókat a háttérben (`fillOverviews`) – a sorban ezért
   átmenetileg nincs `overview` kulcs. Háttérfrissítés csak esedékes címnél (`lib/refreshDue.js`). Csendes újratöltés
   (`reloadKey`; szűrők / lapozás / adatlap marad): visszatéréskor, lehúzásra, élő szinkron újrakapcsolódásakor.
+  Lejárt, épp meg nem újítható belépésnél a Supabase-kliens szó nélkül névtelenül kérdez, és hiba nélkül 0 sort kap:
+  ezért az üres `statuses` hibának számít (`useListData`), a `list_viewers`-t pedig csak élő munkamenettel kérdezi
+  (`app/page.js`). **Új, a helyben tárolt vagy megjegyzett adatot felülíró lekérdezésnél is gondolj erre.**
 - **Offline / csak olvasható**: induláskor a helyben tárolt lista (`stale`), a friss a háttérben; a változás 1,5 mp
   után helyben is mentődik. `readOnly` (tárolt lista vagy nincs net): az írási menüpontok kimaradnak (`ONLINE_ONLY`; a Beállításokban tiltva),
   az adatlap mezői tiltva (`Lock`). **Új írási gombnál a `readOnly`-t is kezeld** (a „Visszavonás” is). A fejléc „Cím

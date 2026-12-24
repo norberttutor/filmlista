@@ -136,7 +136,13 @@ export function useListData(userId, notes) {
       if (cancelled) return;
       loadRunning.current = false;
 
-      const error = titlesRes.error || statusesRes.error || franchisesRes.error;
+      // lejárt, épp meg nem újítható belépésnél a kérések névtelenül mennek, és hiba nélkül 0 sort adnak; belépve
+      // az állapotok listája soha nem üres – enélkül az üres válasz a látott és a helyben tárolt listát is felülírná
+      const error =
+        titlesRes.error ||
+        statusesRes.error ||
+        franchisesRes.error ||
+        (statusesRes.data.length === 0 && new Error('A lista belépés nélkül töltődött.'));
       if (error) {
         reportError(error);
         setFailed(true);
