@@ -102,6 +102,7 @@ export default function FranchiseCollection({ franchise, franchiseNames, titles,
   useEffect(() => {
     if (!movies && !extra) {
       setCollections([]);
+      setLoadFailed(false);
       return;
     }
     const controller = new AbortController();

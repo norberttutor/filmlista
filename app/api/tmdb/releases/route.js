@@ -1,11 +1,10 @@
 import { checkAuth, supabaseAsUser } from '@/lib/server/auth';
-import { writeChecked } from '@/lib/server/titleWrites';
-import { tmdbFetch, pickReleaseDates } from '@/lib/server/tmdb';
+import { refreshTitles } from '@/lib/server/titleWrites';
+import { pickReleaseDates, tmdbOrNull } from '@/lib/server/tmdb';
 import { budapestToday, releaseDue } from '@/lib/refreshDue';
 import { afterId, fetchAll } from '@/lib/fetchAll';
 
 const BATCH = 40; // egy kérésben legfeljebb ennyi film (a szerverfüggvény időkorlátja miatt)
-const PARALLEL = 8;
 // melyik filmet kell (újra) megnézni: lib/refreshDue.js releaseDue() (a böngésző is azzal dönti el,
 // hív-e egyáltalán)
 
@@ -36,36 +35,10 @@ export async function POST(request) {
   const todo = movies.filter((t) => releaseDue(t, today));
   const batch = todo.slice(0, BATCH);
 
-  const rows = []; // a lekért mezők, címenként
-  let failed = false; // pl. a TMDB nem elérhető: most nem próbálkozunk tovább
-  for (let i = 0; i < batch.length && !failed; i += PARALLEL) {
-    await Promise.all(
-      batch.slice(i, i + PARALLEL).map(async (t) => {
-        try {
-          let dates = { theatrical_release: null, digital_release: null };
-          try {
-            const data = await tmdbFetch(`/movie/${t.tmdb_id}/release_dates`);
-            dates = pickReleaseDates(data.results);
-          } catch (err) {
-            if (err.status !== 404) throw err; // a TMDB-n már nincs meg: nincs dátum
-          }
-          rows.push({ id: t.id, ...dates, release_checked_at: new Date().toISOString() });
-        } catch (err) {
-          console.error(err);
-          failed = true;
-        }
-      })
-    );
-  }
-
-  // az adag egyben íródik (TMDB-hibánál az addig lekértek is)
-  let updated = [];
-  try {
-    updated = await writeChecked(db, rows);
-  } catch (err) {
-    console.error(err);
-    failed = true;
-  }
+  const { updated, failed } = await refreshTitles(db, batch, async (t) => {
+    const data = await tmdbOrNull(`/movie/${t.tmdb_id}/release_dates`);
+    return { ...pickReleaseDates(data?.results), release_checked_at: new Date().toISOString() };
+  });
 
   return Response.json({ updated, remaining: failed ? 0 : todo.length - batch.length });
 }

@@ -1,11 +1,10 @@
 import { checkAuth, supabaseAsUser } from '@/lib/server/auth';
-import { writeChecked } from '@/lib/server/titleWrites';
-import { tmdbFetch } from '@/lib/server/tmdb';
+import { refreshTitles } from '@/lib/server/titleWrites';
+import { tmdbOrNull } from '@/lib/server/tmdb';
 import { providerIds } from '@/lib/providers';
 import { PROVIDERS_REFRESH_DAYS, PROVIDERS_REFRESH_DONE_DAYS } from '@/lib/refreshDue';
 
 const BATCH = 40; // egy kérésben legfeljebb ennyi cím (a szerverfüggvény időkorlátja miatt)
-const PARALLEL = 8;
 const DAY_MS = 864e5;
 
 // POST /api/tmdb/watch-providers
@@ -42,36 +41,10 @@ export async function POST(request) {
     return Response.json({ error: 'Nem sikerült lekérdezni a címeket.' }, { status: 500 });
   }
 
-  const rows = []; // a lekért mezők, címenként
-  let failed = false; // pl. a TMDB nem elérhető: most nem próbálkozunk tovább
-  for (let i = 0; i < batch.length && !failed; i += PARALLEL) {
-    await Promise.all(
-      batch.slice(i, i + PARALLEL).map(async (t) => {
-        try {
-          let ids = [];
-          try {
-            const data = await tmdbFetch(`/${t.media_type}/${t.tmdb_id}/watch/providers`);
-            ids = providerIds(data.results);
-          } catch (err) {
-            if (err.status !== 404) throw err; // a TMDB-n már nincs meg: sehol nem nézhető
-          }
-          rows.push({ id: t.id, watch_providers: ids, providers_checked_at: new Date().toISOString() });
-        } catch (err) {
-          console.error(err);
-          failed = true;
-        }
-      })
-    );
-  }
-
-  // az adag egyben íródik (TMDB-hibánál az addig lekértek is)
-  let updated = [];
-  try {
-    updated = await writeChecked(db, rows);
-  } catch (err) {
-    console.error(err);
-    failed = true;
-  }
+  const { updated, failed } = await refreshTitles(db, batch, async (t) => {
+    const data = await tmdbOrNull(`/${t.media_type}/${t.tmdb_id}/watch/providers`);
+    return { watch_providers: providerIds(data?.results), providers_checked_at: new Date().toISOString() };
+  });
 
   const { count } = await todo(db.from('titles').select('id', { count: 'exact', head: true }));
   return Response.json({ updated, remaining: failed ? 0 : (count ?? 0) });

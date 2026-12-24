@@ -60,12 +60,22 @@ export default function PeopleDialog({ titles, userId, onClose, onPreview, onPer
     headingRef.current?.focus();
   }, []);
 
-  // a személyek filmjei 3-asával (a már betöltöttek és a hibásak kimaradnak). A betöltés alattiak is sorra
-  // kerülnek (B3): az előző kör takarítása leállította őket – a details itt még a takarítás előtti
-  const people = [...followed.values()];
-  const peopleKey = people.map((p) => followKey(p.person_id, p.role)).join(',');
+  // a követés megszüntetése után is nyitva marad az idővonal (a „Követem” visszakapcsolható)
+  const openPerson = open ? followed.get(open) : null;
+  const [kept, setKept] = useState(null);
   useEffect(() => {
-    const queue = people.filter((p) => {
+    if (openPerson) setKept(openPerson);
+  }, [openPerson]);
+  const timelinePerson = openPerson ?? (open ? kept : null);
+
+  // a személyek filmjei 3-asával (a már betöltöttek és a hibásak kimaradnak). A betöltés alattiak is sorra
+  // kerülnek (B3): az előző kör takarítása leállította őket – a details itt még a takarítás előtti. A nyitott
+  // idővonal személyéé akkor is, ha közben már nem követett (különben örökké „Betöltés…” maradna)
+  const people = [...followed.values()];
+  const wanted = openPerson || !timelinePerson ? people : [...people, timelinePerson];
+  const peopleKey = wanted.map((p) => followKey(p.person_id, p.role)).join(',');
+  useEffect(() => {
+    const queue = wanted.filter((p) => {
       const d = details.get(followKey(p.person_id, p.role));
       return !d || d.status === 'loading';
     });
@@ -107,7 +117,6 @@ export default function PeopleDialog({ titles, userId, onClose, onPreview, onPer
   // keresésnél, ha a választott fülön nincs találat, de a másikon van, az látszik
   const other = tab === 'actor' ? 'director' : 'actor';
   const activeTab = q && groups[tab].length === 0 && groups[other].length > 0 ? other : tab;
-  const openPerson = open ? followed.get(open) : null;
 
   function openTimeline(key) {
     scrollTop.current = dialogRef.current.scrollTop;
@@ -146,13 +155,6 @@ export default function PeopleDialog({ titles, userId, onClose, onPreview, onPer
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   });
-
-  // a követés megszüntetése után is nyitva marad az idővonal (a „Követem” visszakapcsolható)
-  const [kept, setKept] = useState(null);
-  useEffect(() => {
-    if (openPerson) setKept(openPerson);
-  }, [openPerson]);
-  const timelinePerson = openPerson ?? (open ? kept : null);
 
   function tile(p) {
     const key = followKey(p.person_id, p.role);

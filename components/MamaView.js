@@ -16,6 +16,7 @@ import { bump, flyPoster } from '@/lib/flyPoster';
 
 const POSTER = 'https://image.tmdb.org/t/p/w185';
 const PAGE = 5; // a „Filmek” fülön ennyi film látszik egyszerre, utána „További filmek” (+5; Norbi kérése, M1)
+const RETRY_MS = 30_000; // sikertelen betöltés után ennyi időnként újrapróbálja (mint a fő lista – useListData.js)
 
 // a szűrő (Norbi kérése, 2026-10-07): alapból a még eldöntendők, külön az „Érdekel”-re jelöltek
 const TABS = [
@@ -80,6 +81,8 @@ function mamaMark(id, choice) {
 export default function MamaView() {
   const [list, setList] = useState(null); // null: tölt
   const [loadError, setLoadError] = useState('');
+  const [failed, setFailed] = useState(false); // az utolsó betöltés (a csendes is) nem sikerült
+  const loadRunning = useRef(false);
   const [tab, setTab] = useState('open');
   const tabsThumb = useSlidingThumb(); // csúszó kijelölő a füleken (terv-3 100)
   const [kept, setKept] = useState(() => new Set());
@@ -106,17 +109,21 @@ export default function MamaView() {
     setShown(PAGE);
   }
 
-  // silent: csendes újratöltés (visszatéréskor) – hibánál a meglévő lista marad, hibasáv nélkül
+  // silent: csendes újratöltés (visszatéréskor, hiba utáni újrapróbáláskor) – hibánál minden marad, ahogy van
   async function load(silent = false) {
     if (!silent) setLoadError('');
     const busyAtStart = markQueues.size > 0;
     const doneAtStart = marksDone;
+    loadRunning.current = true;
     const { data, error } = await supabase.rpc('mama_list');
+    loadRunning.current = false;
+    setFailed(Boolean(error));
     if (error) {
       reportError(error);
       if (!silent) setLoadError('Nem sikerült betölteni a filmeket. Ellenőrizd az internetkapcsolatot, és próbáld újra.');
       return;
     }
+    setLoadError('');
     // ha a kérés alatt jelölés futott vagy mentődött, a válasz a jelölés előtti lehet: a felület marad, ahogy van
     // (a kérés indulásakor / végén függő, vagy közben befejeződött jelölés)
     if (silent && (busyAtStart || markQueues.size > 0 || marksDone !== doneAtStart)) return;
@@ -126,6 +133,18 @@ export default function MamaView() {
   useEffect(() => {
     load();
   }, []);
+
+  // sikertelen betöltés után: ha visszajön a net, azonnal, egyébként félpercenként újrapróbálja (mint a fő lista)
+  useEffect(() => {
+    if (!failed) return;
+    const retry = () => !loadRunning.current && load(true);
+    const timer = setInterval(retry, RETRY_MS);
+    window.addEventListener('online', retry);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('online', retry);
+    };
+  }, [failed]);
 
   // napokig nyitva hagyott lapon is friss (átnézés J13): legalább 5 perc távollét után visszatérve
   // csendben újratölt (a fül, a „További filmek” és a kept marad), új kiadásnál „Frissült az app” sáv

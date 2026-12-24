@@ -2,7 +2,7 @@
 // IndexedDB-jében, lib/offline.js); ez csak az oldal vázát, a programfájlokat és a borítóképeket
 // tárolja, hogy az app net nélkül is elinduljon.
 //  - az oldal (navigáció): előbb a hálózat (így egy új kiadás rögtön megjelenik), ha nem jön
-//    válasz 3 mp alatt vagy nincs net, a legutóbb eltárolt változat
+//    válasz 3 mp alatt, nincs net vagy a szerver hibázik (5xx), a legutóbb eltárolt változat
 //  - /_next/static/…: a fájlnév a tartalomtól függ, sosem változik → előbb a tároló
 //  - a TMDB-képek: előbb a tároló. A lista borítói (és a franchise-logók) külön tárolóba kerülnek,
 //    darabkorlát nélkül – azt a helyben tárolt lista (IndexedDB) dönti el, mi tartozik ide, és ami
@@ -234,7 +234,8 @@ async function navigate(event) {
   const timeout = new Promise((resolve) => setTimeout(resolve, NAV_TIMEOUT, null));
   try {
     const res = await Promise.race([network, timeout]);
-    if (res) return res;
+    // szerverhibánál (5xx) is a tárolt lap: az app a tárolt listával elindul, a hibaoldalon semmit nem lehetne tenni
+    if (res && res.status < 500) return res;
   } catch {
     // nincs net: a tárolt lap
   }
@@ -252,7 +253,7 @@ async function navigate(event) {
     );
     return cached;
   }
-  return network; // nincs tárolt lap: a böngésző saját hibaoldala
+  return network; // nincs tárolt lap: a szerver hibaoldala, net nélkül a böngészőé
 }
 
 async function cacheFirst(cacheName, request, key = request) {

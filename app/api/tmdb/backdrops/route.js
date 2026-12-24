@@ -1,9 +1,8 @@
 import { checkAuth, supabaseAsUser } from '@/lib/server/auth';
-import { writeChecked } from '@/lib/server/titleWrites';
-import { tmdbFetch } from '@/lib/server/tmdb';
+import { refreshTitles } from '@/lib/server/titleWrites';
+import { tmdbOrNull } from '@/lib/server/tmdb';
 
 const BATCH = 40; // egy kérésben legfeljebb ennyi cím (a szerverfüggvény időkorlátja miatt)
-const PARALLEL = 8;
 
 // POST /api/tmdb/backdrops
 // A belépett felhasználó azon címeinél, amelyeket még nem néztünk meg (backdrop_checked_at
@@ -27,36 +26,10 @@ export async function POST(request) {
     return Response.json({ error: 'Nem sikerült lekérdezni a címeket.' }, { status: 500 });
   }
 
-  const rows = []; // a lekért mezők, címenként
-  let failed = false; // pl. a TMDB nem elérhető: most nem próbálkozunk tovább
-  for (let i = 0; i < batch.length && !failed; i += PARALLEL) {
-    await Promise.all(
-      batch.slice(i, i + PARALLEL).map(async (t) => {
-        try {
-          let backdrop = null;
-          try {
-            const data = await tmdbFetch(`/${t.media_type}/${t.tmdb_id}`, { language: 'hu-HU' });
-            backdrop = data.backdrop_path ?? null;
-          } catch (err) {
-            if (err.status !== 404) throw err; // a TMDB-n már nincs meg: nincs háttérkép
-          }
-          rows.push({ id: t.id, backdrop_path: backdrop, backdrop_checked_at: new Date().toISOString() });
-        } catch (err) {
-          console.error(err);
-          failed = true;
-        }
-      })
-    );
-  }
-
-  // az adag egyben íródik (TMDB-hibánál az addig lekértek is)
-  let updated = [];
-  try {
-    updated = await writeChecked(db, rows);
-  } catch (err) {
-    console.error(err);
-    failed = true;
-  }
+  const { updated, failed } = await refreshTitles(db, batch, async (t) => {
+    const data = await tmdbOrNull(`/${t.media_type}/${t.tmdb_id}`, { language: 'hu-HU' });
+    return { backdrop_path: data?.backdrop_path ?? null, backdrop_checked_at: new Date().toISOString() };
+  });
 
   const { count } = await todo(db.from('titles').select('id', { count: 'exact', head: true }));
   return Response.json({ updated, remaining: failed ? 0 : (count ?? 0) });

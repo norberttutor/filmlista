@@ -65,9 +65,10 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - `app/page.js`: a `list_viewers` saját sora alapján `MamaView`, különben (hibánál is) `Watchlist`; a választ
   `localStorage` jegyzi (`filmlista-nezo:<userId>`). Net nélkül / lejárt tokennel / ha a `getSession()` nem válaszol
   (4 mp, net nélkül 0,3 mp) a tárolt munkamenettel megy (`storedSession()`, `offline: true`). Kilépés (`signOut()`,
-  `lib/offline.js`) csak ezen az eszközön (`scope: 'local'`); net nélkül / 5 mp után helyben. „Kilépés minden
-  eszközről” (Fiók, `signOutEverywhere()`): `scope: 'global'`, hibánál helyben sem lép ki; a többi eszköz a tokenje
-  lejártakor (≤ 1 óra; a megszűnt munkamenetnél ott a tárolt lista is törlődik) – a szerver `getClaims()`-e a visszavont munkamenet tokenjét addig elfogadja.
+  `lib/offline.js`) csak ezen az eszközön (`scope: 'local'`); net nélkül / 5 mp után helyben – a közben létrejött új
+  belépéshez nem nyúl. „Kilépés minden eszközről” (Fiók, `signOutEverywhere()`): `scope: 'global'`, hibánál helyben
+  sem lép ki; a többi eszköz a tokenje lejártakor (≤ 1 óra; a megszűnt munkamenetnél ott a tárolt lista is törlődik) – a
+  szerver `getClaims()`-e a visszavont munkamenet tokenjét addig elfogadja.
 - Ikonok: mind a `munka/e2e/eszkoz/ikon.mjs`-ből (ellenőrzés: `eszkoz/ikon-ellenorzes.mjs`).
 - `app/manifest.js` gyorsindítói (`/?nyit=…`) a `Watchlist` `SHORTCUTS`-ával párban.
 - `components/SiteFooter.js`: kötelező TMDB- és JustWatch-forrásmegjelölés, ne töröld; a szponzor `span.sponsor`,
@@ -322,7 +323,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 
 ### Mama
 - `MamaView` + `MamaDetail`: fülek „Filmek” / „Érdekel”; optimista `mama_mark()` (címenként sorba állítva). Helyben
-  nem tárol. Visszatéréskor `useAppFreshness`. Az adatlapja saját ×-szel / fogantyúval zár (nem `DialogClose`).
+  nem tárol. Visszatéréskor `useAppFreshness`; sikertelen betöltés után – mint a fő lista – magától újrapróbál (a net
+  visszatértekor és félpercenként). Az adatlapja saját ×-szel / fogantyúval zár (nem `DialogClose`).
 
 ### Közös könyvtárak
 - `lib/api.js` `apiGet()`: saját `/api` route Bearer tokennel.
@@ -336,7 +338,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   a függő mentés alapjába ír). **Helyi írások jelölése** (`noteLocalWrite` / `writtenSince`): a csendes újratöltés és
   az élő szinkron a kérés indulása után helyben írt címnél a helyi sort tartja meg – **új, a fő listát helyben író
   útnál (a `replaceTitle` / `handleAdded` / `applyRatingsLocally` / törlés mellett) jelölni kell**, az élő szinkronból
-  jött sort is. A franchise-sorrendnél ugyanez: `orderWrittenSince`.
+  jött sort is. Ugyanígy a franchise-sorrendnél (`orderWrittenSince`), az elrejtett ajánlásoknál és a követett
+  személyeknél (`hidden:` / `follow:` kulccsal).
 - `lib/useSaveError.js`: a sikertelen mentés hibája helyben jelenik meg, vagy ha az ablak / sor közben eltűnt,
   értesítősávban (`useSaveError(cím, active)`, tételenkénti hibánál `useLateError()`) – **új, ablakból vagy sorból
   induló mentésnél ezt használd**.
@@ -380,7 +383,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
     bezárási kérésként, és semmi nem történne – pl. a Toplisták fölötti adatlap). **A bejegyzések
     `scrollRestoration = 'manual'`-lal** (`pushOwn`) – különben a réteg bezárásakor a lap a nyitásakori helyre ugrana.
 - `public/sw.js` + `lib/offline.js`: service worker (csak kiadott változatban); az `/api` és a Supabase nem
-  tárolódik. A borítótároló a tárolt listából dönt: `LIST_SIZES` w342 / w185 – **a `PosterCard` / `TitleTable` /
+  tárolódik. Az oldal előbb a hálózatról jön; 3 mp után, net nélkül és szerverhibánál (5xx) a tárolt lap indul.
+  A borítótároló a tárolt listából dönt: `LIST_SIZES` w342 / w185 – **a `PosterCard` / `TitleTable` /
   `FranchiseFilter` képméretének változásakor itt is**. **A tárolás módjának változásakor emeld a `VERSION`-t.**
   Minden válasz a `respond()`-on át: a tároló hibájánál (már a `caches.open`-nél is) a hálózatról; a tárolóba írás
   hibája nem buktathatja el a választ. Lista: IndexedDB (`loadSnapshot` / `saveSnapshot` / `clearSnapshots`).
@@ -404,6 +408,10 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
     SQL-függvény) – **új írandó mezőt az SQL-függvény listájába is fel kell venni** (ismeretlen mezőnél hibát ad). Az új
     `updated_at`-et is visszaadja (a `details-refresh` a csak ellenőrzöttekét is, `checked`). Kivétel: `seasons`, és a
     `details-refresh` változott címei.
+  - A címenként egyetlen TMDB-kérést küldők (`backdrops`, `releases`, `title-collections`, `watch-providers`) közös
+    menete a `refreshTitles()` (`lib/server/titleWrites.js`; a böngészőben az adagoké a `refreshRounds()`,
+    `lib/titles.js`) – **új, ilyen frissítőnél ezt használd**. A TMDB-n már nem létező címet is ellenőrzöttnek jelölik
+    (`tmdbOrNull()`), különben minden betöltéskor újra kérnék.
   - Az értesítést írók (`collection-parts`, `people/refresh`) **előbb az értesítést, utána az ismerteket írják**, és
     első ellenőrzéskor csak megjegyeznek; le nem tölthető gyűjteményt nem jelölnek ellenőrzöttnek. A
     `people/refresh`-nél a dátum nélküli film nem ismert (különben a dátuma kiírásakor nem szólna); a

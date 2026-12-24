@@ -51,6 +51,7 @@ export default function FranchisesDialog({
   // franchise id → { key, collections, failed } (a legutóbb betöltött; a kulcs a lekérés paraméterei;
   // failed: a TMDB nem válaszolt – átnézés H2)
   const [loaded, setLoaded] = useState(() => new Map());
+  const loadedKeys = useRef(new Map()); // id → a betöltött kulcs, már a válaszkor (a loaded csak a következő rajzoláskor)
   const pending = useRef(new Set());
   const controllerRef = useRef(null);
   const [openId, setOpenId] = useState(null); // a gyűjtemény-ablak ehhez a franchise-hoz
@@ -92,6 +93,7 @@ export default function FranchisesDialog({
       failed = true;
     }
     pending.current.delete(token);
+    loadedKeys.current.set(id, key);
     setLoaded((m) => {
       // újrapróbáláskor a korábbi (sikeres) gyűjtemények maradnak
       const before = m.get(id);
@@ -139,7 +141,9 @@ export default function FranchisesDialog({
       const params = collectionParams(f, titles);
       const key = paramsKey(params);
       const token = `${f.id}:${key}`;
-      if (loaded.get(f.id)?.key === key || pending.current.has(token)) continue;
+      // nem a loaded: két egyszerre érkező válasz közül a második abban itt még nincs benne, és újra lekérné
+      if (loadedKeys.current.get(f.id) === key || pending.current.has(token)) continue;
+      rushed.current.delete(token); // egy korábbi soron kívüli betöltés jele: most újra kell
       pending.current.add(token);
       todo.push({ id: f.id, key, params, token });
     }
@@ -161,12 +165,14 @@ export default function FranchisesDialog({
     };
   });
   const q = fold(query.trim());
-  const shown = q ? rows.filter((r) => fold(r.f.name).includes(q)) : rows;
+  // a szerkesztett csempe a keresésre nem illően is látszik: különben a beírt név eltűnne, és az ablak sem zárna
+  const shown = q ? rows.filter((r) => fold(r.f.name).includes(q) || r.f.id === edit?.id) : rows;
   const open = rows.find((r) => r.f.id === openId);
 
   // a nyitott gyűjtemény-ablak franchise-a törlődött (a fejléc „Törlés”-ével vagy máshol – átnézés
   // H7): az ablak eltűnik, az openId is nullázódik (különben a Franchise-ok ablak nem zárna
-  // kikattintásra); az épp létrehozott, még nem látott franchise-t nem bántja
+  // kikattintásra); az épp létrehozott, még nem látott franchise-t nem bántja. A törölt franchise átnevezése /
+  // törlésének megerősítése ugyanígy véget ér
   const knownIds = useRef(new Set());
   useEffect(() => {
     const ids = new Set(franchises.map((f) => f.id));
@@ -174,6 +180,7 @@ export default function FranchisesDialog({
       setOpenId(null);
       headingRef.current?.focus();
     }
+    setEdit((e) => (e && !ids.has(e.id) ? null : e));
     knownIds.current = ids;
   }, [franchises, openId]);
 

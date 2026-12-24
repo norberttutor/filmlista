@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { signInErrorKind } from '@/lib/authErrors';
 
@@ -16,6 +16,15 @@ export default function LoginForm() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  // a kilépett felhasználó olvasatlan értesítéseinek száma ne maradjon az app ikonján (useAppBadge)
+  useEffect(() => {
+    try {
+      navigator.clearAppBadge?.()?.catch(() => {});
+    } catch {
+      // nincs ilyen lehetőség: semmi baj
+    }
+  }, []);
 
   async function handleSubmit(event) {
     event.preventDefault();
