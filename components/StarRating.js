@@ -59,7 +59,7 @@ export default function StarRating({ name, label, value, onChange }) {
       role="radiogroup"
       aria-label={label}
       aria-describedby={hintId}
-      onMouseLeave={() => setHover(0)}
+      onPointerLeave={() => setHover(0)}
       onKeyDown={onKeyDown}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHover(0)}
     >
@@ -71,7 +71,8 @@ export default function StarRating({ name, label, value, onChange }) {
           key={n}
           className={[n <= shown && 'on', n <= popped && 'pop'].filter(Boolean).join(' ') || undefined}
           style={n <= popped ? { '--i': n - 1 } : undefined}
-          onMouseEnter={() => setHover(n)}
+          // ujjal nincs előnézet: az érintés után nem lenne, ami leveszi (a törölt értékelés is telinek látszana)
+          onPointerEnter={(e) => e.pointerType !== 'touch' && setHover(n)}
           onAnimationEnd={() => n === popped && setPopped(0)}
         >
           <input

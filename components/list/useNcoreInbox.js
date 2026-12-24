@@ -4,8 +4,8 @@
 // legalább 10 percig rejtve volt), a gyűjtő sorai és a két döntés. A felülete: components/NcoreInbox.js.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { addTitle, titleKey } from '@/lib/titles';
-import { hideSuggestion, unhideSuggestion, useHiddenSuggestions } from '@/lib/hiddenSuggestions';
-import { inboxEntries, loadNcoreItems, markDecided, repointNcore, syncNcore } from '@/lib/ncore';
+import { hiddenLoaded, hideSuggestion, unhideSuggestion, useHiddenSuggestions } from '@/lib/hiddenSuggestions';
+import { inboxEntries, loadNcoreItems, markDecided, mergeItems, repointNcore, syncNcore } from '@/lib/ncore';
 import { flyToList } from '@/lib/flyPoster';
 import { toast } from '@/lib/toast';
 
@@ -19,12 +19,33 @@ export function useNcoreInbox({ ready, existingKeys, onAdded }) {
   const [busy, setBusy] = useState(() => new Set()); // épp felvett sorok
   const hidden = useHiddenSuggestions();
   const lastRun = useRef(0);
+  const touched = useRef(new Set()); // a futó szinkron közben eldöntött / javított feltöltések (ncore_id)
+  const touch = (entry) => entry.ncoreIds.forEach((id) => touched.current.add(id));
 
   useEffect(() => {
     if (!ready) return;
     let cancelled = false;
+    // a döntésre várók az adatbázisból → sikerült-e
+    async function load(show) {
+      try {
+        const [rows] = await Promise.all([loadNcoreItems(), hiddenLoaded()]);
+        if (!cancelled) show(rows);
+        return true;
+      } catch (err) {
+        console.warn('A döntésre váró filmek nem tölthetők be:', err.message);
+        return false;
+      }
+    }
+    const showAll = (rows) => {
+      setItems(rows);
+      setGone(new Set());
+      if (rows.length) setEnabled(true);
+    };
     async function run() {
       lastRun.current = Date.now();
+      touched.current.clear();
+      // a már beolvasottak a szinkron előtt látszanak (az ncore lassan is válaszolhat)
+      const early = load(showAll);
       let on = true;
       try {
         on = await syncNcore();
@@ -32,20 +53,15 @@ export function useNcoreInbox({ ready, existingKeys, onAdded }) {
         // a hírcsatorna most nem olvasható: a már beolvasottak látszanak
         console.warn('ncore-könyvjelzők:', err.message);
       }
+      const shown = await early;
       if (cancelled) return;
       if (!on) {
         setEnabled(false);
         return;
       }
-      try {
-        const rows = await loadNcoreItems();
-        if (cancelled) return;
-        setItems(rows);
-        setGone(new Set());
-        setEnabled(true);
-      } catch (err) {
-        console.warn('A döntésre váró filmek nem tölthetők be:', err.message);
-      }
+      // a szinkron utáni állapot – a közben hozott döntés, „Visszavonás”, „Nem ez?” megmarad
+      const ok = await load(shown ? (rows) => setItems((list) => mergeItems(list, rows, touched.current)) : showAll);
+      if (ok && !cancelled) setEnabled(true);
     }
     run();
     const onVisible = () => {
@@ -74,6 +90,7 @@ export function useNcoreInbox({ ready, existingKeys, onAdded }) {
   // „Érdekel”: felkerül a listára (megnézendő); a borító a fejléc számához repül
   async function interested(entry, posterEl) {
     if (busy.has(entry.key)) return;
+    touch(entry);
     setIn(setBusy, entry.key, true);
     try {
       const row = await addTitle({ media_type: entry.media_type, tmdb_id: entry.tmdb_id });
@@ -90,6 +107,7 @@ export function useNcoreInbox({ ready, existingKeys, onAdded }) {
 
   // „Nem érdekel”: a Felfedezés és a Hasonló címek sem ajánlja többé; visszavonható
   async function notInterested(entry) {
+    touch(entry);
     setIn(setGone, entry.key, true);
     const item = {
       media_type: entry.media_type,
@@ -112,6 +130,7 @@ export function useNcoreInbox({ ready, existingKeys, onAdded }) {
       action: {
         label: 'Visszavonás',
         onClick: async () => {
+          touch(entry);
           try {
             await unhideSuggestion(item);
             await markDecided(entry, false);
@@ -129,10 +148,12 @@ export function useNcoreInbox({ ready, existingKeys, onAdded }) {
   // róla. Ha a választott film már a listán van, a sor eldöntött; ha korábban „Nem érdekel” volt, a választás feloldja
   // (épp most mondta, hogy ezt könyvjelzőzte). Hibánál dob (a választó mutatja). → az új sor kulcsa
   async function repoint(entry, pick) {
+    touch(entry);
     const item = await repointNcore(entry, pick);
     const ids = new Set(entry.ncoreIds);
     setItems((list) => list.map((it) => (ids.has(it.ncore_id) ? { ...it, ...item } : it)));
     const key = titleKey(item);
+    setIn(setGone, key, existingKeys.has(key)); // ha a filmet az imént elutasította, a javított sor akkor is látszik
     if (hidden.has(key)) await unhideSuggestion(item).catch((err) => toast({ text: err.message }));
     if (existingKeys.has(key)) {
       markDecided({ matched: true, ...item }).catch((err) => console.warn(err.message));
@@ -143,6 +164,7 @@ export function useNcoreInbox({ ready, existingKeys, onAdded }) {
 
   // a TMDB-n nem talált feltöltés elvetése
   async function dismiss(entry) {
+    touch(entry);
     setIn(setGone, entry.key, true);
     try {
       await markDecided(entry);
@@ -157,6 +179,7 @@ export function useNcoreInbox({ ready, existingKeys, onAdded }) {
       action: {
         label: 'Visszavonás',
         onClick: async () => {
+          touch(entry);
           try {
             await markDecided(entry, false);
             setIn(setGone, entry.key, false);

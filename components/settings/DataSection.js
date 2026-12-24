@@ -6,7 +6,7 @@ import { downloadListCsv } from '@/lib/exportList';
 import { clearLocalData, localDataInfo, useOnline } from '@/lib/offline';
 import { toast } from '@/lib/toast';
 import { useHoldEscape } from '@/lib/useHoldEscape';
-import { ActionRow, Unavailable, useSectionGuard } from '@/components/settings/parts';
+import { ActionRow, Unavailable, useSectionGuard, Why } from '@/components/settings/parts';
 
 const formatWhen = (iso) =>
   new Date(iso).toLocaleString('hu-HU', {
@@ -18,6 +18,7 @@ const formatWhen = (iso) =>
   });
 
 const OFFLINE = 'Net nélkül nem érhető el';
+const WIPE_OFFLINE = `${OFFLINE} – ürítés után a netről töltődne be`;
 
 // A Beállítások „Adatok” szakasza (terv-3 156; korábban a ⋮ menü pontjai): IMDb import, Tömeges import, Mentés letöltése,
 // alatta a Mentések, legalul „Ezen az eszközön” (helyben tárolt adatok). Az importok a saját ablakukat / fájlválasztójukat nyitják – előtte a Beállítások bezárul (az import
@@ -110,6 +111,7 @@ function LocalDataPart({ userId, wipe, setWipe }) {
             Törlődik a lista net nélküli másolata és a tárolt képek ezen az eszközön, utána az app újratölt. A listád, a
             beállításaid és a belépés megmaradnak.
           </p>
+          {!online && wipe !== 'busy' && <Why>{WIPE_OFFLINE}</Why>}
           <span className="settings-confirm-actions">
             <button type="button" className="ghost" autoFocus disabled={wipe === 'busy'} onClick={() => setWipe(null)}>
               Mégse
@@ -117,7 +119,7 @@ function LocalDataPart({ userId, wipe, setWipe }) {
             <button
               type="button"
               className="danger"
-              disabled={wipe === 'busy'}
+              disabled={wipe === 'busy' || !online}
               onClick={() => {
                 setWipe('busy');
                 clearLocalData();
@@ -134,7 +136,7 @@ function LocalDataPart({ userId, wipe, setWipe }) {
             title="Helyben tárolt adatok"
             description={description}
             button="Ürítés…"
-            unavailable={online ? null : 'Net nélkül nem érhető el – ürítés után a netről töltődne be'}
+            unavailable={online ? null : WIPE_OFFLINE}
             onClick={() => info && setWipe('confirm')}
           />
         </div>
@@ -189,8 +191,8 @@ function BackupsPart({ ctx, guard, wipe }) {
     setBusy(null);
   }
 
-  // Közben az ablak nem zárható (Esc, Mégse, Bezárás, kikattintás – kódaudit #35), de a Chrome a második Esc-et
-  // kattintás nélkül nem engedi megfogni: ha így bezárult, az eredmény az értesítősávba kerül.
+  // Közben az ablak nem zárható (Esc, Mégse, Bezárás, kikattintás – kódaudit #35), de Androidon a második
+  // vissza-gesztust a Chrome nem engedi megfogni: ha így bezárult, az eredmény az értesítősávba kerül.
   async function restore(b) {
     setBusy('restore');
     setError('');
@@ -204,7 +206,7 @@ function BackupsPart({ ctx, guard, wipe }) {
       await reload();
       setStatus(text);
     } catch (err) {
-      if (!isOpen()) return toast({ text: `A visszaállítás nem sikerült: ${err.message}` });
+      if (!isOpen()) return toast({ text: err.message });
       setError(err.message);
     }
     setBusy(null);

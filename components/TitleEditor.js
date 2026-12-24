@@ -235,6 +235,7 @@ export default function TitleEditor({
       morphTo.style.viewTransitionName = MORPH_NAME;
       dialog.close();
     });
+    transition.ready.catch(() => {}); // ha a böngésző kihagyja a mozgást, az nem hiba (mint a megnyitásnál)
     transition.finished
       .catch(() => {})
       .finally(() => {

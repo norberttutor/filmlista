@@ -244,10 +244,11 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   ncore-szakasza szűri; a keresés és a letöltési mappa kérdései nem (a letöltés erősebb jel).
 - **„Döntésre vár”** (`NcoreInbox` a harang előtt, `components/list/useNcoreInbox.js`, `lib/ncore.js`): az ncore
   „Filmlista” könyvjelzőinek filmjei. Az app megnyitásakor (és ≥ 10 perc rejtés után) `POST /api/ncore/sync`
-  (`lib/server/ncore.js`) – nincs időzített futás. Névbontás: `lib/ncoreName.js`; TMDB-keresés ±1 évvel, a pontosan
-  egyező cím, különben az első. A döntés a filmhez kötődik (`media_type` + `tmdb_id`), nem a feltöltéshez (egy film
-  több változatban is fent lehet); sorozatrész → a sorozat, egyszer. Kimarad a listán lévő és a „Nem érdekel”; a
-  máshonnan listára vett film tételei a szinkronkor eldöntöttek lesznek (törlés után sem jönnek vissza).
+  (`lib/server/ncore.js`) – nincs időzített futás; a már beolvasottak a szinkron előtt látszanak, utána csak az újak
+  kerülnek hozzájuk (a közben hozott döntés így nem jön vissza). Névbontás: `lib/ncoreName.js`; TMDB-keresés
+  ±1 évvel, a pontosan egyező cím, különben az első. A döntés a filmhez kötődik (`media_type` + `tmdb_id`), nem a
+  feltöltéshez (egy film több változatban is fent lehet); sorozatrész → a sorozat, egyszer. Kimarad a listán lévő és a
+  „Nem érdekel”; a máshonnan listára vett film tételei a szinkronkor eldöntöttek lesznek (törlés után sem jönnek vissza).
   „Érdekel” → `addTitle`, „Nem érdekel” → `hideSuggestion`; a TMDB-n nem találtnál „Keresés” / „Elvetés”. Csak
   írható listán; ha nincs döntésre váró, a gomb nincs. **„Nem ez?”** (`MatchPicker`, a sor alatt; a mappás „új” és
   „ez az?” kérdésnél is): a választott film a rossz helyére kerül „javítva” jelöléssel, ott dönt – a rosszat nem
@@ -262,10 +263,10 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   „Letöltve” + sáv „Visszavonás”-sal + filmenként harangbejegyzés (`downloaded`); az első ellenőrzésnél csak egy sáv; a
   mappa sora csak a sikeres jelölés után mentődik (ha elbukik, a következő ellenőrzés újrapróbálja).
   A többi (év nélküli / bizonytalan, listán nem lévő – `POST /api/folder/match`, a TMDB-n nem talált, eltűnt →
-  „Megnézted?”) kérdés a tálcán; **automatikusan soha**. Az „új a mappában” film, ha közben máshonnan a listára
-  került, „ez az?” kérdés lesz. Sorozatmappa (évadjelölés) kimarad. Üres mappa → semmi;
-  tömeges eltűnés (`isMassGone`) → egy kérdés, addig jelenlévőnek számít. Másik mappa / kikapcsolás: a sorok
-  törlődnek. Elveszett engedélynél magától nem kérdez (a szakaszban „Engedély kérése”; a ⋮ „Beállítások” pontja szól, és
+  „Megnézted?”) kérdés a tálcán; **automatikusan soha**. A futó ellenőrzés a közben megválaszolt sort nem írja felül.
+  Az „új a mappában” film, ha közben máshonnan a listára került, „ez az?” kérdés lesz. Sorozatmappa (évadjelölés)
+  kimarad. Üres mappa → semmi; tömeges eltűnés (`isMassGone`) → egy kérdés, addig jelenlévőnek számít. Másik mappa /
+  kikapcsolás: a sorok törlődnek. Elveszett engedélynél magától nem kérdez (a szakaszban „Engedély kérése”; a ⋮ „Beállítások” pontja szól, és
   ezt a szakaszt nyitja). Teszt: ál-mappa
   (`window.showDirectoryPicker`; a nem tárolható mappát az app a munkamenet végéig a memóriában tartja).
 - Felvételkor a borító a fejléc számához repül (`lib/flyPoster.js`). **„✓ A listán” mindenhol
@@ -448,7 +449,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - `hidden_suggestions`, `followed_people` (PK `(user_id, person_id, role)`).
 - `user_settings` (PK `user_id`): a felhasználónként, minden eszközön érvényes beállítások (`pick_source`,
   `default_filters`, `discover`, `notify_off`); **NULL = az alap** (új oszlop is így). A kliens `lib/userSettings.js`
-  (`useUserSettings`, `saveUserSettings` – optimista, sorba állított upsert); betöltés a listával és visszaállítás után.
+  (`useUserSettings`, `saveUserSettings` – optimista, sorba állított upsert); betöltés a listával, visszaállítás után és
+  a Beállítások megnyitásakor – csak élő belépéssel (névtelenül „nincs sor” jönne: minden visszaállna az alapra).
   A mentésben benne van (v5); a v4-es mentés visszaállítása a mostani sort megtartja.
 - `ncore_feeds (user_id, feed)`: kinek van ncore-hírcsatornája – a `feed` a környezeti változó **neve**
   (`NCORE_RSS_URL` | `NCORE_TEST_RSS_URL`), a cím soha; írni csak SQL-ből (Norbi sora fent van, a tesztfiókét a

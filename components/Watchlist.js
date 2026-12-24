@@ -143,6 +143,7 @@ export default function Watchlist({ session }) {
       fromEl.style.viewTransitionName = '';
       flushSync(() => setEditing(t));
     });
+    transition.ready.catch(() => {}); // ha a böngésző kihagyja a mozgást (pl. épp rejtett lap), az nem hiba
     trackTransition(transition); // a szerkesztő nem sürgős frissítései megvárják a végét
   }
 

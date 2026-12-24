@@ -42,6 +42,7 @@ function Candidate({ c, name, checked, onPick }) {
 // A Beállítások Adatok szakaszából (és az üres lista gombjáról) nyílik: ref.current.open()
 export default function BulkImport({ existingKeys, onAdded, ref }) {
   const dialogRef = useRef(null);
+  const textRef = useRef(null);
   const [text, setText] = useState('');
   const [phase, setPhase] = useState('input'); // input | searching | review | adding | done
   const [rows, setRows] = useState([]); // [{ line, query, year, status, candidates, choice, open }]
@@ -59,6 +60,8 @@ export default function BulkImport({ existingKeys, onAdded, ref }) {
     setError('');
     setResult(null);
     dialogRef.current.showModal();
+    // az autoFocus csak a mező megjelenésekor hat (az eredmény után újranyitva); a már ott lévőt a megnyitás kihagyná
+    textRef.current?.focus();
   }
   useImperativeHandle(ref, () => ({ open: openDialog }));
 
@@ -158,6 +161,7 @@ export default function BulkImport({ existingKeys, onAdded, ref }) {
               <label className="field">
                 Címek, soronként egy (a sor végén évszám is lehet)
                 <textarea
+                  ref={textRef}
                   rows={12}
                   value={text}
                   autoFocus

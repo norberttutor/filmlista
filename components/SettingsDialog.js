@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { nudgeDialog, useBackdropClose } from '@/lib/useBackdropClose';
 import { useMediaQuery } from '@/lib/useMediaQuery';
+import { loadUserSettings } from '@/lib/userSettings';
 import DialogClose from '@/components/DialogClose';
 import AppearanceSection from '@/components/settings/AppearanceSection';
 import ListSection from '@/components/settings/ListSection';
@@ -59,7 +60,7 @@ export default function SettingsDialog({ onClose, section: initialSection = null
   const guard = useRef({});
   const phone = useMediaQuery(PHONE_QUERY);
   const [sectionId, setSectionId] = useState(initialSection ?? SECTIONS[0].id);
-  const [step, setStep] = useState(initialSection ? 'section' : 'list'); // csak telefonon: 'list' | 'section'
+  const [step, setStep] = useState(initialSection ? 'section' : 'list'); // csak telefonon számít: 'list' | 'section'
   const busy = () => Boolean(guard.current.busy);
   const closing = {
     onClose: () => dialogRef.current.close(),
@@ -76,11 +77,16 @@ export default function SettingsDialog({ onClose, section: initialSection = null
     headingRef.current?.focus();
   }, []);
 
+  // egy másik eszközön közben módosított beállítás is látszódjon (különben a szakasz a régi értékkel írná felül)
+  useEffect(() => {
+    if (!context.readOnly) loadUserSettings(context.userId);
+  }, []);
+
   // folyamatban lévő mentés alatt a szakasz nem váltható (az ablak megbillen)
   function openSection(id) {
     if (id !== sectionId && busy()) return nudgeDialog(dialogRef.current);
     setSectionId(id);
-    if (phone) setStep('section');
+    setStep('section'); // széles nézetben is: telefont elforgatva (vagy szűkebb ablakban) a választott szakasz marad
   }
 
   // telefonon a szakaszból vissza a szakaszlistára (a fókusz a lenti effektben a szakasz gombjára kerül)
@@ -90,11 +96,15 @@ export default function SettingsDialog({ onClose, section: initialSection = null
   }
 
   // szakaszváltás után az ablak a tetejére görget; telefonon a szakaszba lépve a fókusz a címre (a szakasz neve),
-  // a listára visszalépve az elhagyott szakasz gombjára
-  const shown = `${phone}:${step}:${sectionId}`;
+  // a listára visszalépve az elhagyott szakasz gombjára. Elforgatáskor a szakasz (és a görgetés, a fókusz) marad.
+  const shown = `${!phone || inSection ? 'section' : 'list'}:${sectionId}`;
   const lastShown = useRef(shown); // a megnyitáskori (a fókusz ott a címen – useLayoutEffect)
   useEffect(() => {
-    if (shown === lastShown.current) return;
+    if (shown === lastShown.current) {
+      // elforgatva a szakaszlista (visszafelé a „‹ Beállítások” gomb) eltűnt, és vele a rajta lévő fókusz
+      if (document.activeElement === document.body) headingRef.current?.focus({ preventScroll: true });
+      return;
+    }
     lastShown.current = shown;
     dialogRef.current.scrollTop = 0;
     if (inSection) headingRef.current?.focus({ preventScroll: true });
