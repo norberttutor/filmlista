@@ -35,11 +35,11 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 ## Hol mi van
 - **`munka/ROADMAP.md`** – hátralévő feladatok táblázatban, becsült idővel (listázáskor minden pont mellé idő; kész
   feladat sora törlődik).
-- **`munka/terv-3/TERV.md`** – Norbi döntései, **elvetett ötletek**, látványterv-linkek; az új pont terve ide kerül
+- **`munka/TERV.md`** – Norbi döntései, **elvetett ötletek**, látványterv-linkek; az új pont terve ide kerül
   (kész után csak a jövőt érintő döntés marad).
 - **`munka/README.md`** – a helyi (git-ből kizárt) `munka/` mappa leírása és a tesztek tartalomjegyzéke (melyik
   teszt mit vizsgál).
-- Régi kódok (K/H/S/I/J/R, „#N”, „terv-3 NN”) oka: `git log --grep`, TERV.md.
+- Régi kódok (K/H/S/I/J/R, „#N”, „terv-3 NN” – a TERV.md NN. pontja, nem mappa) oka: `git log --grep`, TERV.md.
 - Az itt leírt viselkedés jellemzően Norbi döntése: kérés nélkül ne változtasd.
 
 **Hova mi kerül** (minden munkamenet ehhez igazodjon):
@@ -50,11 +50,17 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   amit új kódnál / tesztnél be kell tartani – pl. mire várnak a tesztek).
 - **Döntés indoka, látványterv-link** → TERV.md (a pontnál); **elvetett ötlet** → a TERV.md „Elvetett ötletek”
   része, rögtön Norbi elvetése után. **Hátralévő feladat** → ROADMAP.md.
-- **Munkaanyag** (`munka/terv-3/<pont>/`): napló (`ALLAPOT.md`), látványterv forrása (makett, képek), átnézés
-  jelentése. A pont kész (commit) után törölhető – a látványtervből csak a claude.ai-link marad a TERV.md-ben, az
-  átnézésből a commitok; kivétel a legutóbbi K2-jelentés (a következő K2 erre épít). Ami újrahasználható eszköz
-  (mérő, ellenőrző szkript), az marad: a `munka/README.md` „Hol mi van” táblázatába kerül, ide csak akkor, ha egy
-  szabály hivatkozik rá.
+- **Munkaanyag, amíg a pont tart** → `munka/folyamatban/<szám>-<téma>/` (pl. `169-allapot-lenyilo`): napló
+  (`ALLAPOT.md`), látványterv forrása (makett, képek), szkriptek, átnézés jelentése. Máshová ne kerüljön.
+- **A pont végén (a commit utáni rendrakás része) a `folyamatban/` mappája megszűnik**, minden fájljáról dönteni kell:
+  - egyszeri anyag (napló, makett, képek) → törlés; a látványtervből a claude.ai-link marad a TERV.md-ben;
+  - később is használható (mérő, ellenőrző, képkészítő szkript, minta) → `munka/eszkozok/<mire való>/`, **átnevezve és
+    rendbe rakva**: a mappa és a fájl neve azt mondja meg, mire jó (kisbetű, ékezet nélkül, kötőjellel; pontszám,
+    dátum nem); az első sorai (több fájlnál `README.md`) leírják, mire való és hogyan fut; a próbafájlok és a beégetett
+    régi útvonalak kikerülnek belőle. Ha már van hasonló eszköz, azt bővítsd. A teszt és a segédje az `e2e/`-be megy;
+  - jelentés, amire később építünk (a legutóbbi teljes audit és K2) → `munka/jelentesek/`; az új a régit váltja.
+  Ami megmarad, sort kap a `munka/README.md` „Hol mi van” táblázatában; ide csak akkor kerül, ha egy szabály
+  hivatkozik rá. A `munka/` gyökerében csak a README, a ROADMAP és a TERV áll; a kézzel végzett próba is az `e2e/`-be megy.
 - **Claude munkamódja, környezeti csapdák** (eszközök, gép, Norbi munkastílusa) → emlék, nem ez a fájl.
 
 ## Fájlszerkezet (csak a nem nyilvánvaló)
@@ -97,11 +103,11 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   színpár a `--accent`, `--neon-2`, `--accent-2` együtt (`PALETTES` a `lib/theme.js`-ben, `<html data-pal>`,
   felhasználónként `filmlista-szinpar:<userId>`; a megosztott oldalon nincs; téka mellett nem érvényes). Színek:
   `02b-szinparok.css`. **Hex értékű új `--accent`-függő tokennél (mint a `--chevron-accent`) a párokba is kell
-  érték**; új pár kontrasztja: `munka/terv-3/terv-142/szinek.mjs`. A Kinézet sorainak mintája a `PALETTES`
+  érték**; új pár kontrasztja: `munka/eszkozok/szinpar-kontraszt/szinek.mjs`. A Kinézet sorainak mintája a `PALETTES`
   `colors` / `ink` hexjéből rajzol – **a `02b-szinparok.css` színeinek változásakor ott is**.
 - **Videotéka: a sötét és a világos kinézet nem változhat** – minden téka-szabály `:root[data-theme='teka']`-val
   kezdődik (`03-teka-szinek.css`, `35-teka-felulet.css`), a téka elemei csak `useTheme() === 'teka'` mellett kerülnek
-  a lapra (`lib/teka.js`). Ellenőrzés: `munka/terv-3/terv-d/osszevet.mjs` (HEAD vs. új fordítás képpontosan).
+  a lapra (`lib/teka.js`). Ellenőrzés: `munka/eszkozok/kinezet-osszevetes/osszevet.mjs` (HEAD vs. új fordítás képpontosan).
 
 ### Fő lista – `components/Watchlist.js` + `components/list/`
 - A `Watchlist` csak összeköt; a logika a `components/list/` hookjaiban. Az ablakok egy állapotban (`dialog`,
@@ -525,7 +531,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - Megnézett és abbahagyott cím: fekete-fehér, fakó borító, tompított, de olvasható szöveg (`--watched-text`, ≥ 4,5:1)
   – nem az egész sor átlátszó; rámutatva és fókuszban teljes színű.
 - **Színek**:
-  - **Új színtokennél a világosba is kell érték**, és mérd a kontrasztot (`munka/terv-3/terv-50/kontraszt.mjs`,
+  - **Új színtokennél a világosba is kell érték**, és mérd a kontrasztot (`munka/eszkozok/kontrasztmeres/kontraszt.mjs`,
     `VEGLEGES=1`). Tokenek OKLCH-ban, mellettük megjegyzésben a hex (hexből: `munka/dizajn-2/eszkozok/oklch.mjs`); a
     build hex / `lab()` tartalékot generál, ezért a teszt vásznon át, sRGB-ben hasonlít (`rgbOf`).
   - **Beégetett színt ne használj**: fátyol `rgb(var(--tint) / 0.05)`, árnyék `rgb(var(--shade) / calc(0.6 *
@@ -570,12 +576,12 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   mikor ne zárjon (bevitel / szerkesztés / megerősítés / folyamatban lévő művelet); ha szándékosan nem zár, írd oda
   megjegyzésben. Ha egy másik `<dialog>`-on belül nyílik a React-fában, a külső `onClose` csak a sajátjára zárjon
   (`e.target === e.currentTarget`) – a React a belső „close” eseményét is továbbítja.
-- Új dizájnötletnél: előbb látványterv (képek a valódi appból, `munka/terv-3/terv-84/` mintára), beépítés csak Norbi
+- Új dizájnötletnél: előbb látványterv (képek a valódi appból, `munka/eszkozok/latvanyterv-minta/` mintára), beépítés csak Norbi
   jóváhagyása után.
 - **Felhasználói leírás** (`FELHASZNALOI-LEIRAS.md`, képek: `docs/kepek/*.jpg`): **csak Norbi kérésére, időszakosan
   frissül**; fejlesztés commitjában ne nyúlj hozzá. Frissítéskor: a leírás utolsó commitja óta készült változások
   (`git log $(git log -1 --format=%H -- FELHASZNALOI-LEIRAS.md)..HEAD`) alapján a szakaszok, a változott felület képei
-  (`eszkoz/proba-lista.mjs`, majd `munka/terv-3/33-leiras/leiras-kepek.mjs <név>`; a jelölők és a szöveg számai
+  (`eszkoz/proba-lista.mjs`, majd `munka/eszkozok/leiras-kepek/leiras-kepek.mjs <név>`; a jelölők és a szöveg számai
   egyezzenek), az „Utolsó frissítés” dátuma, a végén a **Mérföldkövek** (csak nagyobb funkciók, legújabb felül, egy
   sor naponta; részletes változásnapló nincs). Új funkció a meglévő számozott fejezetbe kerül, ne újba; a címsorokat
   ne írd át (hivatkozások mutatnak rájuk). Norbi szemszögéből, pontos feliratokkal, könnyed, tegező, de pontos
@@ -583,7 +589,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 
 ## Elvetett ötletek
 Norbi sok kinézeti és funkcióötletet elvetett. **Új ötlet vagy funkció javaslata előtt nézd át a
-`munka/terv-3/TERV.md` „Elvetett ötletek” részét**, és ami ott szerepel, magadtól ne javasold újra.
+`munka/TERV.md` „Elvetett ötletek” részét**, és ami ott szerepel, magadtól ne javasold újra.
 
 ## Fejlesztői megjegyzés
 - Ha a terminál nem ismeri a `node` / `npm` parancsot, a VS Code-ot újra kell indítani (Node: `C:\Program
@@ -618,7 +624,12 @@ Norbi sok kinézeti és funkcióötletet elvetett. **Új ötlet vagy funkció ja
   átírja a sort; a próbalista (`eszkoz/proba-lista.mjs`) is így vesz fel.
 - A régi fő teszt 11 szakasza (`eszkoz/fo-kozos.mjs`) felvett kiinduló állapotból indul (`eszkoz/minta/fo-teszt/`,
   újra: `FELVESZ=1`).
-- **Teljes tesztkör**: `munka/e2e/teljes.sh` (a scratchpadbe másolt e2e mappából, Git Bash-ben, ~40 perc; egy mappa:
+- **Mikor melyik teszt fut**: alapból **csak az érintettek** (az új teszt + amelyek a módosított komponenst / szelektort
+  használják). **Teljes tesztkör csak**: csomagfrissítés után; nagy, több részből álló munka legvégén egyszer (nem
+  részenként); ha az app közös alapja változik (belépés, a lista betöltése, mentés, offline működés); vagy ha Norbi
+  kéri. Egymás utáni nagy munkáknál (pl. K1 + K2) egy közös kör, a legvégén. Ha nem Norbi kérte, indítás előtt mondd
+  meg, miért kell és mennyi idő, és várd meg a válaszát. Ha kimarad, a záró üzenetben írd meg, mi nem lett ellenőrizve.
+- **Teljes tesztkör**: `munka/e2e/teljes.sh` (a scratchpadbe másolt e2e mappából, Git Bash-ben, ~30 perc; egy mappa:
   `CSAK=kinezet`, a meglévő fordítással `NOBUILD=1`); minden teszt után üríti a tesztfiókot. Összesítő:
   `teljes/osszesito.txt`, lépésszámok: `node eszkoz/lepesszam.mjs teljes`.
 - Képernyőkép / videó a tesztfiókról: a fejléc e-mail-címét mintacímre kell cserélni

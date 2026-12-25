@@ -85,7 +85,7 @@
   --glint: 255 255 255;
   --lg-fill: 64%;
   /* a felhasználói leírás számozott jelölője (terv-3 52.7): a képek jelölőivel azonos, ezért mindkét
-     témában ugyanaz (munka/terv-3/33-leiras/leiras-kepek.mjs) */
+     témában ugyanaz (munka/eszkozok/leiras-kepek/leiras-kepek.mjs) */
   --marker-bg: oklch(82.45% 0.1486 73.35);  /* #ffb547 */
   --marker-ink: oklch(18.89% 0.026 77.5);   /* #1a1206 */
   --danger-ink: #2a0d09; /* felirat a teli piros gombon */

@@ -7,7 +7,7 @@
    (--chevron-accent, --check-mark) itt kell megadni.
    A téka nem változik: a sötét szabály csak data-theme nélkül (és az OLED-ben – terv-3 148), a világos csak
    data-theme="light" mellett érvényes (az erősségük 0,3,0 – a 01 / 02 szabályai fölött, a sorrendtől függetlenül). A sötét szigetek világosban is a
-   pár sötét színeit kapják. Kontraszt (munka/terv-3/terv-142/szinek.mjs): minden szöveg ≥ 4,5:1 mindkét témában.
+   pár sötét színeit kapják. Kontraszt (munka/eszkozok/szinpar-kontraszt/szinek.mjs): minden szöveg ≥ 4,5:1 mindkét témában.
    P3-on nem élénkebb (csak az Alap). */
 
 /* Mérgező: lime gombok, lila saját jelölés */
