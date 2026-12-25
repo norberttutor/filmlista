@@ -128,13 +128,14 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   Beállítások ablakban váltod).
 - **Szűrők alapállapota** (`DEFAULT_FILTERS`): Filmek – Megnézendő – Nem letöltött – Összes műfaj – Franchise
   nélkül. „Folyamatban” / „Abbahagyva” csak sorozatos típusnál. A Mama-szűrő sorozatnál / franchise-ra szűrve nem
-  szűr. Franchise választásakor a típus „all”, az állapot „Mind”; megszűnésekor vissza Filmek (a franchise-lista
-  minden frissülésekor is – `useListFilters`; a másik gépen törölt franchise jelzése elveszhet). Asztalon (≥ 641 px)
-  saját lenyílók (`FranchiseFilter`), telefonon natív `<select>`. **2560 px-en a szűrősor egy sor** (háromjegyű
-  darabszámokkal ~33 px tartalék): új szűrőnél mérd újra.
+  szűr. Franchise választásakor a típus „all” („Filmek és sorozatok”), az állapot „Mind”; megszűnésekor vissza Filmek
+  – ha a választás előtt is „all” volt, az marad (`bothBeforeFranchise`) –, a franchise-lista minden frissülésekor is
+  (`useListFilters`; a másik gépen törölt franchise jelzése elveszhet). Asztalon (≥ 641 px) saját lenyílók
+  (`FranchiseFilter`), telefonon natív `<select>`. **2560 px-en a szűrősor egy sor** (Filmeknél, háromjegyű
+  darabszámokkal ~33 px tartalék; a másik két típusnál kettő): új szűrőnél mérd újra.
 - **Saját alapszűrő** (Beállítások → Lista, `user_settings.default_filters`, `defaultFilters()`): a `DEFAULT_FILTERS`
-  helyett ez áll be induláskor és az alaphelyzet gombra (`useListFilters` `defaults`); csak Filmek / Sorozatok, franchise
-  nélkül. **Új szűrőnél a `defaultFilters()` ellenőrzése és a `describeFilters()` is kell.**
+  helyett ez áll be induláskor és az alaphelyzet gombra (`useListFilters` `defaults`); franchise-ra nem szűrhet. **Új
+  szűrőnél a `defaultFilters()` ellenőrzése és a `describeFilters()` is kell.**
 - **„Hol nézhető?” szűrő** (`lib/providers.js`): a `titles.watch_providers` alapján, csak a `PROVIDERS` nyolc
   szolgáltatója + „Egyiken sem”; a még nem ellenőrzött cím (`null`) csak a „Bárhol”-ba számít. Választáskor a
   Letöltés „Mind”-re vált (nem áll vissza); a darabszám a Letöltés-szűrő nélkül számol. Csak akkor látszik, ha van

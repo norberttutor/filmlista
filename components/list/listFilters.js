@@ -7,12 +7,12 @@ export const NO_FRANCHISE = 'none';
 // a Filmek nézet állapotszűrőjében nincs ilyen gomb (a „Filmek és sorozatok” / Sorozatok nézetben van)
 export const MOVIE_HIDDEN_STATUSES = new Set([DROPPED_STATUS, 'watching']);
 
+// franchise választásakor és kereséskor magától „Filmek és sorozatok”-ra vált
 export const TYPES = [
+  { code: 'all', name: 'Filmek és sorozatok' },
   { code: 'movie', name: 'Filmek' },
   { code: 'tv', name: 'Sorozatok' },
 ];
-// csak kiválasztott franchise vagy keresés mellett választható (akkor ez az alapértelmezés)
-export const BOTH_TYPES = { code: 'all', name: 'Filmek és sorozatok' };
 
 export const DOWNLOAD_FILTERS = [
   { code: 'all', name: 'Összes' },
@@ -32,9 +32,9 @@ export const DEFAULT_FILTERS = {
 };
 
 // Saját alapszűrő (terv-3 158.7, a Beállítások Lista szakaszából – user_settings.default_filters): a mentett érték a
-// DEFAULT_FILTERS (az eredeti) mezőire; franchise-ra nem szűrhet ('' vagy NO_FRANCHISE), típusa Filmek vagy
-// Sorozatok (a „Filmek és sorozatok” csak franchise-szal / kereséssel választható), a csak sorozatnál érvényes állapot
-// (Folyamatban, Abbahagyva – MOVIE_HIDDEN_STATUSES) filmnél nem. Hibás / hiányzó mező: az eredeti értéke.
+// DEFAULT_FILTERS (az eredeti) mezőire; franchise-ra nem szűrhet ('' vagy NO_FRANCHISE), a csak sorozatnál érvényes
+// állapot (Folyamatban, Abbahagyva – MOVIE_HIDDEN_STATUSES) a Filmek típusnál nem. Hibás / hiányzó mező: az eredeti
+// értéke.
 export function defaultFilters(saved) {
   if (!saved || typeof saved !== 'object') return DEFAULT_FILTERS;
   const f = { ...DEFAULT_FILTERS };
@@ -50,7 +50,7 @@ export function defaultFilters(saved) {
 // letöltött”, „Összes műfaj”, „Franchise nélkül” – a „Hol nézhető?” és a Mama csak beállítva
 export function describeFilters(f, statuses, { providerName = (v) => v, mamaName = (v) => v } = {}) {
   return [
-    (f.type === 'all' ? BOTH_TYPES : TYPES.find((t) => t.code === f.type))?.name,
+    TYPES.find((t) => t.code === f.type)?.name,
     f.status === 'all' ? 'Minden állapot' : (statuses.find((s) => s.code === f.status)?.name ?? f.status),
     f.downloaded === 'all' ? 'Letöltött és nem letöltött' : DOWNLOAD_FILTERS.find((d) => d.code === f.downloaded)?.name,
     f.genre || 'Összes műfaj',

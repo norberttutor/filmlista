@@ -23,7 +23,7 @@ import { MAMA_OPTIONS } from '@/lib/titles';
 import { useSlidingThumb } from '@/lib/useSlidingThumb';
 import { useScrollFade } from '@/lib/useScrollFade';
 import { scrollBehavior } from '@/lib/motion';
-import { DOWNLOAD_FILTERS, NO_FRANCHISE } from '@/components/list/listFilters';
+import { DOWNLOAD_FILTERS, NO_FRANCHISE, TYPES } from '@/components/list/listFilters';
 import { NO_PROVIDER, PROVIDERS, PROVIDER_LOGO_BASE } from '@/lib/providers';
 
 function Chip({ active, onClick, label, count, icon, className }) {
@@ -102,7 +102,7 @@ export default function FilterBar({ f, isPhone, isDesktop, view, changeView, sec
           value={f.type}
           onChange={(e) => f.changeType(e.target.value)}
         >
-          {f.typeOptions.map((t) => (
+          {TYPES.map((t) => (
             <option key={t.code} value={t.code}>
               {t.name}
             </option>
@@ -116,7 +116,7 @@ export default function FilterBar({ f, isPhone, isDesktop, view, changeView, sec
           lead="icon"
           value={f.type}
           onChange={f.changeType}
-          options={f.typeOptions.map((t) => ({ value: t.code, label: t.name, icon: TYPE_ICONS[t.code] }))}
+          options={TYPES.map((t) => ({ value: t.code, label: t.name, icon: TYPE_ICONS[t.code] }))}
         />
       )}
 

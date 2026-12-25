@@ -9,7 +9,6 @@ import { franchisesWithOrder, orderedItems } from '@/lib/watchOrder';
 // elírásnál egy betűnyi eltéréssel (terv-3 66)
 import { fold, matchTitle, resolveWords, searchIndex } from '@/lib/listSearch';
 import {
-  BOTH_TYPES,
   DEFAULT_FILTERS,
   DOWNLOAD_FILTERS,
   FRANCHISE_SORT,
@@ -31,6 +30,9 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
   // (Norbi kérése, 2026-10-06); ez az előtte beállított érték – a franchise-szűrő megszűnésekor visszajön.
   // Kézi állapotválasztás vagy szűrőcsere (applyFilters) után nincs mit visszaállítani.
   const statusBeforeFranchise = useRef(null);
+  // a típus is magától „Filmek és sorozatok” lesz, a franchise-szűrő megszűnésekor pedig újra Filmek – kivéve, ha már
+  // a franchise választása előtt is „Filmek és sorozatok” volt (kézzel vagy az alapszűrőből): akkor az marad
+  const bothBeforeFranchise = useRef(false);
 
   const [status, setStatus] = useState(defaults.status);
   const [type, setType] = useState(defaults.type);
@@ -223,7 +225,6 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
     return { genre: genre_, mama: mama_, provider: provider_ };
   }, [ofType, franchise, searching, words, searchIdx, status, downloaded, mamaFilter, genre, provider]);
 
-  const typeOptions = franchiseChosen || searching ? [BOTH_TYPES, ...TYPES] : TYPES;
   const sortOptions = orderAvailable ? [WATCH_ORDER, ...SORTS] : SORTS;
   function changeSort(code) {
     if (code === WATCH_ORDER.code) {
@@ -319,12 +320,22 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
     if (MOVIE_HIDDEN_STATUSES.has(status)) setStatus('all');
   }
 
+  // franchise választása előtt hívva (keresés közben a keresés előtti szűrők számítanak); másik franchise-ra váltva
+  // az első előtti marad
+  function noteTypeBeforeFranchise() {
+    const f = beforeSearch.current ?? filters;
+    if (f.franchise === '' || f.franchise === NO_FRANCHISE) bothBeforeFranchise.current = f.type === 'all';
+  }
+  // a „Filmek és sorozatok”-at csak a franchise-szűrő állította be: a megszűnésekor újra Filmek
+  const bothByFranchise = () => franchiseChosen && type === 'all' && !searching && !bothBeforeFranchise.current;
+
   // franchise kiválasztásakor alapból a filmek és a sorozatok is látszanak;
-  // ha a franchise-szűrő megszűnik (és nincs keresés), újra Filmek
+  // ha a franchise-szűrő megszűnik (és nincs keresés), újra Filmek (bothByFranchise)
   function changeFranchise(value) {
     setFranchise(value);
     setOrderSort(true);
     if (value !== '' && value !== NO_FRANCHISE) {
+      noteTypeBeforeFranchise();
       setType('all');
       setGenre('');
       if (statusBeforeFranchise.current === null) statusBeforeFranchise.current = status;
@@ -333,8 +344,12 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
     }
     const restore = statusBeforeFranchise.current;
     statusBeforeFranchise.current = null;
-    const toMovies = type === 'all' && !searching;
-    if (restore !== null) setStatus(toMovies && MOVIE_HIDDEN_STATUSES.has(restore) ? 'all' : restore);
+    const toMovies = bothByFranchise();
+    if (restore !== null) {
+      // Filmeknél (a franchise mellett kézzel választva is) csak sorozatnál létező állapot nem jöhet vissza: üres lenne
+      const movies = toMovies || type === 'movie';
+      setStatus(movies && MOVIE_HIDDEN_STATUSES.has(restore) ? 'all' : restore);
+    }
     if (toMovies) backToMovies();
   }
 
@@ -346,7 +361,7 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
     if (b && gone(b.franchise)) {
       // mint a changeFranchise(''): a franchise-szűrő megszűnésekor a „Filmek és sorozatok” helyett újra Filmek
       const next = { ...b, franchise: '' };
-      if (b.type === 'all') {
+      if (b.type === 'all' && !bothBeforeFranchise.current) {
         next.type = 'movie';
         if (b.genre && !titles.some((t) => t.media_type === 'movie' && t.genres?.includes(b.genre))) next.genre = '';
         if (MOVIE_HIDDEN_STATUSES.has(b.status)) next.status = 'all';
@@ -409,6 +424,7 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
   // a Franchise-ok ablakból („Szűrés erre”): a lista ennek a franchise-nak minden címét mutatja
   // (a többi szűrő elenged, a keresés törlődik)
   function showFranchise(id) {
+    noteTypeBeforeFranchise();
     clearSearch();
     applyFilters({ ...SEARCH_FILTERS, franchise: String(id) });
     setOrderSort(true);
@@ -417,7 +433,7 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
   // a telefonos "Szűrők" gomb rövid összegzése, pl. "Filmek · Megnézendő · Nem letöltött ·
   // Franchise nélkül"
   const filterSummary = [
-    (type === 'all' ? BOTH_TYPES : TYPES.find((t) => t.code === type))?.name,
+    TYPES.find((t) => t.code === type)?.name,
     status === 'all' ? 'Minden állapot' : statuses.find((s) => s.code === status)?.name,
     downloaded !== 'all' && DOWNLOAD_FILTERS.find((d) => d.code === downloaded)?.name,
     genre,
@@ -433,7 +449,7 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
   // telefonon a beállított szűrők címkeként (terv-3 101): a × az adott szűrőt „Összes” / „Mind” értékre állítja
   // (ugyanazokkal a függvényekkel, mint a lenyílók); a típus mindig be van állítva, azon nincs ×
   const activeFilters = [
-    { key: 'type', label: (type === 'all' ? BOTH_TYPES : TYPES.find((t) => t.code === type))?.name },
+    { key: 'type', label: TYPES.find((t) => t.code === type)?.name },
     status !== 'all' && { key: 'status', label: statuses.find((s) => s.code === status)?.name, clear: () => pickStatus('all') },
     downloaded !== 'all' && {
       key: 'downloaded',
@@ -472,9 +488,9 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
   }, [defaults]); // (csak az alap változására)
 
   // "Szűrők törlése" üres találatnál: minden cím látszik. Keresés közben a keresés marad; anélkül
-  // a típus is (a "Filmek és sorozatok" csak franchise-szal választható, abból Filmek lesz).
+  // a típus is (ha a "Filmek és sorozatok"-at csak a franchise-szűrő állította be, abból Filmek lesz).
   function clearFilters() {
-    applyFilters(searching ? SEARCH_FILTERS : { ...SEARCH_FILTERS, type: type === 'all' ? 'movie' : type });
+    applyFilters(searching ? SEARCH_FILTERS : { ...SEARCH_FILTERS, type: bothByFranchise() ? 'movie' : type });
   }
 
   return {
@@ -500,7 +516,6 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
     describe,
     atSearchFilters,
     // a választható értékek és darabszámok
-    typeOptions,
     sortOptions,
     shownStatuses,
     countByStatus,
