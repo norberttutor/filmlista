@@ -42,6 +42,7 @@ import { useBackLayer } from '@/lib/backClose';
 import PullRefresh from '@/components/PullRefresh';
 import { errorCounts } from '@/lib/errorLog';
 import FilterBar from '@/components/list/FilterBar';
+import PriorityBand from '@/components/list/PriorityBand';
 import SearchNote from '@/components/list/SearchNote';
 import { moreMenuItems } from '@/components/list/moreItems';
 import { useListData } from '@/components/list/useListData';
@@ -448,6 +449,10 @@ export default function Watchlist({ session }) {
             }
           />
 
+          {/* a zászlóval kiemelt címek (terv-3 163): a szűrőktől függetlenül mind; keresés közben és franchise-ra szűrve
+              nincs */}
+          {!searching && !f.franchiseChosen && <PriorityBand titles={titles} onOpen={openEditor} />}
+
           {/* franchise-ra szűrve: a gyűjtemény sávja (hány címét láttad; az ablakban a TMDB-gyűjtemények, a további címek, kézi hozzárendelés) */}
           {f.franchiseChosen && !searching && franchiseName.has(Number(f.franchise)) && (
             <FranchiseCollection
@@ -699,6 +704,13 @@ export default function Watchlist({ session }) {
           onClose={() => {
             setEditing(null);
             setPicked(false);
+            // a „Kiemelt” sávból nyitott cím közben lekerülhetett onnan (pl. Megnézve): a kapszulája már nem kaphatja
+            // vissza a fókuszt, a sáv elejére (ha már sáv sincs, a szűrőkre) kerül
+            const from = editorFrom.current;
+            if (from && !from.isConnected && from.matches('.prio-thumb')) {
+              const next = document.querySelector('.prio-item') ?? document.querySelector('.filters button');
+              next?.focus({ preventScroll: true });
+            }
           }}
         />
       )}

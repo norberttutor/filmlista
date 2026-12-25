@@ -140,6 +140,10 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   szolgáltatója + „Egyiken sem”; a még nem ellenőrzött cím (`null`) csak a „Bárhol”-ba számít. Választáskor a
   Letöltés „Mind”-re vált (nem áll vissza); a darabszám a Letöltés-szűrő nélkül számol. Csak akkor látszik, ha van
   ellenőrzött cím. Logó a borítón nincs.
+- **„Kiemelt” sáv** (`PriorityBand`, a szűrősor alatt): az adatlap zászlójával kiemelt címek (`priority_at`), elöl a
+  legutóbbi, **a szűrőktől függetlenül mind**; keresés közben és franchise-ra szűrve nincs. A cím a listában is a helyén
+  marad. „Megnézve” / „Abbahagyva” leveszi, a visszavonása visszateszi: **új, állapotot író útnál az állapot mellé
+  `unflag()`, a visszavonandó értékek az `undoValues()`-ból (évadokból számoltnál `lostFlag()`)** (`lib/titles.js`).
 - **Keresés** (`lib/listSearch.js`, elírás-tűrés): gépeléskor a szűrők félreállnak; a mező azonnal frissül, a szűrés
   `startTransition`-ben. **A tesztek a keresőbe írás után az `input.list-search[data-searched]` értékére várnak**
   (új tesztben is).
@@ -204,7 +208,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - „Cím másolása” (`CopyTitle`): telefonon nincs (≤ 640 px, CSS). A `<h2>`-n belül az utolsó szóval együtt törik
   (`.title-end`); **a gomb mérete nem változhat** (a „Másolva” `::after` buborék), különben a cím kattintásra
   újratörik. A gombban nincs szöveg (a tesztek a `#editor-title` szövegét hasonlítják); az ablak neve a rejtett
-  `#editor-title-name` (a `PersonPage`-en is).
+  `#editor-title-name` (a `PersonPage`-en is). Utána a kiemelés zászlója (`TitleFlag`, telefonon is; előnézetben
+  nincs), ugyanezekkel a megkötésekkel; a neve bekapcsolva is „Kiemelés” (`aria-pressed`).
 - **Azonnali mentés**: minden mező kattintásra ment (`save()` → `saveRow`), nincs Mentés / Mégse; `.saved-note`
   visszavonással (10 mp). A törölt franchise üresre állítása nem mentendő (`deleted` ref).
 - `watched_at` nem látszik (megnézettre állításkor a mai nap). „Abbahagyva” csak sorozatnál.
@@ -386,7 +391,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - `public/sw.js` + `lib/offline.js`: service worker (csak kiadott változatban); az `/api` és a Supabase nem
   tárolódik. Az oldal előbb a hálózatról jön; 3 mp után, net nélkül és szerverhibánál (5xx) a tárolt lap indul.
   A borítótároló a tárolt listából dönt: `LIST_SIZES` w342 / w185 – **a `PosterCard` / `TitleTable` /
-  `FranchiseFilter` képméretének változásakor itt is**. **A tárolás módjának változásakor emeld a `VERSION`-t.**
+  `FranchiseFilter` / `PriorityBand` képméretének változásakor itt is**. **A tárolás módjának változásakor emeld a `VERSION`-t.**
   Minden válasz a `respond()`-on át: a tároló hibájánál (már a `caches.open`-nél is) a hálózatról; a tárolóba írás
   hibája nem buktathatja el a választ. Lista: IndexedDB (`loadSnapshot` / `saveSnapshot` / `clearSnapshots`).
   „Helyben tárolt adatok” ürítése (`clearLocalData`): a tárolt listák + minden `filmlista-*` tároló, utána újratöltés;
@@ -440,8 +445,12 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   sorozatnál `first_air_date`. `runtime` perc, sorozatnál a legutóbbi részé (a TMDB `episode_run_time` szinte mindig
   üres). `series_status` a TMDB `status` szövege (a kliens fordítja). `mc_rating` 0–100 (sorozatnál gyakran
   nincs; `mc_checked_at` NULL → az `imdb_rating_updated_at` számít, 1970: a felvételkor az OMDb hibázott, esedékes); az `rt_rating` (Rotten Tomatoes) oszlop a régi értékekkel megmaradt, de az OMDb már nem adja – semmi nem írja
-  / olvassa. `watch_providers` int[] (`[]` sehol, NULL még nem néztük). `*_checked_at` ellenőrzési időbélyegek.
+  / olvassa. `watch_providers` int[] (`[]` sehol, NULL még nem néztük). `priority_at`: mikor lett kiemelve (NULL:
+  nincs). `*_checked_at` ellenőrzési időbélyegek.
 - Triggerek: „Megnézve”-re váltáskor `is_downloaded` hamis (utána kézzel bejelölhető; a felület is leveszi).
+  „Megnézve” / „Abbahagyva” váltáskor a `priority_at` is törlődik (`titles_unflag_when_done`; utána kézzel újra
+  kiemelhető), kivéve, ha ugyanaz az UPDATE más időt ír bele (visszavonás). **A triggerek név szerinti sorrendben futnak: ennek a
+  végleges, évadokból számolt állapot kell – maradjon az utolsó.**
   `title_seasons` (PK `(title_id, season_number)`): a sorozat `status` / `is_downloaded` / `watched_at` az évadokból
   számolódik – minden megjelent évad megnézve → `watched`; van megkezdett → `watching`; különben `to_watch`; a
   bejelentett évad nem számít; kivétel a kézi `dropped`. Évados sorozat `status`-ának közvetlen írásakor (a `dropped`
@@ -531,7 +540,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   - `--accent` (neon türkiz): gombok, állapotok („Folyamatban” is), kiválasztott szűrők, fókuszkeret. Teli türkiz
     csak a fő műveleteknél (Cím hozzáadása, Hozzáadás a listához, Belépés); a kiválasztott állapot `--accent-soft`
     háttér + `--accent-line` keret. P3-on élénkebb `--accent` / `--accent-2`.
-  - `--accent-2` (borostyán): **csak a saját jelöléseken** (saját értékelés, Mama, harang száma, Statisztika
+  - `--accent-2` (borostyán): **csak a saját jelöléseken** (saját értékelés, Mama, kiemelés, harang száma, Statisztika
     értékelés-csempéi), soha nem gombszín.
   - Állapotszínek `--st-<kód>`; **új állapotnál szín és `[data-status=...]` szabály is kell** (kártya és sor).
   - Tartalomfajták (soha nem gombszínek; teljes erővel csak apró jelölésen): `--c-coral` mozi, `--c-indigo`

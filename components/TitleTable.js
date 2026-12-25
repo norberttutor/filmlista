@@ -7,6 +7,7 @@ import {
   formatDate,
   releaseState,
   todayDate,
+  unflag,
   DEFAULT_STATUS,
   DROPPED_STATUS,
   MAMA_OPTIONS,
@@ -191,8 +192,9 @@ function TitleRow({
       // ugyanúgy, mint a szerkesztő ablakban: megnézettnél a mai nap, ha még nincs dátum
       watched_at: code === 'watched' ? t.watched_at ?? todayDate() : null,
       // megnézettre állításkor a "Letöltve" törlődik (az adatbázis-trigger is ezt teszi,
-      // itt azért küldjük, hogy a pipa azonnal eltűnjön)
+      // itt azért küldjük, hogy a pipa azonnal eltűnjön); Megnézve / Abbahagyva: a kiemelés is lekerül
       ...(becomesWatched && { is_downloaded: false }),
+      ...unflag(t, code),
     });
   }
 

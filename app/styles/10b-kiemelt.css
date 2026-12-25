@@ -1,0 +1,197 @@
+/* ---------- „Kiemelt” sáv a szűrősor alatt (terv-3 163, components/list/PriorityBand.js) ----------
+   Egy sor: elöl borostyán zászló (saját jelölés), felirat és darabszám, utána címenként egy 48 px magas kapszula (apró
+   borító, cím, adatsor). Nem tapad le: a listával együtt görög. Az adatlap zászlója: 30-adatlap-mezok.css. */
+.prio-band {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.1rem;
+  margin: 0.9rem var(--gutter) 0;
+}
+
+.prio-label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.45rem;
+  height: 3rem; /* a kapszuláké (a sor a görgetősávval magasabb lehet) */
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: normal;
+}
+
+.prio-label svg {
+  flex: none;
+  color: var(--accent-2);
+}
+
+.prio-label .flag-cloth {
+  fill: currentColor;
+}
+
+.prio-count {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ha nem fér ki, oldalra görgethető; a széle arra halványul, amerre van még cím (lib/useScrollFade) */
+.prio-row {
+  --fade-s: 0rem;
+  --fade-e: 0rem;
+  display: flex;
+  flex: 1;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, black var(--fade-s), black calc(100% - var(--fade-e)), transparent);
+  mask-image: linear-gradient(90deg, transparent, black var(--fade-s), black calc(100% - var(--fade-e)), transparent);
+}
+
+.prio-row[data-fade-start] {
+  --fade-s: 1.5rem;
+}
+
+.prio-row[data-fade-end] {
+  --fade-e: 2.5rem;
+}
+
+/* görgethető: hely a görgetősáv fölött */
+.prio-row:is([data-fade-start], [data-fade-end]) {
+  padding-bottom: 0.3rem;
+}
+
+.prio-row > li {
+  flex: none;
+}
+
+.prio-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  height: 3rem;
+  max-width: 16rem;
+  padding: 0 0.9rem 0 0;
+  overflow: hidden;
+  color: var(--text);
+  text-align: left;
+  background: color-mix(in oklab, var(--surface) 72%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+@media (hover: hover) {
+  .prio-item:hover {
+    background: linear-gradient(var(--hover-tint) 0 0), var(--surface);
+    border-color: var(--muted);
+  }
+}
+
+.prio-item:active {
+  background: linear-gradient(var(--press-tint) 0 0), var(--surface);
+}
+
+/* a sor (overflow) a kívül futó keretet levágná */
+.prio-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.prio-thumb {
+  flex: none;
+  align-self: stretch;
+  width: 2rem;
+  background: var(--placeholder-bg);
+}
+
+.prio-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.prio-text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.prio-text b,
+.prio-text small {
+  overflow: hidden;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.prio-text b {
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.prio-text small {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* érintőképernyőn ujjal húzható: görgetősáv nem kell */
+@media (max-width: 640px), (hover: none) {
+  .prio-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .prio-row:is([data-fade-start], [data-fade-end]) {
+    padding-bottom: 0;
+  }
+}
+
+/* telefonon elöl csak a zászló, alatta a darabszám; a sor a képernyő széléig ér */
+@media (max-width: 640px) {
+  .prio-band {
+    gap: 0.7rem;
+    margin-right: 0;
+  }
+
+  .prio-label {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1rem;
+  }
+
+  /* a felirat a felolvasónak megmarad */
+  .prio-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .prio-count {
+    font-size: 0.78rem;
+    line-height: 1;
+  }
+
+  .prio-row {
+    gap: 0.5rem;
+    padding-right: var(--gutter);
+  }
+
+  .prio-item {
+    gap: 0.5rem;
+    max-width: 12rem;
+    padding-right: 0.7rem;
+  }
+}
+
+/* a borítók a sávhoz közelebb kezdődnek (≥ 1400 px-en a rács felső térköze eleve kicsi – 32-lablec.css) */
+@media (max-width: 1399px) {
+  .prio-band + .grid {
+    padding-top: 1.15rem;
+  }
+}

@@ -148,9 +148,82 @@
   color: var(--text);
 }
 
+/* a kiemelés zászlója (terv-3 163, components/TitleFlag.js) a másolás-gomb után: kikapcsolva csak a zászló körvonala
+   (a másolás-gomb köre mellett ne legyen még egy kör; a jelenetképen üveg háttér – 39-adatlap-elrendezes.css),
+   bekapcsolva teli borostyán – saját jelölés. A kattintható felület (::before) nagyobb a látható körnél, de a
+   másolás-gombra nem lóg rá */
+.title-flag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: -0.35rem 0 -0.35rem 0.15rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  vertical-align: middle;
+}
+
+.title-flag::before {
+  content: '';
+  position: absolute;
+  inset: -0.35rem -0.35rem -0.35rem -0.1rem;
+  border-radius: 999px;
+}
+
+.title-flag svg {
+  display: block;
+  flex: none;
+}
+
+@media (hover: hover) {
+  .title-flag:hover:not(:disabled) {
+    color: var(--text);
+    border-color: var(--muted);
+    background-color: var(--hover-tint);
+  }
+}
+
+.title-flag:active:not(:disabled) {
+  background-color: var(--press-tint);
+}
+
+.title-flag[aria-pressed='true'],
+.title-flag[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--accent-2);
+}
+
+.title-flag[aria-pressed='true'] .flag-cloth {
+  fill: currentColor;
+}
+
 @media (max-width: 640px) {
   .title-copy {
     display: none;
+  }
+
+  /* telefonon a zászló közvetlenül a cím mögött, kisebben – a koppintható felülete 44 px marad */
+  .title-flag {
+    width: 1.6rem;
+    height: 1.6rem;
+    margin: -0.2rem 0 -0.2rem 0.25rem;
+  }
+
+  .title-flag::before {
+    inset: -0.65rem;
+  }
+
+  /* az utolsó szó és a zászló itt is együtt kerül új sorba, de ha a borító mellett együtt sem férnek ki (hosszú szó),
+     a zászló a szó alá törik, nem lóg ki */
+  .title-end {
+    display: inline-block;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: break-word;
   }
 }
 

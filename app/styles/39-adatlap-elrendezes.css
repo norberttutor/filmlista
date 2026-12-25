@@ -256,17 +256,17 @@
     text-shadow: 0 2px 18px rgb(var(--glass) / 0.55);
   }
 
-  /* a másolás-gomb (terv-3 146) a jelenetképen üveg háttérrel */
-  .editor-page.has-hero .editor-backdrop .title-copy:not([data-done='ok']) {
+  /* a másolás-gomb (terv-3 146) és a kiemelés zászlója (terv-3 163) a jelenetképen üveg háttérrel */
+  .editor-page.has-hero .editor-backdrop :is(.title-copy:not([data-done='ok']), .title-flag) {
     background-color: rgb(var(--glass) / 0.45);
   }
 
   /* rámutatva világosodik, lenyomva sötétedik – a fátyol az üveg fölött (az üveg háttere felülírta – K2) */
-  .editor-page.has-hero .editor-backdrop .title-copy:not([data-done='ok']):hover {
+  .editor-page.has-hero .editor-backdrop :is(.title-copy:not([data-done='ok']), .title-flag:not(:disabled)):hover {
     background-image: linear-gradient(var(--hover-tint), var(--hover-tint));
   }
 
-  .editor-page.has-hero .editor-backdrop .title-copy:not([data-done='ok']):active {
+  .editor-page.has-hero .editor-backdrop :is(.title-copy:not([data-done='ok']), .title-flag:not(:disabled)):active {
     background-image: linear-gradient(var(--press-tint), var(--press-tint));
   }
 

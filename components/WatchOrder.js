@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import {
   DEFAULT_STATUS,
   DROPPED_STATUS,
+  lostFlag,
   restoreSeasons,
   seasonAired,
   setSeasonStatus,
   todayDate,
+  unflag,
   updateTitle,
 } from '@/lib/titles';
 import { clearOrder, itemDone, itemLabel, itemMeta, nextItem, orderedItems, saveOrder } from '@/lib/watchOrder';
@@ -50,7 +52,7 @@ export default function WatchOrder({
   const [busy, setBusy] = useState({}); // tételkulcs → mentés folyamatban
   const [asking, setAsking] = useState(null); // tételkulcs: alatta „Hogy tetszett?”
   const [struck, setStruck] = useState(null); // tételkulcs: most pipálva – a kihúzás behúzódik
-  const [note, setNote] = useState(null); // { text, titleId, previous } – kitöltött évadok
+  const [note, setNote] = useState(null); // { text, titleId, previous, changes } – kitöltött évadok
   const noteTimer = useRef(null);
   const [dragging, setDragging] = useState(null);
   const [moved, setMoved] = useState(null); // { key, dir }: a mozgatás után a fókusz visszaadása
@@ -172,9 +174,10 @@ export default function WatchOrder({
     window.addEventListener('pointercancel', end);
   }
 
-  function showNote(text, titleId, previous) {
+  // changes: a cím visszavonáskor visszaírandó mezője (a „Megnézve” által levett kiemelés – terv-3 163), vagy null
+  function showNote(text, titleId, previous, changes) {
     clearTimeout(noteTimer.current);
-    setNote({ text, titleId, previous });
+    setNote({ text, titleId, previous, changes });
     noteTimer.current = setTimeout(() => setNote(null), 10000);
   }
 
@@ -190,8 +193,8 @@ export default function WatchOrder({
     try {
       await saveRow(
         t,
-        (r) => ({ ...r, seasons: r.seasons.map((s) => ({ ...s, ...restore.get(s.season_number) })) }),
-        () => restoreSeasons(n.titleId, n.previous),
+        (r) => ({ ...r, ...n.changes, seasons: r.seasons.map((s) => ({ ...s, ...restore.get(s.season_number) })) }),
+        () => restoreSeasons(n.titleId, n.previous, n.changes),
         onUpdated
       );
     } catch (err) {
@@ -228,12 +231,15 @@ export default function WatchOrder({
           onUpdated
         );
         row = result.row;
-        if (result.filled.length) showNote(`${t.title}: ${seasonRange(result.filled)} évad is megnézve.`, t.id, result.previous);
+        if (result.filled.length) {
+          showNote(`${t.title}: ${seasonRange(result.filled)} évad is megnézve.`, t.id, result.previous, lostFlag(t, row));
+        }
       } else {
         const changes = {
           status,
           watched_at: status === 'watched' ? t.watched_at ?? todayDate() : null,
           ...(status === 'watched' && { is_downloaded: false }),
+          ...unflag(t, status),
         };
         row = await saveRow(t, (r) => ({ ...r, ...changes }), () => updateTitle(t.id, changes), onUpdated);
       }

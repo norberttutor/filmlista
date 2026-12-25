@@ -17,6 +17,8 @@ import {
   releaseLabel,
   formatDate,
   todayDate,
+  unflag,
+  lostFlag,
   DEFAULT_STATUS,
   DROPPED_STATUS,
 } from '@/lib/titles';
@@ -76,7 +78,7 @@ function seasonInfo(s, aired) {
 // (apply(row)), mert közben függő mentések után kerülhet rá. A kitöltött / tömegesen jelölt
 // évadok egy ideig visszavonhatók (note).
 export function useSeasonActions(title, onUpdated, onError) {
-  const [note, setNote] = useState(null); // { text, previous }
+  const [note, setNote] = useState(null); // { text, previous, changes }
   const noteTimer = useRef(null);
   useEffect(() => () => clearTimeout(noteTimer.current), []);
 
@@ -95,10 +97,12 @@ export function useSeasonActions(title, onUpdated, onError) {
     }
   }
 
-  // dropped: a művelet előtt "Abbahagyva" volt (a visszavonás azt is visszaállítja)
+  // a visszavonás a cím saját mezőit is visszaírja: dropped – a művelet előtt "Abbahagyva" volt; a „Megnézve” által
+  // levett kiemelés (terv-3 163)
   function showNote(result, text, dropped = false) {
     clearTimeout(noteTimer.current);
-    setNote({ text, previous: result.previous, dropped });
+    const changes = { ...(dropped && { status: DROPPED_STATUS }), ...lostFlag(title, result.row) };
+    setNote({ text, previous: result.previous, changes });
     noteTimer.current = setTimeout(() => setNote(null), 10000);
   }
 
@@ -129,7 +133,8 @@ export function useSeasonActions(title, onUpdated, onError) {
       dropped
         ? (row) => {
             const m = marked(row);
-            return { ...m, status: statusFromSeasons(m) };
+            const status = statusFromSeasons(m);
+            return { ...m, status, ...unflag(row, status) };
           }
         : marked,
       async () => {
@@ -148,7 +153,7 @@ export function useSeasonActions(title, onUpdated, onError) {
   }
 
   async function undo() {
-    const { previous, dropped } = note;
+    const { previous, changes } = note;
     clearTimeout(noteTimer.current);
     setNote(null);
     const restore = new Map(previous.map((p) => [p.season_number, p]));
@@ -156,12 +161,9 @@ export function useSeasonActions(title, onUpdated, onError) {
       (row) => ({
         ...row,
         seasons: row.seasons.map((s) => ({ ...s, ...restore.get(s.season_number) })),
-        ...(dropped && { status: DROPPED_STATUS }),
+        ...changes,
       }),
-      async () => {
-        const row = await restoreSeasons(title.id, previous);
-        return dropped ? updateTitle(title.id, { status: DROPPED_STATUS }) : row;
-      }
+      () => restoreSeasons(title.id, previous, changes)
     );
   }
 
@@ -169,7 +171,10 @@ export function useSeasonActions(title, onUpdated, onError) {
   // újra a sorozat állapotát (bármit küldünk, ami nem "Abbahagyva").
   function setDropped(dropped) {
     return run(
-      (row) => ({ ...row, status: dropped ? DROPPED_STATUS : statusFromSeasons(row) }),
+      (row) => {
+        const status = dropped ? DROPPED_STATUS : statusFromSeasons(row);
+        return { ...row, status, ...unflag(row, status) };
+      },
       () => updateTitle(title.id, { status: dropped ? DROPPED_STATUS : DEFAULT_STATUS })
     );
   }

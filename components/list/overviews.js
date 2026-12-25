@@ -18,7 +18,7 @@ export const LIST_COLUMNS =
   'imdb_rating_updated_at, seasons_checked_at, backdrop_path, backdrop_checked_at, theatrical_release, ' +
   'digital_release, release_checked_at, tmdb_collection_id, collection_checked_at, franchise_suggestion_off, ' +
   'release_date, details_checked_at, runtime, series_status, rt_rating, mc_rating, mc_checked_at, ' +
-  'watch_providers, providers_checked_at, status_name, genres, seasons, overview_hash';
+  'watch_providers, providers_checked_at, priority_at, status_name, genres, seasons, overview_hash';
 
 // ennél több hiányzónál egyben (ezres adagokban) az összeset kéri, különben azonosítónként, adagolva
 const BULK_FROM = 200;

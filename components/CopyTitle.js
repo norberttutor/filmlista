@@ -66,8 +66,9 @@ export function useCopyTitle(text, headingRef) {
   return { done, copy };
 }
 
-// a cím szövege, a végén a gomb: az utolsó szó és a gomb együtt törik (white-space: nowrap)
-export function TitleWithCopy({ title, done, onCopy }) {
+// a cím szövege, a végén a gomb: az utolsó szó és a gomb együtt törik (.title-end); after: ami még a gomb után, vele
+// együtt áll (a kiemelés zászlója – components/TitleFlag.js)
+export function TitleWithCopy({ title, done, onCopy, after = null }) {
   const m = /^([\s\S]*\s)?(\S+)\s*$/.exec(title ?? '');
   if (!m) return title;
   return (
@@ -86,6 +87,7 @@ export function TitleWithCopy({ title, done, onCopy }) {
         >
           {done === 'ok' ? OK_ICON : COPY_ICON}
         </button>
+        {after}
       </span>
     </>
   );

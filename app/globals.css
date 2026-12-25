@@ -15,6 +15,7 @@
 @import './styles/08-ertesitesek.css'; /* harang */
 @import './styles/09-kereso.css'; /* „Cím hozzáadása” panel */
 @import './styles/10-szurok.css'; /* szűrősor, fokozatos elmosás, franchise-szűrő */
+@import './styles/10b-kiemelt.css'; /* „Kiemelt” sáv a szűrősor alatt */
 @import './styles/11-lista-allapot.css'; /* offline, keresés kiemelése, üres állapot */
 @import './styles/12-boritofal.css'; /* borítófal, meg nem jelent film */
 @import './styles/13-csillag.css'; /* csillagos értékelés */

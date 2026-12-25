@@ -15,6 +15,9 @@ import {
   todayDate,
   mamaApplies,
   mamaLabel,
+  unflag,
+  lostFlag,
+  undoValues,
   DEFAULT_STATUS,
   DROPPED_STATUS,
 } from '@/lib/titles';
@@ -157,7 +160,7 @@ export function useBulkEdit({ enabled, visible, paged, filterKey, statuses, fran
     );
     return Promise.all(saves).then(() =>
       result.then(({ saved, error }) => ({
-        done: plan.filter(({ t }) => saved.has(t.id)).map(({ t, changes }) => ({ t, before: pick(t, changes) })),
+        done: plan.filter(({ t }) => saved.has(t.id)).map(({ t, changes }) => ({ t, before: undoValues(t, changes) })),
         error,
       }))
     );
@@ -177,6 +180,7 @@ export function useBulkEdit({ enabled, visible, paged, filterKey, statuses, fran
         const dropped = t.status === DROPPED_STATUS;
         const apply = (row) => ({
           ...row,
+          ...unflag(row, 'watched'),
           status: 'watched',
           is_downloaded: false,
           seasons: row.seasons.map((s) => (seasonAired(s) ? { ...s, status: 'watched', is_downloaded: false } : s)),
@@ -190,7 +194,8 @@ export function useBulkEdit({ enabled, visible, paged, filterKey, statuses, fran
           },
           show
         ).then(
-          (r) => ({ t, previous: r.previous, dropped }),
+          // (visszavonáskor az „Abbahagyva” és a lekerült kiemelés is visszajön)
+          (r) => ({ t, previous: r.previous, changes: { ...(dropped && { status: DROPPED_STATUS }), ...lostFlag(t, r.row) } }),
           (error) => ({ error })
         );
       })
@@ -199,16 +204,8 @@ export function useBulkEdit({ enabled, visible, paged, filterKey, statuses, fran
 
   function undoSeasons(items) {
     return Promise.all(
-      items.map(({ t, previous, dropped }) =>
-        saveRow(
-          t,
-          null,
-          async () => {
-            const row = await restoreSeasons(t.id, previous);
-            return dropped ? updateTitle(t.id, { status: DROPPED_STATUS }) : row;
-          },
-          show
-        ).catch((error) => ({ error }))
+      items.map(({ t, previous, changes }) =>
+        saveRow(t, null, () => restoreSeasons(t.id, previous, changes), show).catch((error) => ({ error }))
       )
     );
   }
@@ -295,8 +292,6 @@ export function useBulkEdit({ enabled, visible, paged, filterKey, statuses, fran
   };
 }
 
-const pick = (t, changes) => Object.fromEntries(Object.keys(changes).map((k) => [k, t[k] ?? null]));
-
 // egy cím módosítása: a mentendő mezők; null – nincs változás; 'skip' – erre a címre nem vonatkozik; 'seasons' – évados
 // sorozat „Megnézve”-je (az évadokat kell írni)
 function changesFor(t, what, value) {
@@ -305,7 +300,7 @@ function changesFor(t, what, value) {
     if (hasSeasons(t)) {
       // az állapotot az évadok adják: az „Abbahagyva” kézi; a megnézendő / folyamatban csak az „Abbahagyva”-t oldja fel
       // (a trigger az évadokból számol)
-      if (value === DROPPED_STATUS) return t.status === DROPPED_STATUS ? null : { status: DROPPED_STATUS };
+      if (value === DROPPED_STATUS) return t.status === DROPPED_STATUS ? null : { status: DROPPED_STATUS, ...unflag(t, value) };
       if (value === 'watched') {
         const open = t.seasons.some((s) => seasonAired(s) && s.status !== 'watched');
         if (open || t.status === DROPPED_STATUS) return 'seasons';
@@ -317,9 +312,11 @@ function changesFor(t, what, value) {
     if (t.status === value) return null;
     return {
       status: value,
-      // mint a sorban: megnézettnél a mai nap; megnézettre állításkor a „Letöltve” lekerül (a trigger is leveszi)
+      // mint a sorban: megnézettnél a mai nap; megnézettre állításkor a „Letöltve” lekerül (a trigger is leveszi),
+      // Megnézve / Abbahagyva: a kiemelés is
       watched_at: value === 'watched' ? (t.watched_at ?? todayDate()) : null,
       ...(value === 'watched' && { is_downloaded: false }),
+      ...unflag(t, value),
     };
   }
   if (what === 'download') {

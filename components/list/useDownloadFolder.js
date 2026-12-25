@@ -10,7 +10,7 @@
 // látott mappa) a biztos találatok egy sávval jelölődnek, harangbejegyzés nélkül. Ha egyszerre sok mappa tűnik el,
 // egyetlen kérdés jön (addig mindet jelenlévőnek veszi). Sorozat (évadjelölés a névben) kimarad.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { addTitle, titleKey, todayDate, updateTitle } from '@/lib/titles';
+import { addTitle, titleKey, todayDate, unflag, updateTitle } from '@/lib/titles';
 import { saveRow } from '@/lib/rowSaves';
 import { toast } from '@/lib/toast';
 import { afterDialogs } from '@/lib/afterDialogs';
@@ -108,6 +108,7 @@ export function useDownloadFolder({ userId, ready, titles, titlesRef, statuses, 
         ...changes,
         ...(statusName && { status_name: statusName }),
         ...(changes.status === 'watched' && { is_downloaded: false }),
+        ...(changes.status && unflag(r, changes.status)),
       }),
       () => updateTitle(t.id, changes),
       onUpdated

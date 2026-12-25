@@ -18,6 +18,8 @@ import {
   refreshTitleDetails,
   formatRuntime,
   seriesStatusText,
+  unflag,
+  undoValues,
 } from '@/lib/titles';
 import { rebasePending, saveRow } from '@/lib/rowSaves';
 import StarRating from '@/components/StarRating';
@@ -46,6 +48,7 @@ import { galleryList, GalleryStrip, BackdropPager, GalleryLightbox } from '@/com
 import DialogClose from '@/components/DialogClose';
 import PickOfDay from '@/components/PickOfDay';
 import { CopyTitleStatus, TitleWithCopy, useCopyTitle } from '@/components/CopyTitle';
+import TitleFlag from '@/components/TitleFlag';
 
 const POSTER_BASE = 'https://image.tmdb.org/t/p/w500'; // a nagy borító (asztalon)
 const BACKDROP_BASE = 'https://image.tmdb.org/t/p/'; // a háttérkép (telefonon w780, asztalon w1280)
@@ -612,7 +615,7 @@ function TitlePage({
   // undo: false a visszavonásnál (az nem kerül a visszavonható lépések közé)
   async function save(field, changes, label, undo = true) {
     if (readOnly) return;
-    const before = Object.fromEntries(Object.keys(changes).map((k) => [k, t[k] ?? null]));
+    const before = undoValues(t, changes);
     const apply = (r) => ({
       ...r,
       ...changes,
@@ -682,11 +685,16 @@ function TitlePage({
         watched_at: code === 'watched' ? (t.watched_at ?? todayDate()) : null,
         // ...és a "Letöltve" törlődik (az adatbázis-trigger szabálya, itt azonnal látszik)
         ...(becomesWatched && { is_downloaded: false }),
+        // Megnézve / Abbahagyva: a kiemelés is lekerül (terv-3 163)
+        ...unflag(t, code),
       },
       code === DEFAULT_STATUS ? 'Állapot törölve' : `Állapot: ${name}`
     );
   }
 
+  // kiemelés (terv-3 163): az ideje a „Kiemelt” sáv sorrendje (elöl a legutóbb kiemelt)
+  const changeFlag = (on) =>
+    save('priority_at', { priority_at: on ? new Date().toISOString() : null }, on ? 'Kiemelve' : 'Kiemelés levéve');
   const changeDownloaded = (on) =>
     save('is_downloaded', { is_downloaded: on }, on ? 'Letöltve' : 'Letöltve jelölés levéve');
   const changeRating = (n) =>
@@ -767,8 +775,9 @@ function TitlePage({
               <span>Vissza: {back}</span>
             </button>
           )}
-          {/* a cím, a végén a másolás-gomb (terv-3 146, „B”; telefonon a gomb nincs – components/CopyTitle.js). Az
-              ablak neve a rejtett editor-title-name (a gomb neve ne kerüljön bele) */}
+          {/* a cím, a végén a másolás-gomb (terv-3 146, „B”; telefonon a gomb nincs – components/CopyTitle.js) és a
+              kiemelés zászlója (terv-3 163; csak a listán lévő címnél). Az ablak neve a rejtett editor-title-name (a
+              gombok neve ne kerüljön bele) */}
           <h2
             ref={titleRef}
             id={active ? 'editor-title' : undefined}
@@ -776,7 +785,12 @@ function TitlePage({
             // a címsor felolvasott neve is csak a cím (a gombé nélkül – K2.12)
             aria-labelledby={active ? 'editor-title-name' : undefined}
           >
-            <TitleWithCopy title={t.title} done={copyTitle.done} onCopy={copyTitle.copy} />
+            <TitleWithCopy
+              title={t.title}
+              done={copyTitle.done}
+              onCopy={copyTitle.copy}
+              after={!preview && <TitleFlag on={Boolean(t.priority_at)} disabled={readOnly} onChange={changeFlag} />}
+            />
           </h2>
           <span id={active ? 'editor-title-name' : undefined} hidden>
             {t.title}

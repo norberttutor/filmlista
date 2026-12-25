@@ -94,6 +94,11 @@
     padding-right: 8.6rem;
   }
 
+  /* az adatlapon csak jelenetkép nélkül áll a cím a gomb magasságában (a végén a másolás-gomb és a zászló) */
+  .editor-page:not(.has-backdrop) .editor-titlebar h2 {
+    padding-right: 6rem;
+  }
+
   .import-dialog,
   .errors-dialog {
     --close-top: 1.2rem;
