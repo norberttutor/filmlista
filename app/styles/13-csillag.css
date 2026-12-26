@@ -52,7 +52,8 @@
 }
 
 /* a táblázatban az üres csillagok halkabbak (25 sorban 250 körvonal), a sorra mutatva
-   élesednek – így az értékeltek ugranak ki */
+   élesednek – így az értékeltek ugranak ki (a még nem látott, értékelés nélküli címé egérrel csak a sorra
+   mutatva látszik: 14-soros-nezet.css) */
 .titles-table .stars label:not(.on) svg {
   stroke: var(--star-empty);
 }

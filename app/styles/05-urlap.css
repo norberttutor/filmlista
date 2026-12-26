@@ -21,8 +21,10 @@ textarea {
    16 px) a belső margó pótolja, a sormagasság a beépített lenyílóé – így a méret és a
    szöveg helye nem változik. */
 select {
+  --select-pad: 0.5rem; /* a függőleges belső margó: ahol más kell, ezt add meg – az üres mező magassága is ebből jön (lent) */
   appearance: none;
   line-height: 1.32;
+  padding-block: var(--select-pad);
   padding-right: calc(0.75rem + 16px);
   padding-left: calc(0.75rem + 4px);
   background-image: var(--chevron);
@@ -46,6 +48,12 @@ select:hover {
   select,
   ::picker(select) {
     appearance: base-select;
+  }
+
+  /* üres értéknél (Állapot, Mama, Franchise) nincs szövegsor, és a mező a böngésző 24 px-es legkisebb magasságára esne: így
+     ugyanolyan magas, mint kitöltve (egy sor + a két belső margó + a keret), választáskor nem ugrik (terv-3 174.6) */
+  select {
+    min-height: max(24px, calc(1lh + 2 * var(--select-pad) + 2px));
   }
 
   select::picker-icon {

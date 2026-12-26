@@ -23,8 +23,8 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
-  background: var(--bg);
-  /* border helyett: a ragadós fejléc alsó vonala görgetéskor is látszódjon */
+  /* háttér nincs (a lapnál sötétebb sáv volt a nevek mögött – terv-3 174.1): csak a szűrősorral együtt tapad le, akkor
+     pedig annak az elmosott rétegei vannak mögötte (10-szurok.css) */
   box-shadow: inset 0 -1px 0 var(--line);
 }
 
@@ -109,10 +109,11 @@
 
 /* a nyílnak jobbra 16 px, balra a böngésző 4 px-es belső margója (mint a beépítettnél); egy sorban (K7) */
 .titles-table select {
+  --select-pad: 0.45rem;
   width: 100%;
   white-space: nowrap;
   text-overflow: ellipsis;
-  padding: 0.45rem calc(0.6rem + 16px) 0.45rem calc(0.6rem + 4px);
+  padding-inline: calc(0.6rem + 4px) calc(0.6rem + 16px);
   background-position: right 0.6rem center;
   font-size: 0.9rem;
 }
@@ -124,9 +125,9 @@
   vertical-align: -3px;
 }
 
-/* az üres Állapot / Mama lenyíló és a kuka csak a sorra mutatva látszik (mint az üres
-   franchise mező); a helyük megmarad, Tabbal is elérhetők. Érintőképernyőn minden
-   mindig látszik. A :has() nélküli böngészőben a lenyíló marad a régi. */
+/* az üres Állapot / Mama lenyíló, a még nem látott, értékelés nélküli cím tíz üres csillaga (terv-3 174.1) és a kuka
+   csak a sorra mutatva látszik (mint az üres franchise mező); a helyük megmarad, Tabbal is elérhetők. Érintőképernyőn
+   minden mindig látszik. A :has() nélküli böngészőben a lenyíló és a csillagsor marad a régi. */
 .titles-table td.col-status select,
 .titles-table td.col-mama select,
 .titles-table .icon-btn {
@@ -144,8 +145,11 @@
 }
 
 @media (hover: hover) {
-  .titles-table td.col-status select:where(:has(> option[value='to_watch']:checked)),
-  .titles-table td.col-mama select:where(:has(> option[value='']:checked)) {
+  /* erősebb a megnézett sor (12-boritofal.css) és a net nélküli lista (11-lista-allapot.css) halványításánál: azok az üres
+     mezőt félig láthatóvá tennék */
+  .titles-table tbody tr:not(:hover):not(:focus-within) td.col-status select:has(> option[value='to_watch']:checked),
+  .titles-table tbody tr:not(:hover):not(:focus-within) td.col-mama select:has(> option[value='']:checked),
+  .titles-table tbody tr:is([data-status='to_watch'], [data-status='watching']):not(:hover):not(:focus-within) .stars:not(:has(.on)) {
     opacity: 0;
   }
 
@@ -153,10 +157,6 @@
     opacity: 0.6;
   }
 
-  .titles-table tr:hover td.col-status select,
-  .titles-table tr:hover td.col-mama select,
-  .titles-table tr:focus-within td.col-status select,
-  .titles-table tr:focus-within td.col-mama select,
   .titles-table tr:hover .icon-btn,
   .titles-table tr:focus-within .icon-btn {
     opacity: 1;
@@ -259,27 +259,58 @@
   line-clamp: 2;
 }
 
-/* a jelenetkép a leírás mögött, balra a sor színébe olvadva */
+/* a jelenetkép a leírás mögött, a szélei a sor színébe olvadnak: a Cím oszlop széle nem vágja el, átnyúlik a
+   Letöltve és az Állapot alá (terv-3 174.1, Norbi választása: „A”, 2026-12-26 –
+   https://claude.ai/artifact/8ZkYKrqxBPizzP9MQoYfND) */
 .titles-table td.cell-title {
   position: relative; /* a jelenetkép ehhez igazodik (eddig az első cella szabálya adta – a jelölőnégyzet-oszlop óta
                          nem ez az első cella, és a kép az egész táblázatra került) */
   isolation: isolate;
-  overflow: hidden;
+  overflow: visible clip; /* a kép jobbra átnyúlhat, a borító árnyéka viszont a sorban marad */
 }
 
 .titles-table tr[data-img] td.cell-title::after {
   content: '';
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0 -15rem 0 42%; /* a -15rem az .col-check (5,5rem) és a .col-status (9,75rem) szélessége */
   z-index: -1;
-  width: 58%;
   background: var(--row-img) center 30% / cover no-repeat;
-  opacity: 0.28;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%);
-  mask-image: linear-gradient(90deg, transparent, #000 55%);
+  opacity: 0.36;
+  /* a második réteg: alul, a leírás mögött is elhalványul – különben a kép világos (világosban a sötét) részein a szöveg
+     nem lenne olvasható */
+  --row-img-mask: linear-gradient(90deg, transparent, #000 42%, #000 56%, rgb(0 0 0 / 0.4) 78%, transparent),
+    linear-gradient(0deg, rgb(0 0 0 / 0.15) 18%, #000 75%);
+  -webkit-mask-image: var(--row-img-mask);
+  mask-image: var(--row-img-mask);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
   pointer-events: none;
+}
+
+/* a két oszlop tartalma a kép fölött. A z-index szándékosan hiányzik: azzal a sorozat lenyíló évadlistája
+   (.season-panel) a saját sora rétegében maradna, a következő sorok és a dokkolt lapozó alatt */
+.titles-table td:is(.col-check, .col-status) > :not(.lock),
+.titles-table td.col-status > .lock > * {
+  position: relative;
+}
+
+/* a képen az üres négyzet is látszódjon */
+.titles-table td.col-check input:not(:checked) {
+  background-color: rgb(var(--glass) / 0.55);
+}
+
+/* a sorozat letöltött évadai háttér nélküli szövegek: a képen üveg lapkát kapnak */
+.titles-table tr[data-img] .season-dl {
+  padding: 0.15rem 0.5rem;
+  background: rgb(var(--glass) / 0.8);
+  border-radius: 999px;
+}
+
+/* ami a kép erősebb részére írva áll (keskenyebb ablakban a hosszú eredeti cím és a műfajok vége, az Állapot cella
+   évadsorai), a betűk mögött derengést kap; a lenyíló évadlista nem: annak saját háttere van */
+.titles-table tr[data-img] :is(.original, .row-genres),
+.titles-table tr[data-img] .season-cell > :not(.season-panel) {
+  text-shadow: 0 0 2px rgb(var(--glass)), 0 0 5px rgb(var(--glass)), 0 0 10px rgb(var(--glass));
 }
 
 /* a megnézett / abbahagyott sor képe is fakó (mint a borítója) */
@@ -416,7 +447,8 @@
   /* csak a kiválasztott érték szélessége (Chrome/Edge) – különben a leghosszabb
      lehetőség ("× … törlése…") szélességét venné fel, és szétnyomná a táblázatot */
   field-sizing: content;
-  padding: 0.15rem calc(0.4rem + 16px) 0.15rem calc(0.4rem + 4px);
+  --select-pad: 0.15rem;
+  padding-inline: calc(0.4rem + 4px) calc(0.4rem + 16px);
   font-size: 0.8rem;
   color: var(--accent);
   background: transparent var(--chevron-accent) no-repeat right 0.4rem center / 10px 10px;

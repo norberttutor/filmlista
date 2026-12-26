@@ -189,6 +189,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 ### A lista elemei
 - `PosterCard` (w342), `TitleTable` (w185, `table-layout: fixed`). Mama-oszlop / -jelölés csak `mamaApplies(t)`
   esetén. Mentés: `saveRow`. A `notes` oszlop megvan, de a felületen nincs megjegyzés mező.
+- A sor jelenetképe (`td.cell-title::after`) átnyúlik a Letöltve és az Állapot oszlop alá; a két oszlop tartalma
+  `position: relative`-val kerül fölé, **z-index nélkül** (azzal a sorozat lenyíló évadlistája a következő sorok alá
+  szorulna). Az erejét változtatva a rajta futó leírás kontrasztját mérd (`munka/eszkozok/kontrasztmeres/kepen.mjs`).
 - Megnézettre váltáskor kihúzás + színkifolyás (`lib/useStrike.js`); nyitott ablaknál a bezárásáig vár.
 - `ImdbBadge`: a szám a skála színével (`--score` 0–100). **Az MC csak az adatlapon és az asztali listán**, a
   kártyán és Mamánál csak az IMDb. A toplista jelvénye nem színes.
@@ -560,7 +563,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
     borostyán), 80-tól zöld.
 - Gombok kerek végűek, rámutatva világosodnak, lenyomva sötétednek.
 - Saját lenyíló-nyíl (`--chevron`) és jelölőnégyzet (`--check-mark`); ahol egy szabály `background` rövidítést ad egy
-  lenyílónak, a nyilat is újra meg kell adni. Natív `<select>`: `appearance: base-select` (`@supports` mögött); a
+  lenyílónak, a nyilat is újra meg kell adni. Natív `<select>`: `appearance: base-select` (`@supports` mögött); **a
+  függőleges belső margóját a `--select-pad` adja, ne `padding`** (az üres mező magassága is ebből számolódik); a
   telefonos szűrő-opciók előtt ikon (`--opt-icon`) / szín (`--opt-dot`) – **új opciókódnál ide is kell ikon, és
   asztalra a `components/FilterIcons.js`-be is**.
 - **Mozgás**: legfeljebb ~0,2 s-os átmenetek; kivételek a `36-mozgas.css`-ben (új kivétel is oda), valamint helyben,

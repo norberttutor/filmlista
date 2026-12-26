@@ -118,15 +118,14 @@
   mask-image: linear-gradient(180deg, black calc(100% - var(--pb-fade)), transparent var(--pb-end));
 }
 
-/* asztali listanézet: a táblázat ragadós fejléce a sáv alatt – letapadva átlátszó, a rétegek teljes erővel alatta,
-   és a sáv fölé kerül (különben az elmosás a feliratait is elmosná); nyitott szűrőlistánál (franchise, műfaj) nem,
-   mert az a sávból lóg le a fejléc fölé */
+/* asztali listanézet: a táblázat ragadós fejléce (háttér nélkül) a sáv alatt – letapadva a vonala sincs, a rétegek teljes
+   erővel alatta, és a sáv fölé kerül (különben az elmosás a feliratait is elmosná); nyitott szűrőlistánál (franchise,
+   műfaj) nem, mert az a sávból lóg le a fejléc fölé */
 body:has(.titles-table) .pblur-top {
   --pb-solid: 2.7rem;
 }
 
 body:has(.filters[data-stuck]) .titles-table th {
-  background: none;
   box-shadow: none;
 }
 
