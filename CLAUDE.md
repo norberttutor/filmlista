@@ -28,6 +28,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   nem nyúl). Csak helyben: `NCORE_TEST_RSS_URL` (a `dontesre-var` teszt minta-hírcsatornája).
 - `APP_VERSION` nem kell (Vercelen a commit, helyben `dev`; csak a teszt adja meg). A kiadás idejét
   (`NEXT_PUBLIC_APP_BUILT`) a `next.config.mjs` égeti be.
+- `CRON_SECRET` (nem kötelező, a Vercelen): ha be van állítva, az `/api/keepalive` csak ezzel hívható (a Vercel Cron
+  magától elküldi).
 - Csak helyben: `TEST_USER_EMAIL` / `TEST_USER_PASSWORD`, `MAMATEST_USER_EMAIL` / `MAMATEST_USER_PASSWORD` (**az
   értékeket soha ne írd ki**), `SUPABASE_DB_URL` (admin), `BACKUP_DB_URL` (csak olvasó `backup_reader`; GitHub-titok
   is a heti mentéshez).
@@ -90,12 +92,12 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   belépési oldal az utoljára használtat (`filmlista-tema`), a megosztott oldal a `prefers-color-scheme`-et veszi. A
   nap / hold gomb OLED-ből világosra, onnan sötétre vált; OLED és téka csak a Beállítások Kinézet szakaszából. A
   böngésző sávja a `--bg-top` színe – **négy helyen hexként is**: `lib/theme.js`, `app/layout.js`, `app/manifest.js`, a megosztott oldal.
-- **Beállítások ablak** (`SettingsDialog`, ⋮ menü; szakaszai `components/settings/`: Kinézet, Lista – sűrűség, lapméret, alapszűrő –, Ajánlások, Értesítések, Letöltési mappa, Adatok
-  – importok, CSV, Mentések, helyben tárolt adatok –, Fiók – jelszó, kilépés mindenhol –, Névjegy; a fejléc e-mail-címe a Fiókot nyitja). Ha egy
-  szakaszból másik ablak nyílik (Névjegy: leírás, Hibák), a `ctx.openAfter(név)` + `close()` kell: a Watchlist a
-  Beállítások „close” eseményekor nyitja (a sima `openDialog` után a később érkező „close” kinullázná). Asztalon a szakaszlista balra,
-  telefonon lista → szakasz (a Vissza / Esc a szakaszból a listára lép). Ami itt nem működik (telefon, keskeny ablak,
-  net nélkül, más böngésző), az **tiltva látszik, magyarázattal** (`Why` / `Unavailable` / `ActionRow`), nem tűnik el.
+- **Beállítások ablak** (`SettingsDialog`, ⋮ menü; szakaszai: `components/settings/`; a fejléc e-mail-címe a Fiókot
+  nyitja). Ha egy szakaszból másik ablak nyílik (Névjegy: leírás, Hibák), a `ctx.openAfter(név)` + `close()` kell: a
+  Watchlist a Beállítások „close” eseményekor nyitja (a sima `openDialog` után a később érkező „close” kinullázná).
+  Asztalon a szakaszlista balra, telefonon lista → szakasz (a Vissza / Esc a szakaszból a listára lép). Ami itt nem
+  működik (telefon, keskeny ablak, net nélkül, más böngésző), az **tiltva látszik, magyarázattal** (`Why` /
+  `Unavailable` / `ActionRow`), nem tűnik el.
   A szakasz a `guard` ref-en (`useSectionGuard`) jelzi, ha az ablak nem zárható (`canClose`) vagy mentés fut (`busy`:
   semmi nem zár, szakasz sem váltható) – **szakaszonként egy őr**, a részek állapotát össze kell vonni; a szakaszváltás a szakasz állapotát eldobja. Import indításakor a Beállítások
   bezárul. Az ablak magassága szakaszváltáskor nem változik (`min-height` a legmagasabb, az Adatok szerint – új
@@ -128,9 +130,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   listát az engedélyezett gombon ismerik fel). `main[data-list]`: `loading` | `stale` | `live` (a tesztek erre
   várnak). Író gomb / tartalom értesítősávban: `toast({ needsNet: 'action' | 'content' })` – net nélkül rejtve.
 - **Fejléc** (összecsukódó): `--head-h`, `--head-p` (0–1), `--head-c`; asztalon `main[data-head-away]`.
-  **Neonfelirat** (`NeonBrand`): két cső egy sorban, egyforma méretben; munkamenetenként egyszer villan fel
-  (`sessionStorage` `filmlista-neon`); 1–4 percenként megrebben vagy újra felkapcsol (csak látható lapon, nyitott
-  `<dialog>` nélkül); ≥ 5 perc távollét és témaváltás után is felkapcsol – ez nyitott ablak mellett is (a témát a
+  **Neonfelirat** (`NeonBrand`): munkamenetenként egyszer villan fel; a magától induló rebbenés csak látható lapon,
+  nyitott `<dialog>` nélkül, a távollét és a témaváltás utáni felkapcsolás nyitott ablak mellett is (a témát a
   Beállítások ablakban váltod).
 - **Szűrők alapállapota** (`DEFAULT_FILTERS`): Filmek – Megnézendő – Nem letöltött – Összes műfaj – Franchise
   nélkül. „Folyamatban” / „Abbahagyva” csak sorozatos típusnál. A Mama-szűrő sorozatnál / franchise-ra szűrve nem
@@ -220,8 +221,6 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - **Azonnali mentés**: minden mező kattintásra ment (`save()` → `saveRow`), nincs Mentés / Mégse; `.saved-note`
   visszavonással (10 mp). A törölt franchise üresre állítása nem mentendő (`deleted` ref).
 - `watched_at` nem látszik (megnézettre állításkor a mai nap). „Abbahagyva” csak sorozatnál.
-- Adatsor (`.meta`): év · Film / Sorozat · sorozatnál az állapot szavakkal · játékidő (sorozatnál a legutóbbi rész) ·
-  IMDb. Korhatár nincs. Mamánál csak a játékidő.
 - **Bezárás**: `DialogClose`, Esc, kikattintás asztalon, Vissza. Törlés-megerősítésnél (az utolsó évadénál is –
   `.season-confirm`) a kikattintás nem zár, az Esc igen. `closedby="none"` (Android – lásd Ablakok bezárása).
 - **Nézetváltás** (`lib/viewTransition.js`): a borító átsiklik az adatlapra, ezért a `showModal()`
@@ -513,8 +512,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   `titles`, `title_seasons`, `notifications`, `franchises`.
 - Minden táblán RLS (csak a saját sorok); az `anon` csak olvashat, TRUNCATE senkinek (az új táblákra is így).
 - **Szabályok:**
-  - Sémamódosításnál új számozott SQL fájl a `supabase/`-ba. Ha a nézet oszlopai változnak (a `t.*` is!), a nézetet
-    újra kell létrehozni (`drop view` + `create view`).
+  - Sémamódosításnál új számozott SQL fájl a `supabase/`-ba, élesítés előtt visszagörgetett tranzakcióban kipróbálva. Ha
+    a nézet oszlopai változnak (a `t.*` is!), a nézetet újra kell létrehozni (`drop view` + `create view`).
   - **Mentett táblába új oszlop csak NULL-t engedő** (vagy a visszaállítás tölti ki), különben a régi mentések nem
     állíthatók vissza.
   - Futtatás: Claude a `SUPABASE_DB_URL`-lel (Session pooler, admin, RLS nélkül) a `pg` csomaggal (a scratchpadbe
@@ -532,10 +531,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - Megnézett és abbahagyott cím: fekete-fehér, fakó borító, tompított, de olvasható szöveg (`--watched-text`, ≥ 4,5:1)
   – nem az egész sor átlátszó; rámutatva és fókuszban teljes színű.
 - **Színek**:
-  - **Új színtokennél a világosba is kell érték**, és mérd a kontrasztot (`munka/eszkozok/kontrasztmeres/kontraszt.mjs`,
-    `VEGLEGES=1`). Tokenek OKLCH-ban, mellettük megjegyzésben a hex (hexből:
-    `munka/eszkozok/szinkod-atvaltas/hex-oklch.mjs`); a build hex / `lab()` tartalékot generál, ezért a teszt vásznon át,
-    sRGB-ben hasonlít (`rgbOf`).
+  - **Új színtokennél a világosba is kell érték**, és mérd a kontrasztot (`munka/eszkozok/kontrasztmeres/kontraszt.mjs`).
+    Tokenek OKLCH-ban, mellettük megjegyzésben a hex (hexből: `munka/eszkozok/szinkod-atvaltas/hex-oklch.mjs`); a build
+    hex / `lab()` tartalékot generál, ezért a teszt vásznon át, sRGB-ben hasonlít (`rgbOf`).
   - **Beégetett színt ne használj**: fátyol `rgb(var(--tint) / 0.05)`, árnyék `rgb(var(--shade) / calc(0.6 *
     var(--shade-k)))`, üveg `rgb(var(--glass) / 0.8)`, `::backdrop` `rgb(var(--scrim) / calc(0.62 *
     var(--scrim-k)))`; teli piros gomb felirata `--danger-ink`.
@@ -603,7 +601,7 @@ Norbi sok kinézeti és funkcióötletet elvetett. **Új ötlet vagy funkció ja
   (`/api` route-ok), `eszkoz/` (segéd, próbalista, karbantartó szkript – nem teszt). Melyik mit vizsgál:
   `munka/README.md`. Futtatás: a scratchpadbe másolva, ott `npm install` után; `playwright-core` (a scratchpadbe
   telepítve) a gépen lévő Chrome-mal (`C:\Program Files\Google\Chrome\Application\chrome.exe`), a helyben futó `npx
-  next start -p 3123` ellen.
+  next start -p 3123` ellen (előtte `npm run build`).
 - Tesztfiók (`TEST_USER_*`): külön Supabase-fiók, Norbi listáját nem látja; **a teszt végén a listáját ürítsd ki**.
   A Supabase korlátozza a sűrű belépést: az ürítés az adatbázisból megy (`clearAccountDb`), a belépés újrapróbál
   (`signInWithRetry`, `loginForm`) – ne lépj be fölöslegesen. **Új, a fiókhoz kötött táblát a `clearAccountDb`-be és a
@@ -624,8 +622,6 @@ Norbi sok kinézeti és funkcióötletet elvetett. **Új ötlet vagy funkció ja
   `eszkoz/szerver-modul.mjs` – szerveroldali modul ál-adatbázissal, szerver nélkül.
 - **A tesztek próbacímeinél minden `*_checked_at` „most” legyen** (`checkedNow()`), különben a frissítő teszt közben
   átírja a sort; a próbalista (`eszkoz/proba-lista.mjs`) is így vesz fel.
-- A régi fő teszt 11 szakasza (`eszkoz/fo-kozos.mjs`) felvett kiinduló állapotból indul (`eszkoz/minta/fo-teszt/`,
-  újra: `FELVESZ=1`).
 - **Mikor melyik teszt fut**: alapból **csak az érintettek** (az új teszt + amelyek a módosított komponenst / szelektort
   használják). **Teljes tesztkör csak**: csomagfrissítés után; nagy, több részből álló munka legvégén egyszer (nem
   részenként); ha az app közös alapja változik (belépés, a lista betöltése, mentés, offline működés); vagy ha Norbi
