@@ -532,8 +532,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   – nem az egész sor átlátszó; rámutatva és fókuszban teljes színű.
 - **Színek**:
   - **Új színtokennél a világosba is kell érték**, és mérd a kontrasztot (`munka/eszkozok/kontrasztmeres/kontraszt.mjs`,
-    `VEGLEGES=1`). Tokenek OKLCH-ban, mellettük megjegyzésben a hex (hexből: `munka/dizajn-2/eszkozok/oklch.mjs`); a
-    build hex / `lab()` tartalékot generál, ezért a teszt vásznon át, sRGB-ben hasonlít (`rgbOf`).
+    `VEGLEGES=1`). Tokenek OKLCH-ban, mellettük megjegyzésben a hex (hexből:
+    `munka/eszkozok/szinkod-atvaltas/hex-oklch.mjs`); a build hex / `lab()` tartalékot generál, ezért a teszt vásznon át,
+    sRGB-ben hasonlít (`rgbOf`).
   - **Beégetett színt ne használj**: fátyol `rgb(var(--tint) / 0.05)`, árnyék `rgb(var(--shade) / calc(0.6 *
     var(--shade-k)))`, üveg `rgb(var(--glass) / 0.8)`, `::backdrop` `rgb(var(--scrim) / calc(0.62 *
     var(--scrim-k)))`; teli piros gomb felirata `--danger-ink`.
@@ -633,8 +634,8 @@ Norbi sok kinézeti és funkcióötletet elvetett. **Új ötlet vagy funkció ja
   `CSAK=kinezet`, a meglévő fordítással `NOBUILD=1`); minden teszt után üríti a tesztfiókot. Összesítő:
   `teljes/osszesito.txt`, lépésszámok: `node eszkoz/lepesszam.mjs teljes`.
 - Képernyőkép / videó a tesztfiókról: a fejléc e-mail-címét mintacímre kell cserélni
-  (`munka/dizajn-2/eszkozok/mask.mjs`); videóhoz a Playwright ffmpeg-je a scratchpadbe kerül
-  (`PLAYWRIGHT_BROWSERS_PATH`), lásd `munka/dizajn-2/eszkozok/video*.mjs`.
+  (`munka/e2e/eszkoz/email-kitakaras.mjs`); videóhoz a Playwright ffmpeg-je a scratchpadbe kerül
+  (`PLAYWRIGHT_BROWSERS_PATH`), lásd `munka/eszkozok/video-felvetel/`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
