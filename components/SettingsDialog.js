@@ -33,7 +33,7 @@ const SECTIONS = [
     Body: FolderSection,
   },
   { id: 'data', label: 'Adatok', description: () => 'Importok, mentések, helyben tárolt adatok', icon: 'data', Body: DataSection },
-  { id: 'account', label: 'Fiók', description: () => 'Jelszó, kilépés mindenhol', icon: 'user', Body: AccountSection },
+  { id: 'account', label: 'Fiók', description: () => 'Jelszó, kilépés', icon: 'user', Body: AccountSection },
   { id: 'about', label: 'Névjegy', description: () => 'Verzió, adatforrások', icon: 'info', Body: AboutSection },
 ];
 

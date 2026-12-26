@@ -59,7 +59,7 @@ export function moreMenuItems({ readOnly, errorInfo, openDialog, openSettings, p
       label: 'Beállítások',
       description: folderAsks
         ? `A letöltési mappához (${folder.folderName}) engedély kell – kattints ide`
-        : 'Kinézet, ajánlások, értesítések, importok, mentések, jelszó',
+        : 'Kinézet, ajánlások, értesítések, importok, mentések, jelszó, kilépés',
       icon: 'settings',
       onSelect: () => openSettings(folderAsks ? 'folder' : null),
     },

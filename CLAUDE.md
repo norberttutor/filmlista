@@ -100,9 +100,10 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   `Unavailable` / `ActionRow`), nem tűnik el.
   A szakasz a `guard` ref-en (`useSectionGuard`) jelzi, ha az ablak nem zárható (`canClose`) vagy mentés fut (`busy`:
   semmi nem zár, szakasz sem váltható) – **szakaszonként egy őr**, a részek állapotát össze kell vonni; a szakaszváltás a szakasz állapotát eldobja. Import indításakor a Beállítások
-  bezárul. Az ablak magassága szakaszváltáskor nem változik (`min-height` a legmagasabb, az Adatok szerint – új
-  szakasznál / résznél újramérni). **Kinézet** szakasz: téma + színpár + animációk (lásd Mozgás). A
-  színpár a `--accent`, `--neon-2`, `--accent-2` együtt (`PALETTES` a `lib/theme.js`-ben, `<html data-pal>`,
+  bezárul. Az ablak magassága szakaszváltáskor nem változik (`min-height` a legmagasabb szakasz, az Értesítések
+  szerint, ha minden fajtának van előzménye – új szakasznál / résznél / értesítésfajtánál újramérni).
+  **Kinézet** szakasz: téma + színpár + animációk (lásd Mozgás). A színpár a `--accent`, `--neon-2`, `--accent-2`
+  együtt (`PALETTES` a `lib/theme.js`-ben, `<html data-pal>`,
   felhasználónként `filmlista-szinpar:<userId>`; a megosztott oldalon nincs; téka mellett nem érvényes). Színek:
   `02b-szinparok.css`. **Hex értékű új `--accent`-függő tokennél (mint a `--chevron-accent`) a párokba is kell
   érték**; új pár kontrasztja: `munka/eszkozok/szinpar-kontraszt/szinek.mjs`. A Kinézet sorainak mintája a `PALETTES`
@@ -129,7 +130,10 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   hozzáadása” gombja tiltva a helyén marad (eltűnve a fejléc másként törne, a lista megugrana; a tesztek az írható
   listát az engedélyezett gombon ismerik fel). `main[data-list]`: `loading` | `stale` | `live` (a tesztek erre
   várnak). Író gomb / tartalom értesítősávban: `toast({ needsNet: 'action' | 'content' })` – net nélkül rejtve.
-- **Fejléc** (összecsukódó): `--head-h`, `--head-p` (0–1), `--head-c`; asztalon `main[data-head-away]`.
+- **Fejléc** (összecsukódó): `--head-h`, `--head-p` (0–1), `--head-c`; asztalon `main[data-head-away]`. Telefonon két
+  alacsony sor (a cím, alatta a darabszám és a gombok), betöltéskor, a tárolt és a friss listánál ugyanolyan magas –
+  különben a lap megugrana: **új gombnál, hosszabb darabszám-feliratnál 360 px-en, négy gombbal is mérd**. A Kilépés
+  telefonon a Beállítások → Fiókban van; a fejlécben csak addig, amíg nincs ⋮ menü (betöltés, betöltési hiba).
   **Neonfelirat** (`NeonBrand`): munkamenetenként egyszer villan fel; a magától induló rebbenés csak látható lapon,
   nyitott `<dialog>` nélkül, a távollét és a témaváltás utáni felkapcsolás nyitott ablak mellett is (a témát a
   Beállítások ablakban váltod).

@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { useHoldEscape } from '@/lib/useHoldEscape';
 import { signInErrorKind } from '@/lib/authErrors';
-import { signOutEverywhere } from '@/lib/offline';
+import { signOut, signOutEverywhere } from '@/lib/offline';
 import { ActionRow, Unavailable, useSectionGuard } from '@/components/settings/parts';
 
 const MIN_LENGTH = 8;
@@ -50,8 +50,9 @@ function updateMessage(error) {
 // ellenőrző belépés a jelenlegivel, utána `updateUser`. Elfelejtett jelszó nincs (Norbi döntése, 2026-10-08). Ha már
 // beírt új jelszót, a Beállítások kikattintásra nem zár (a beírt jelszavak ne vesszenek el egy félrekattintástól; a
 // „Bezárás” ugyanígy); az Esc zár – kivéve mentés közben: akkor a csere végbemenne visszajelzés nélkül (átnézés 3, R6).
-// Alatta „Kilépés minden eszközről” (terv-3 158.2): megerősítés után a fiók minden munkamenete megszűnik (lib/offline.js
-// signOutEverywhere); a megerősítésnél a Beállítások kikattintásra nem zár, kilépés közben semmi nem zárja.
+// Alatta a „Kilépés”: ezen az eszközön (terv-3 174.3 – telefonon csak itt, a fejlécben nincs hely rá; megerősítés nélkül,
+// net nélkül is – akkor helyben lép ki), és mindenhol (terv-3 158.2): megerősítés után a fiók minden munkamenete megszűnik
+// (lib/offline.js signOutEverywhere); a megerősítésnél a Beállítások kikattintásra nem zár, kilépés közben semmi nem zárja.
 export default function AccountSection({ ctx, guard }) {
   const { email, readOnly } = ctx;
   const [current, setCurrent] = useState('');
@@ -173,39 +174,47 @@ export default function AccountSection({ ctx, guard }) {
         )}
       </section>
 
-      <section className="appearance-part everywhere-part" aria-labelledby="everywhere-title">
-        <h3 id="everywhere-title">Kilépés minden eszközről</h3>
-        {leave ? (
-          <div className="settings-confirm">
-            <p>
-              Minden eszközön kilépsz – ezen most, a többin legfeljebb egy órán belül. Utána mindenhol újra be kell
-              lépned.
-            </p>
-            {leaveError && (
-              <p className="error" role="alert">
-                {leaveError}
+      <section className="appearance-part sign-out-part" aria-labelledby="sign-out-title">
+        <h3 id="sign-out-title">Kilépés</h3>
+        <div className="settings-actions">
+          <ActionRow
+            icon="logout"
+            title="Kilépés ezen az eszközön"
+            description="Csak itt lépsz ki, a többi eszközön belépve maradsz."
+            button="Kilépés"
+            // jelszó mentése közben nem: a csere visszajelzés nélkül menne végbe
+            onClick={() => !busy && leave !== 'busy' && signOut()}
+          />
+          {leave ? (
+            <div className="settings-confirm">
+              <p>
+                Minden eszközön kilépsz – ezen most, a többin legfeljebb egy órán belül. Utána mindenhol újra be kell
+                lépned.
               </p>
-            )}
-            <span className="settings-confirm-actions">
-              <button
-                type="button"
-                className="ghost"
-                autoFocus
-                disabled={leave === 'busy'}
-                onClick={() => {
-                  setLeave(null);
-                  setLeaveError('');
-                }}
-              >
-                Mégse
-              </button>
-              <button type="button" className="danger" disabled={leave === 'busy'} onClick={leaveEverywhere}>
-                {leave === 'busy' ? 'Kilépés…' : 'Kilépés mindenhol'}
-              </button>
-            </span>
-          </div>
-        ) : (
-          <div className="settings-actions">
+              {leaveError && (
+                <p className="error" role="alert">
+                  {leaveError}
+                </p>
+              )}
+              <span className="settings-confirm-actions">
+                <button
+                  type="button"
+                  className="ghost"
+                  autoFocus
+                  disabled={leave === 'busy'}
+                  onClick={() => {
+                    setLeave(null);
+                    setLeaveError('');
+                  }}
+                >
+                  Mégse
+                </button>
+                <button type="button" className="danger" disabled={leave === 'busy'} onClick={leaveEverywhere}>
+                  {leave === 'busy' ? 'Kilépés…' : 'Kilépés mindenhol'}
+                </button>
+              </span>
+            </div>
+          ) : (
             <ActionRow
               icon="logout"
               title="Kilépés mindenhol"
@@ -214,8 +223,8 @@ export default function AccountSection({ ctx, guard }) {
               unavailable={readOnly ? 'Net nélkül nem érhető el' : null}
               onClick={() => setLeave('confirm')}
             />
-          </div>
-        )}
+          )}
+        </div>
       </section>
     </>
   );

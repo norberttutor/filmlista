@@ -325,8 +325,9 @@ export default function Watchlist({ session }) {
           {!loading && !loadError && (
             <p className="count">
               {/* a szám felvételkor dobban (terv-3 134, lib/flyPoster.js) */}
-              <span className="count-n">{titles.length}</span> cím a listán
-              {/* a tárolt lista látszik, a friss a háttérben jön (a sáv csak hibánál szól) */}
+              <span className="count-n">{titles.length}</span> cím<span className="count-where"> a listán</span>
+              {/* a tárolt lista látszik, a friss a háttérben jön (a sáv csak hibánál szól); telefonon mellette „a listán”
+                  nem látszik (CSS) – keskeny kijelzőn nem férne ki */}
               {stale && online && !failed && <span className="muted"> · frissítés…</span>}
             </p>
           )}
@@ -366,7 +367,8 @@ export default function Watchlist({ session }) {
               {session.user.email}
             </button>
           )}
-          <button type="button" className="ghost" onClick={signOut}>
+          {/* telefonon a ⋮ menü mellett nem látszik (CSS, terv-3 174.3): ott a Beállítások → Fiókban van */}
+          <button type="button" className="ghost sign-out" onClick={signOut}>
             Kilépés
           </button>
           {/* világos / sötét téma (terv-3 50, Norbi kérése: a ⋮ menü mellett) */}

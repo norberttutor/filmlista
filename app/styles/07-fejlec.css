@@ -19,8 +19,9 @@
   letter-spacing: -0.005em;
 }
 
-/* egy sorban (Norbi kérése, 2026-10-19): a két cső egymás mellett, egyforma méretben; ha nem fér ki (telefon), a
-   „filmek” után törik – a csöveken belül nem (inline-block: az égő réteg így pontosan a cső fölött marad) */
+/* egy sorban (Norbi kérése, 2026-10-19): a két cső egymás mellett, egyforma méretben; ha nem fér ki, a „filmek” után
+   törik (telefonon nem: ott a betű kisebb – lent) – a csöveken belül nem (inline-block: az égő réteg így pontosan a cső
+   fölött marad) */
 .neon-line {
   --n: var(--neon-1);
   display: inline-block;
@@ -183,6 +184,57 @@ body:not(:has(.filters[data-stuck])) .top.collapsing[data-compact] {
   }
 }
 
+/* telefonon két alacsony sor, hogy a lista előbb kezdődjön (terv-3 174.3, Norbi választása a látványterv után –
+   https://claude.ai/artifact/8ZkYKrqxBPizzP9MQoYfND): a neonfelirat egy sorban, kisebb betűvel, alatta a darabszám és jobbra
+   a gombok. A .top-title doboza megszűnik (display: contents), ezért összecsukáskor a cím és a darabszám maga halványul el.
+   A darabszám nem törhet két sorba: a friss lista érkezésekor (más felirat, több gomb) az egész lap megugrana. */
+@media (max-width: 640px) {
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+    padding-block: 1.25rem 0.75rem;
+  }
+
+  .top-title {
+    display: contents;
+  }
+
+  .top .brand {
+    grid-column: 1 / -1;
+    font-size: min(1.42rem, 5.8vw);
+    white-space: nowrap;
+  }
+
+  /* a bal belső margó: a levágás ne érje a felvételkor dobbanó számot (36-mozgas.css) */
+  .top .count {
+    margin: 0 0 0 -0.4rem;
+    padding-left: 0.4rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* frissítés közben rövidebben („312 cím · frissítés…”), hogy keskeny telefonon is kiférjen */
+  .count-where:has(+ .muted) {
+    display: none;
+  }
+
+  .top.collapsing :is(.brand, .count) {
+    opacity: calc(1 - 1.5 * var(--head-p));
+  }
+
+  .top > .account {
+    grid-column: 2;
+  }
+
+  /* a gombsor itt már a jobb szélen áll, a sáv közepéig alig kell lejjebb mennie */
+  .top.collapsing .account {
+    translate: 0 calc(0.175rem * var(--head-p));
+  }
+}
+
 /* ---------- További műveletek (⋮ menü a fejlécben) ---------- */
 /* mint a Chrome menüje: kerek ⋮ gomb (a harang mintájára), alatta jobbra igazított lista;
    minden pont ikonnal, címmel és egy rövid leírással (a korábbi súgók helyett) */
@@ -226,8 +278,8 @@ body:not(:has(.filters[data-stuck])) .top.collapsing[data-compact] {
   }
 }
 
-/* telefonon az e-mail-cím nem látszik (Norbi döntése, terv-3 50): így a harang, a Kilépés, a
-   váltógomb és a ⋮ egy sorban elfér */
+/* telefonon az e-mail-cím (Norbi döntése, terv-3 50) és a Kilépés (terv-3 174.3) nem látszik: így a gombok a darabszám
+   mellett is elférnek */
 @media (max-width: 640px) {
   .top > .account {
     flex-wrap: nowrap;
@@ -235,6 +287,11 @@ body:not(:has(.filters[data-stuck])) .top.collapsing[data-compact] {
   }
 
   .top > .account > .muted.small {
+    display: none;
+  }
+
+  /* kilépni a Beállítások → Fiókban lehet; amíg nincs ⋮ menü (betöltés, betöltési hiba), a gomb a fejlécben marad */
+  .top > .account:has(> .more) > .sign-out {
     display: none;
   }
 }
