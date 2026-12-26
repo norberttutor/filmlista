@@ -1,6 +1,6 @@
 /* ---------- Csúszó kijelölő (terv-3 100, lib/useSlidingThumb.js) ----------
-   Norbi választása a látványterv után (2026-10-15 – https://claude.ai/artifact/BDiSAgUT78ijod5PEMQLfs): az
-   állapotgombokon, a lista / rács váltón, Mama fülein és a gyűjtemény-ablak fülein a kiválasztott gomb halvány türkiz
+   Norbi választása a látványterv után (2026-10-15 – https://claude.ai/artifact/BDiSAgUT78ijod5PEMQLfs): a
+   Letöltés gombcsoporton, a lista / rács váltón, Mama fülein és a gyűjtemény-ablak fülein a kiválasztott gomb halvány türkiz
    háttere (a csoport ::before-ja, a gombok mögött) rugózva átsiklik az újra (0,32 s – a mozgásszabály kivétele, a
    „kevesebb mozgás” kikapcsolja); a felirat színe 0,2 s alatt úszik át. A kiválasztott gomb saját háttere és kerete
    ilyenkor átlátszó (a szabály a fülek szabályai után áll, hogy azonos erősségnél is nyerjen). */

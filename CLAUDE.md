@@ -137,8 +137,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   szűr. Franchise választásakor a típus „all” („Filmek és sorozatok”), az állapot „Mind”; megszűnésekor vissza Filmek
   – ha a választás előtt is „all” volt, az marad (`bothBeforeFranchise`) –, a franchise-lista minden frissülésekor is
   (`useListFilters`; a másik gépen törölt franchise jelzése elveszhet). Asztalon (≥ 641 px) saját lenyílók
-  (`FranchiseFilter`), telefonon natív `<select>`. **2560 px-en a szűrősor egy sor** (Filmeknél, háromjegyű
-  darabszámokkal ~33 px tartalék; a másik két típusnál kettő): új szűrőnél mérd újra.
+  (`FranchiseFilter`), telefonon natív `<select>`. **2560 px-en a szűrősor mindhárom típusnál egy sor**
+  (háromjegyű darabszámmal; a legszűkebb a „Filmek és sorozatok”: ~190 px tartalék, a lenyílók leghosszabb értékei
+  ebből ~170 px-t elvisznek): új szűrőnél mérd újra.
 - **Saját alapszűrő** (Beállítások → Lista, `user_settings.default_filters`, `defaultFilters()`): a `DEFAULT_FILTERS`
   helyett ez áll be induláskor és az alaphelyzet gombra (`useListFilters` `defaults`); franchise-ra nem szűrhet. **Új
   szűrőnél a `defaultFilters()` ellenőrzése és a `describeFilters()` is kell.**

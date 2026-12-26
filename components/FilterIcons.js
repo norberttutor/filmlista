@@ -46,6 +46,14 @@ export const STATUS_ICONS = {
   ),
 };
 
+// a „Mind” az állapotszűrőben: egymás mögötti lapok
+export const ALL_STATUSES_ICON = (
+  <Svg>
+    <rect x="4" y="8.5" width="16" height="11" rx="2" />
+    <path d="M6.5 5.5h11M9 2.5h6" />
+  </Svg>
+);
+
 export const DOWNLOAD_ICONS = {
   all: (
     <Svg>

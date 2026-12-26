@@ -147,7 +147,7 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
     [ofType, genre, mamaFilter, franchise, searching, words, searchIdx, provider]
   );
 
-  // minden szűrő az állapot kivételével – ebből jönnek az állapotgombok darabszámai
+  // minden szűrő az állapot kivételével – ebből jönnek az állapotszűrő darabszámai
   const beforeStatus = useMemo(
     () => baseFiltered.filter((t) => downloaded === 'all' || t.is_downloaded === (downloaded === 'yes')),
     [baseFiltered, downloaded]
@@ -170,7 +170,7 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
       (i) => ok.has(i.title.id) && (downloaded === 'all' || i.downloaded === (downloaded === 'yes'))
     );
   }, [orderList, baseFiltered, downloaded]);
-  // az állapotgombok „Mind” darabszáma
+  // az állapotszűrő „Mind” darabszáma
   const allCount = (itemsBeforeStatus ?? beforeStatus).length;
 
   // a Filmek nézetben nincs „Abbahagyva” (csak sorozatnál fordul elő) és „Folyamatban” (Norbi kérése,

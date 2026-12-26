@@ -64,7 +64,8 @@ const GROUP_LABELS = { open: 'Van még megnézendő', done: 'Mind megnézve' };
 //   ariaLabel – látható felirat nélkül (Típus, Rendezés); changed – nem alapértelmezett érték (halvány türkiz);
 //   icon – a gomb ikonja, ha a kiválasztottnak nincs saját logója / ikonja; layout="grid" – rácsos panel
 //   (asztalon); rootClass – a gyökér osztálya (a franchise- és a műfajszűrőé „franchise-filter”, a többié
-//   „filter-select”); o.count – darabszám a sor végén (0-nál a sor halvány)
+//   „filter-select”); o.count – darabszám a sor végén (0-nál a sor halvány); showCount – a kiválasztott darabszáma a
+//   gombon is (terv-3 169)
 export default function FranchiseFilter({
   labelId,
   label,
@@ -78,6 +79,7 @@ export default function FranchiseFilter({
   changed = false,
   icon,
   layout,
+  showCount = false,
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -166,7 +168,7 @@ export default function FranchiseFilter({
         className="franchise-filter-button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-labelledby={`${labelledBy} ${id}-value`}
+        aria-labelledby={`${labelledBy} ${id}-value${showCount ? ` ${id}-count` : ''}`}
         data-changed={changed || undefined}
         data-labeled={label ? '' : undefined}
         onClick={() => (open ? setOpen(false) : openList())}
@@ -183,8 +185,13 @@ export default function FranchiseFilter({
             <span id={`${id}-label`} className="ff-label">
               {label}
             </span>
-            <span id={`${id}-value`} className="ff-value">
-              {selected.label}
+            <span className="ff-value">
+              <span id={`${id}-value`}>{selected.label}</span>
+              {showCount && (
+                <span id={`${id}-count`} className="ff-button-count">
+                  {selected.count}
+                </span>
+              )}
             </span>
           </span>
         ) : (

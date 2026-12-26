@@ -8,6 +8,7 @@ import FranchiseFilter from '@/components/FranchiseFilter';
 import GenreIcon from '@/components/GenreIcon';
 import {
   ALL_GENRES_ICON,
+  ALL_STATUSES_ICON,
   DOWNLOAD_ICONS,
   FRANCHISE_ICON,
   MAMA_ICON,
@@ -26,22 +27,11 @@ import { scrollBehavior } from '@/lib/motion';
 import { DOWNLOAD_FILTERS, NO_FRANCHISE, TYPES } from '@/components/list/listFilters';
 import { NO_PROVIDER, PROVIDERS, PROVIDER_LOGO_BASE } from '@/lib/providers';
 
-function Chip({ active, onClick, label, count, icon, className }) {
-  return (
-    <button type="button" className={className ? `chip ${className}` : 'chip'} aria-pressed={active} onClick={onClick}>
-      {icon}
-      {label}
-      {count !== undefined && <span className="n">{count}</span>}
-    </button>
-  );
-}
-
 // f: useListFilters(); sectionRef: a sáv (useCollapsingHeader); stuck: letapadva; stuckTools: a letapadt sáv
 // gyorsgombjai (a „↑” után); view / changeView: asztalon (isDesktop) a lista / rács váltó
 export default function FilterBar({ f, isPhone, isDesktop, view, changeView, sectionRef, stuck, stuckTools }) {
   const [filtersOpen, setFiltersOpen] = useState(false); // telefonon alapból összecsukva
-  // csúszó kijelölő az állapotgombokon és a lista / rács váltón (terv-3 100)
-  const statusThumb = useSlidingThumb();
+  // csúszó kijelölő a lista / rács váltón (terv-3 100)
   const viewThumb = useSlidingThumb();
   const downloadThumb = useSlidingThumb(); // asztalon a Letöltés is gombcsoport (M3)
   const chipsFade = useScrollFade(); // telefonon a szűrőcímkék sorának halványuló széle (átnézés J14)
@@ -120,75 +110,71 @@ export default function FilterBar({ f, isPhone, isDesktop, view, changeView, sec
         />
       )}
 
-      {/* mobilon az állapotgombok helyett lenyíló (CSS kapcsolja), a típus mellett */}
-      <select
-        className="status-select"
-        aria-label="Állapot"
-        value={f.status}
-        onChange={(e) => f.pickStatus(e.target.value)}
-      >
-        <option value="all">Minden állapot ({f.allCount})</option>
-        {f.shownStatuses.map((s) => (
-          <option key={s.code} value={s.code}>
-            {s.name} ({f.countByStatus[s.code] ?? 0})
-          </option>
-        ))}
-      </select>
+      {/* állapot (terv-3 169): asztalon is lenyíló, hogy a sor a sorozatos nézetekben se törjön; a gombon a kiválasztott
+          állapot darabszáma is */}
+      {isPhone ? (
+        <select
+          className="status-select"
+          aria-label="Állapot"
+          value={f.status}
+          onChange={(e) => f.pickStatus(e.target.value)}
+        >
+          <option value="all">Minden állapot ({f.allCount})</option>
+          {f.shownStatuses.map((s) => (
+            <option key={s.code} value={s.code}>
+              {s.name} ({f.countByStatus[s.code] ?? 0})
+            </option>
+          ))}
+        </select>
+      ) : (
+        <FranchiseFilter
+          rootClass="filter-select"
+          className="status-filter"
+          label="Állapot"
+          lead="icon"
+          showCount
+          changed={f.status !== f.defaults.status}
+          value={f.status}
+          onChange={f.pickStatus}
+          options={[
+            { value: 'all', label: 'Mind', icon: ALL_STATUSES_ICON, count: f.allCount },
+            ...f.shownStatuses.map((s) => ({
+              value: s.code,
+              label: s.name,
+              icon: STATUS_ICONS[s.code],
+              count: f.countByStatus[s.code] ?? 0,
+            })),
+          ]}
+        />
+      )}
 
-      <div className="filter-group">
-        {/* állapot (M3): a „Mind” külön, utána az állapotok egy közös sávban, ikonnal és darabszámmal; a
-            csúszó kijelölő a sávon (a „Mind”-nek saját kiemelése van) */}
-        <div className="chips status-chips" role="group" aria-label="Állapot">
-          <Chip
-            className="status-all"
-            active={f.status === 'all'}
-            onClick={() => f.pickStatus('all')}
-            label="Mind"
-            count={f.allCount}
-          />
-          <span className="status-sep" aria-hidden="true" />
-          <span className="status-track sliding" ref={statusThumb}>
-            {f.shownStatuses.map((s) => (
-              <Chip
-                key={s.code}
-                active={f.status === s.code}
-                onClick={() => f.pickStatus(s.code)}
-                icon={STATUS_ICONS[s.code]}
-                label={s.name}
-                count={f.countByStatus[s.code] ?? 0}
-              />
-            ))}
-          </span>
-        </div>
-
-        {isPhone ? (
-          <label className="inline-field">
-            Letöltés
-            <select className="download-select" value={f.downloaded} onChange={(e) => f.setDownloaded(e.target.value)}>
-              {DOWNLOAD_FILTERS.map((d) => (
-                <option key={d.code} value={d.code}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : (
-          // asztalon gombcsoport (M3, Norbi kérése: egy kattintással váltható)
-          <div className="download-seg sliding" ref={downloadThumb} role="group" aria-label="Letöltés">
+      {isPhone ? (
+        <label className="inline-field">
+          Letöltés
+          <select className="download-select" value={f.downloaded} onChange={(e) => f.setDownloaded(e.target.value)}>
             {DOWNLOAD_FILTERS.map((d) => (
-              <button
-                key={d.code}
-                type="button"
-                aria-pressed={f.downloaded === d.code}
-                onClick={() => f.setDownloaded(d.code)}
-              >
-                {DOWNLOAD_ICONS[d.code]}
-                {d.code === 'all' ? 'Mind' : d.name}
-              </button>
+              <option key={d.code} value={d.code}>
+                {d.name}
+              </option>
             ))}
-          </div>
-        )}
-      </div>
+          </select>
+        </label>
+      ) : (
+        // asztalon gombcsoport (M3, Norbi kérése: egy kattintással váltható)
+        <div className="download-seg sliding" ref={downloadThumb} role="group" aria-label="Letöltés">
+          {DOWNLOAD_FILTERS.map((d) => (
+            <button
+              key={d.code}
+              type="button"
+              aria-pressed={f.downloaded === d.code}
+              onClick={() => f.setDownloaded(d.code)}
+            >
+              {DOWNLOAD_ICONS[d.code]}
+              {d.code === 'all' ? 'Mind' : d.name}
+            </button>
+          ))}
+        </div>
+      )}
 
       {f.genres.length > 0 && (
         // saját lenyíló műfajikonokkal (terv-3 56, Norbi választása: „A”), a franchise-szűrő mintájára

@@ -134,14 +134,6 @@ body:has(.filters[data-stuck]):not(:has(.filters [aria-expanded='true'])) .title
   z-index: 31;
 }
 
-/* állapotgombok + "Letöltés" egy egységként */
-.filter-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1.5rem;
-}
-
 /* telefonon a szűrők alapból összecsukva: a "Szűrők" gomb (mellette röviden a beállítás)
    nyitja ki őket; összecsukva csak a gomb és a kereső látszik. Asztalon nincs gomb. */
 .filters-toggle {
@@ -376,20 +368,7 @@ body:has(.filters[data-stuck]):not(:has(.filters [aria-expanded='true'])) .title
   font-weight: 600;
 }
 
-/* az állapot-lenyíló csak mobilon látszik, ott a gombok helyett */
-.status-select {
-  display: none;
-}
-
 @media (max-width: 640px) {
-  .status-select {
-    display: block;
-  }
-
-  .chips.status-chips {
-    display: none; /* a később álló .chips { display: flex } ne írja felül */
-  }
-
   .filters {
     gap: 0.75rem 1rem;
   }
@@ -607,50 +586,12 @@ body:has(.filters[data-stuck]):not(:has(.filters [aria-expanded='true'])) .title
   max-height: 1.2rem;
 }
 
-/* ---------- Szűrősor asztalon: állapotsáv, Letöltés-gombcsoport, lenyílók (M3) ---------- */
+/* ---------- Szűrősor asztalon: Letöltés-gombcsoport, lenyílók (M3) ---------- */
 /* Norbi választása, 2026-10-17 (látványterv: https://claude.ai/artifact/KSVj66nfYKQDykEBn312AJ):
-   az állapot „Mind” gombja külön, elválasztóval; az állapotok egy közös sávban, ikonnal és
-   darabszám-pirulával, teltebb, üveges csúszó kijelölővel. A Letöltés gombcsoport. A lenyílók (FranchiseFilter)
+   a Letöltés gombcsoport, teltebb, üveges csúszó kijelölővel. A lenyílók (FranchiseFilter)
    gombján kis címke az érték fölött, a nem alapértelmezett érték halvány türkiz; a panel elmosott üveg, soronként
    ikon, név, darabszám, pipa; a műfajpanel rácsos. Telefonon minden a régi (a beépített lenyílók maradnak). */
-/* keskenyebb ablakban (pl. sorozatoknál négy állapottal) a „Mind” és a sáv is törhet */
-.chips.status-chips {
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.status-chips .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 2.25rem;
-}
-
-.status-chips .chip .n {
-  min-width: 1.6rem;
-  margin-left: 0;
-  padding: 0.05rem 0.45rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  background: rgb(var(--tint) / 0.06);
-  border-radius: 999px;
-}
-
-.status-chips .chip[aria-pressed='true'] .n {
-  opacity: 1;
-  background: color-mix(in oklab, var(--accent) 18%, transparent);
-}
-
-.status-sep {
-  width: 1px;
-  height: 1.6rem;
-  background: var(--line);
-}
-
-/* a közös sáv (és a Letöltés gombcsoportja): halvány, besüllyesztett vályú */
-.status-track,
+/* halvány, besüllyesztett vályú */
 .download-seg {
   display: inline-flex;
   align-items: center;
@@ -662,15 +603,6 @@ body:has(.filters[data-stuck]):not(:has(.filters [aria-expanded='true'])) .title
   border: 1px solid var(--line);
   border-radius: 1.45rem; /* egy sorban pirula, törve lekerekített téglalap */
   box-shadow: inset 0 1px 2px rgb(var(--shade) / calc(0.25 * var(--shade-k)));
-}
-
-.status-track .chip {
-  padding: 0.25rem 0.5rem 0.25rem 0.75rem;
-  border-color: transparent;
-}
-
-.status-track .chip:hover {
-  border-color: transparent;
 }
 
 .download-seg button {
@@ -700,19 +632,19 @@ body:has(.filters[data-stuck]):not(:has(.filters [aria-expanded='true'])) .title
   border-color: var(--accent-line);
 }
 
-:is(.status-chips, .download-seg) .filter-icon {
+.download-seg .filter-icon {
   flex: none;
   width: 1.05rem;
   height: 1.05rem;
   color: var(--muted);
 }
 
-:is(.status-chips, .download-seg) [aria-pressed='true'] .filter-icon {
+.download-seg [aria-pressed='true'] .filter-icon {
   color: var(--accent);
 }
 
 /* teltebb, üveges kijelölő: halvány türkiz, felül csillanás, alatta puha türkiz derengés */
-:is(.status-track, .download-seg).sliding[data-thumb]::before {
+.download-seg.sliding[data-thumb]::before {
   background:
     linear-gradient(180deg, rgb(var(--glint) / 0.09), transparent 60%),
     color-mix(in oklab, var(--accent) 20%, transparent);
@@ -801,13 +733,22 @@ body:has(.filters[data-stuck]):not(:has(.filters [aria-expanded='true'])) .title
     white-space: nowrap;
   }
 
+  /* a kiválasztott állapot darabszáma a gombon (terv-3 169) */
+  .ff-button-count {
+    margin-left: 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
   /* nem alapértelmezett érték: halvány türkiz */
   .filters .franchise-filter-button[data-changed] {
     background: var(--accent-soft);
     border-color: var(--accent-line);
   }
 
-  .franchise-filter-button[data-changed] :is(.ff-label, .ff-value),
+  .franchise-filter-button[data-changed] :is(.ff-label, .ff-value, .ff-button-count),
   .franchise-filter-button[data-changed] > svg:last-child {
     color: var(--accent);
   }
@@ -882,12 +823,9 @@ body:has(.filters[data-stuck]):not(:has(.filters [aria-expanded='true'])) .title
    törik, mint a gyorsgombok előtt (mérve 660–2560 px között) */
 @media (min-width: 641px) {
   /* M3: 1,75 → 1,5 rem; terv-3 144 (Norbi jóváhagyásával): 1,5 → 1 rem, hogy 2560 px-en a „Hol nézhető?” lenyíló
-     mellett is egy sor maradjon – háromjegyű darabszámokkal is (mérve: ~33 px tartalék) */
+     mellett is egy sor maradjon; az Állapot lenyíló (terv-3 169) óta mindhárom típusnál (a legszűkebb, a „Filmek és
+     sorozatok” tartaléka mérve ~190 px) */
   .filters {
-    column-gap: 1rem;
-  }
-
-  .filter-group {
     column-gap: 1rem;
   }
 
@@ -969,11 +907,7 @@ body:has(.filters[data-stuck]):not(:has(.filters [aria-expanded='true'])) .title
   }
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-}
-
+/* Mama fülei (44-mama.css) */
 .chip {
   font-size: 0.9rem;
   padding: 0.35rem 0.85rem;
