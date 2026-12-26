@@ -479,6 +479,10 @@ function TitlePage({
   // A háttérben érkező adatok a megnyitás mozgásának végét megvárják (afterTransition).
   const [trailer, setTrailer] = useState(null);
   const [playing, setPlaying] = useState(null); // null | 'large' | 'inline' (components/Trailer.js)
+  // a helyben játszó lejátszó helye: 'header' (a fejlécben, a gomb alatt) | 'main' (a fejléc alatt, ha az a képen van) –
+  // az indításkor dől el, és a bezárásig marad: máshová kerülve a videó elölről indulna (elforgatott táblagép)
+  const [playerAt, setPlayerAt] = useState(null);
+  const inlineAt = playing === 'inline' ? playerAt : null;
   // a képgaléria nagy nézete (terv-3 95): a kép indexe, vagy null – itt, mert az elhagyott lap (lent) zárja
   const [zoom, setZoom] = useState(null);
   useEffect(() => {
@@ -526,8 +530,14 @@ function TitlePage({
 
   // moziszerű fejléc (terv-3 104, 2026-10-15): asztalon (≥ 900 px) a jelenetképes lapon a kép magasabb, a borító
   // kicsiben, a cím nagyban, az adatok, a leírás és az előzetes gombja a képre kerül; a bal oszlopban csak a „Hol
-  // nézhető?” és a Szereplők marad. A leírás a képen 3 sorban, „Tovább” csak ha nem fér el.
-  const hero = useMediaQuery(WIDE_QUERY) && Boolean(t.backdrop_path);
+  // nézhető?” és a Szereplők marad. A leírás a képen 3 sorban, „Tovább” csak ha nem fér el. A fejlécben játszó előzetes
+  // mellett a fejléc a helyén marad (inlineAt).
+  const wide = useMediaQuery(WIDE_QUERY);
+  const hero = wide && Boolean(t.backdrop_path) && inlineAt !== 'header';
+  const playTrailer = (mode) => {
+    setPlayerAt(hero ? 'main' : 'header');
+    setPlaying(mode);
+  };
   const teka = useTheme() === 'teka';
   // a fejléc ilyenkor máshová kerül a JSX-ben (a képre / a jobb oszlop tetejére), a cím újraépül: ha az előnézet
   // jelenetképe a megnyitás után érkezik, a címen lévő fókusz a body-ra esne – visszakerül a címre
@@ -831,8 +841,8 @@ function TitlePage({
       )}
       {/* keskenyebben (< 900 px, nincs nagy borító) itt, az előzetes fölött */}
       <WatchProviders providers={providers} className="inline" />
-      <TrailerButton trailer={trailer} playing={playing} onPlaying={setPlaying} />
-      {!hero && player}
+      <TrailerButton trailer={trailer} playing={playing} onPlaying={playTrailer} />
+      {inlineAt === 'header' && player}
       {t.overview ? (
         <>
           <p ref={overviewRef} className={hero && !overviewOpen ? 'editor-overview clamped' : 'editor-overview'}>
@@ -903,7 +913,7 @@ function TitlePage({
         </div>
         <div className="editor-main">
           {!hero && header}
-          {hero && player}
+          {inlineAt === 'main' && player}
 
           {preview ? (
             // előnézet: a szerkesztő mezők helyett egyetlen gomb

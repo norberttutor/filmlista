@@ -9,7 +9,7 @@ import WatchOrder from '@/components/WatchOrder';
 import { useSlidingThumb } from '@/lib/useSlidingThumb';
 import { FranchiseActions, FranchiseEditForm, FranchiseLogoPicker, useFranchiseEdit } from '@/components/FranchiseActions';
 import DialogClose from '@/components/DialogClose';
-import { useHoldEscape } from '@/lib/useHoldEscape';
+import { useEscapeStep, useHoldEscape } from '@/lib/useHoldEscape';
 import { useLateError, useSaveError } from '@/lib/useSaveError';
 
 const IMG = 'https://image.tmdb.org/t/p/';
@@ -271,6 +271,9 @@ export function CollectionDialog({
   const working = busyAny || savingManual || sharing === 'saving'; // felvétel / mentés alatt az ablak nem zárható
   // felvétel / a sorrend mentése közben a második Esc sem zárja (K2.4)
   useHoldEscape(working || ordering === 'saving');
+  // sorrend-szerkesztés közben az Esc csak azt zárja (a vázlat elvész), ahogy az átnevezést, a törlés megerősítését és a
+  // logóválasztót is – azokat a lenti onKeyDown zárja, ha a fókusz az ablakon belül van
+  useEscapeStep(Boolean(edit || ordering), () => (edit ? setEdit(null) : setOrdering(false)));
   const tabRefs = useRef({});
   const tabsThumb = useSlidingThumb(); // csúszó kijelölő a füleken (terv-3 100)
   const uniqueParts = (keep) => [
@@ -372,9 +375,8 @@ export function CollectionDialog({
       aria-labelledby="collection-title"
       {...ambientProps(ambient)}
       onClose={onClose}
-      // sorrend-szerkesztés közben az Esc csak a szerkesztést zárja (a vázlat elvész); a Vissza gomb
-      // („cancel”) az átnevezést / törlés-megerősítést / logóválasztót is csak bezárja (átnézés H8 –
-      // az Esc-et ezeknél a lenti keydown kezeli)
+      // a Vissza gomb („cancel”) is csak a szerkesztést / megerősítést / logóválasztót zárja (átnézés H8) – az Esc-et a
+      // useEscapeStep és a lenti keydown kezeli
       onCancel={(e) => {
         if (e.target !== e.currentTarget) return;
         if (working) e.preventDefault();

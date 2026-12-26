@@ -14,7 +14,7 @@ import {
 import { mapLimit } from '@/lib/bulkImport';
 import { fold } from '@/lib/listSearch'; // kis- és nagybetű, ékezet nélkül (a kereséshez)
 import { useBackdropClose } from '@/lib/useBackdropClose';
-import { useHoldEscape } from '@/lib/useHoldEscape';
+import { useEscapeStep, useHoldEscape } from '@/lib/useHoldEscape';
 import { usePosterColor, ambientProps, franchisePosterPath } from '@/lib/posterColor';
 import { franchiseSuggestions } from '@/lib/franchiseSuggest';
 import FranchiseSuggestions from '@/components/FranchiseSuggestions';
@@ -66,6 +66,12 @@ export default function FranchisesDialog({
   const closing = { onClose: () => dialogRef.current.close(), canClose: () => !edit && !creating && !collectionShown };
   const backdrop = useBackdropClose(dialogRef, closing);
   useHoldEscape(Boolean(creating?.busy)); // mentés közben a második Esc sem zár (K2.4)
+  // szerkesztés / megerősítés közben az Esc és a Vissza gomb csak azt zárja, a beírt név ne vesszen el (átnézés H8)
+  function cancelEditing() {
+    if (edit && !edit.busy) setEdit(null);
+    if (creating && !creating.busy) setCreating(null);
+  }
+  useEscapeStep(Boolean(edit || creating) && !collectionShown, cancelEditing);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -213,13 +219,12 @@ export default function FranchisesDialog({
       aria-labelledby="franchises-title"
       // a benne nyíló gyűjtemény-ablak „close” eseményét a React ide is továbbítja: csak a sajátjára zárunk
       onClose={(e) => e.target === e.currentTarget && onClose()}
-      // szerkesztés / megerősítés közben az Esc és a Vissza gomb („cancel”) csak azt zárja, a beírt
-      // név ne vesszen el (átnézés H8); a belső gyűjtemény-ablak eseménye is ideér – az nem számít
+      // a Vissza gomb („cancel”) – az Esc-et a useEscapeStep kezeli; a belső gyűjtemény-ablak eseménye is ideér, az nem
+      // számít
       onCancel={(e) => {
         if (e.target !== e.currentTarget || (!edit && !creating)) return;
         e.preventDefault();
-        if (edit && !edit.busy) setEdit(null);
-        if (creating && !creating.busy) setCreating(null);
+        cancelEditing();
       }}
       {...backdrop}
     >

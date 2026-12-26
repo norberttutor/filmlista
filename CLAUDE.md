@@ -231,8 +231,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - Részek: `TopCast` (`/api/tmdb/credits`), `PersonPage` (`/api/tmdb/person`, közös forrás `lib/server/people.js`),
   `TitleGallery` (az Esc a window rögzítő fázisában), `WatchProviders` (HU `flatrate` + `free` + `ads`; **kötelező
   „Forrás: JustWatch”**), `SimilarTitles`, `Trailer` (`youtube-nocookie.com`; asztalon nagy nézet, telefonon /
-  tableten helyben – **a mód az indításkor dől el**, különben az elforgatott telefon elölről kezdené a videót). A később
-  érkező részek beúsznak (`lib/useArrival.js`).
+  tableten helyben – **a mód és a lejátszó helye az indításkor dől el** (`playerAt`), és a bezárásig a fejléc sem kerül át
+  a képre: a máshová kerülő `<iframe>` elforgatáskor elölről kezdené a videót). A később érkező részek beúsznak
+  (`lib/useArrival.js`).
 - **A nap filmje** (`lib/pickOfDay.js`, `PickOfDay`): a letöltött, megnézendő filmekből (Beállítások → Ajánlások:
   `pick_source = 'all'` → minden megnézendő filmből – `pickPool`); a napi film a budapesti
   dátumból és a felhasználóból számolódik, a „Másikat” választása eszközönként aznapra (`filmlista-napfilmje:<userId>`).
@@ -367,7 +368,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - `lib/afterDialogs.js`: `afterDialogs(fn)` – ha már nincs nyitott `<dialog>` (a nyitva eltávolítottat is
   észreveszi); `useAppearance(on)` – jelölés mozgása az adatlap bezárásakor (`'wait'` → `'play'`).
 - `lib/useHoldEscape.js`: **mentés közben az Esc ne zárja az ablakot – ehhez ez kell**, a `cancel`
-  `preventDefault`-ja nem elég (a Chrome a második Esc-et nem engedi megakasztani).
+  `preventDefault`-ja nem elég (a Chrome a második Esc-et nem engedi megakasztani). **Ha az Esc csak a szerkesztést /
+  megerősítést zárja, az ablakot nem: `useEscapeStep()`** – a `cancel`-t ott is csak néhányszor lehetne letiltani, utána
+  az egész ablak bezárulna; az `onCancel` ilyenkor a Vissza gombé.
 - `lib/prefetch.js`: rámutatásra előtöltés **ugyanazzal az URL-lel, mint a `TitleEditor` – ha ott a paraméterek
   változnak, itt is**.
 - `lib/appVersion.js` + `/api/version`: `useAppFreshness` (≥ 5 perc rejtés után csendes újratöltés; új buildnél
@@ -390,9 +393,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
     `<dialog>`-okat MutationObserver kezeli – **új ablakhoz nem kell semmi**; saját szabály: `dialog.backHandler` →
     'stay' | 'stepped' | 'closing'; nem dialog réteg: `useBackLayer(open, close)`. **Android**: nyitott modális
     ablaknál a vissza-gesztus `cancel`-ként jut az ablakhoz, ezért az adatlap `closedby="none"`, az Esc-et `keydown`
-    kezeli, a lapjai saját bejegyzést kapnak (`pushDialogPage` / `popDialogPage`). Egy `closedby="none"` ablak alatt a
-    figyelő a többi nyitott ablakot is `none`-ra állítja, amíg az felül van (különben a gesztus az alsóhoz menne
-    bezárási kérésként, és semmi nem történne – pl. a Toplisták fölötti adatlap). **A bejegyzések
+    kezeli, a lapjai saját bejegyzést kapnak (`pushDialogPage` / `popDialogPage`). A legfelső ablak alatt a figyelő a
+    többi nyitott ablakot `none`-ra állítja, amíg az felül van (különben a Toplisták fölötti adatlapnál a gesztus semmit
+    nem csinálna, néhány elnyelt kérés után pedig egy Esc / gesztus egyszerre két ablakot zárna). **A bejegyzések
     `scrollRestoration = 'manual'`-lal** (`pushOwn`) – különben a réteg bezárásakor a lap a nyitásakori helyre ugrana.
 - `public/sw.js` + `lib/offline.js`: service worker (csak kiadott változatban); az `/api` és a Supabase nem
   tárolódik. Az oldal előbb a hálózatról jön; 3 mp után, net nélkül és szerverhibánál (5xx) a tárolt lap indul.
@@ -453,7 +456,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   nincs; `mc_checked_at` NULL → az `imdb_rating_updated_at` számít, 1970: a felvételkor az OMDb hibázott, esedékes); az `rt_rating` (Rotten Tomatoes) oszlop a régi értékekkel megmaradt, de az OMDb már nem adja – semmi nem írja
   / olvassa. `watch_providers` int[] (`[]` sehol, NULL még nem néztük). `priority_at`: mikor lett kiemelve (NULL:
   nincs). `*_checked_at` ellenőrzési időbélyegek.
-- Triggerek: „Megnézve”-re váltáskor `is_downloaded` hamis (utána kézzel bejelölhető; a felület is leveszi).
+- Triggerek: „Megnézve”-re váltáskor `is_downloaded` hamis (utána kézzel bejelölhető; a felület is leveszi) – ugyanabban
+  a kérésben nem írható vissza, ezért a visszavonásé külön kérés (`restoreDownloaded`, `lib/titles.js`).
   „Megnézve” / „Abbahagyva” váltáskor a `priority_at` is törlődik (`titles_unflag_when_done`; utána kézzel újra
   kiemelhető), kivéve, ha ugyanaz az UPDATE más időt ír bele (visszavonás). **A triggerek név szerinti sorrendben futnak: ennek a
   végleges, évadokból számolt állapot kell – maradjon az utolsó.**

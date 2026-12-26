@@ -51,6 +51,8 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
   const [query, setQuery] = useState('');
   // a keresés előtti szűrők – ref, mert a gépelés idején a szűrők átmenete még függőben lehet
   const beforeSearch = useRef(null);
+  // a keresés törlésekor visszaállított szűrők: amíg ez az átmenet függőben van, a filters még a keresésé
+  const restoring = useRef(null);
   const filters = { type, status, downloaded, genre, mama, franchise, provider };
 
   function applyFilters(f) {
@@ -75,14 +77,13 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
   const mamaOff = type === 'tv' || franchiseChosen;
   const mamaFilter = mamaOff ? '' : mama;
 
-  // csak azok a műfajok, amelyek ennél a típusnál ténylegesen előfordulnak
-  const genres = useMemo(
-    () =>
-      [...new Set(ofType.flatMap((t) => t.genres ?? []))].sort((a, b) =>
-        a.localeCompare(b, 'hu')
-      ),
-    [ofType]
-  );
+  // csak azok a műfajok, amelyek ennél a típusnál ténylegesen előfordulnak – és a kiválasztott akkor is, ha az utolsó
+  // címe épp lekerült (mint lent a franchise-oknál)
+  const genres = useMemo(() => {
+    const used = new Set(ofType.flatMap((t) => t.genres ?? []));
+    if (genre) used.add(genre);
+    return [...used].sort((a, b) => a.localeCompare(b, 'hu'));
+  }, [ofType, genre]);
 
   // a szűrőben a listán ténylegesen használt franchise-ok – típustól függetlenül, mert a
   // kiválasztásuk úgyis a filmeket és a sorozatokat is mutatja
@@ -402,10 +403,12 @@ export function useListFilters({ titles, statuses, franchises, orders, franchise
     setSearchInput(value);
     let next = null;
     if (nowSearching && !wasSearching) {
-      beforeSearch.current = filters;
+      // a törlés után azonnal újra gépelve a lista még keres (searching), a régi szűrők még nem álltak vissza
+      beforeSearch.current = (searching && restoring.current) || filters;
       next = SEARCH_FILTERS;
     } else if (!nowSearching && wasSearching) {
       next = beforeSearch.current ?? defaults;
+      restoring.current = next;
       beforeSearch.current = null;
     }
     // a keresőszöveg és a szűrők együtt váltanak (különben egy pillanatra a teljes, szűretlen lista látszana)

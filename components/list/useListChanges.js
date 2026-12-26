@@ -32,6 +32,10 @@ export function useListChanges({ data, keepShown, releaseFranchise, openFranchis
   useEffect(() => {
     ordersRef.current = orders;
   }, [orders]);
+  const releaseRef = useRef(releaseFranchise);
+  useEffect(() => {
+    releaseRef.current = releaseFranchise;
+  });
 
   // a nyitott szerkesztő ablak is a friss sort kapja (pl. évadok változása után); a sor a
   // szűrés változásáig a helyén marad – de csak ha eddig is látszott (keepShown). A közben induló újratöltés nem írja
@@ -339,7 +343,8 @@ export function useListChanges({ data, keepShown, releaseFranchise, openFranchis
     setOrders((os) => os.filter((o) => o.franchise_id !== id));
     // az adatbázis már üresre állította a címeknél, itt csak helyben követjük
     setTitles((ts) => ts.map((t) => (t.franchise_id === id ? { ...t, franchise_id: null } : t)));
-    releaseFranchise((value) => value === String(id));
+    // a mostani szűrőkkel: a törlés kérése alatt másik franchise-ra szűrhettek, az maradjon
+    releaseRef.current((value) => value === String(id));
   }
 
   // a franchise adatai (logó, gyűjtemények) a gyűjtemény-ablakból / a Franchise-ok ablakból

@@ -84,6 +84,11 @@ main[data-selecting] .table-wrap {
   }
 }
 
+/* a nyitott menü az értesítősáv (60) fölött: az alját különben 8 mp-ig eltakarná a „Visszavonás” */
+.bulk-bar:has(.bulk-menu) {
+  z-index: 61;
+}
+
 /* az értesítősáv a műveletsáv fölött (a 26-lapozo.css szabályánál erősebb) */
 body:has(main[data-docked]):has(.bulk-bar) .toaster {
   bottom: calc(var(--docked-footer-h) + 1.25rem + 3.3rem + 0.6rem);
