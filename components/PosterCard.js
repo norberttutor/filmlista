@@ -10,6 +10,7 @@ import { useDrain, useStrike } from '@/lib/useStrike';
 import { useAppearance } from '@/lib/afterDialogs';
 import { Hl } from '@/components/Highlight';
 import { usePrefetchOnHover } from '@/lib/prefetch';
+import { fadeIfCut } from '@/lib/useScrollFade';
 import { useTheme } from '@/lib/theme';
 import { tekaCategory, tekaIsNew, tekaOsd } from '@/lib/teka';
 
@@ -148,7 +149,7 @@ export default function PosterCard({ title: t, item = null, franchise, onEdit })
       </h3>
       {season > 0 && <p className="card-season">{season}. évad</p>}
       {t.original_title && t.original_title !== t.title && (
-        <p className="original">
+        <p className="original" title={t.original_title}>
           <Hl text={t.original_title} />
         </p>
       )}
@@ -159,7 +160,8 @@ export default function PosterCard({ title: t, item = null, franchise, onEdit })
       )}
       <p className="meta">
         {t.release_year && <span>{t.release_year}</span>}
-        <span>{t.media_type === 'tv' ? 'Sorozat' : 'Film'}</span>
+        {/* csak filmeket mutató listában (ul.grid[data-movies]) a „Film” szó nem látszik, kivéve Tágasan */}
+        <span className="card-type">{t.media_type === 'tv' ? 'Sorozat' : 'Film'}</span>
         <ImdbBadge title={t} />
         {status !== DEFAULT_STATUS && <span className="status-name">{item ? item.statusName : t.status_name}</span>}
         {seasons && !season && (
@@ -173,7 +175,8 @@ export default function PosterCard({ title: t, item = null, franchise, onEdit })
           <StarsDisplay value={t.my_rating} />
         </p>
       )}
-      <GenreList className="genres" genres={t.genres} />
+      <GenreList ref={fadeIfCut} className="genres" genres={t.genres} />
+      {/* csak Tágas sűrűségnél látszik (32b-suruseg.css) */}
       <p className="added">
         Hozzáadva: <time dateTime={t.created_at}>{formatDate(t.created_at)}</time>
       </p>

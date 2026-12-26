@@ -64,8 +64,8 @@ export default function ListSection({ ctx }) {
       <section className="appearance-part" aria-labelledby="list-density">
         <h3 id="list-density">Sűrűség</h3>
         <p className="appearance-hint">
-          Mennyire szorosan álljanak a címek – a rácsban és a listában is. Sűrűn a másodlagos sorok (eredeti cím,
-          műfajok, leírás, „Hozzáadva”) elmaradnak; az adatlapon minden látszik.
+          Mennyire szorosan álljanak a címek – a rácsban és a listában is. Sűrűn csak a legfontosabb adatok látszanak,
+          Tágasan a borítók alatt a teljes szöveg, a felvétel napjával együtt.
         </p>
         <Choice
           label="Sűrűség"

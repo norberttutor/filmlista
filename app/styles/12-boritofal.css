@@ -417,12 +417,12 @@
   text-wrap: balance;
   /* a szóköz nélküli, nagyon hosszú szó is tördelődik (különben a szomszéd kártyára lóg – K3) */
   overflow-wrap: anywhere;
-  /* legfeljebb 3 sor, utána „…” (átnézés J5 – egyenletesebb kártyasorok); a teljes cím rámutatva
-     (title) és az adatlapon. A fókuszkeret befelé kerül, különben a levágás elnyelné. */
+  /* legfeljebb 2 sor, utána „…” (Tágasan 3 – 32b-suruseg.css); a teljes cím rámutatva (title) és az
+     adatlapon. A fókuszkeret befelé kerül, különben a levágás elnyelné. */
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
 }
 
@@ -436,6 +436,43 @@
   color: var(--muted);
   font-style: italic;
   text-wrap: balance;
+}
+
+/* a kártyán rövid a szöveg (terv-3 174.4): az eredeti cím és a műfajok egy-egy sorban („…”, illetve elhalványuló szél),
+   „Hozzáadva” nincs, a „Film” szó csak ott látszik, ahol sorozat is van a listában. Tágasan minden kiírva
+   (32b-suruseg.css). */
+.card .original {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.card .genres {
+  position: relative; /* a műfajok közti, felolvasónak szánt vesszőket (.sr-only) is levágja – kilógva a lapot szélesítenék */
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* a széle csak ott halványul, ahol van még műfaj (lib/useScrollFade.js) */
+.card .genres[data-fade-end] {
+  -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, #000 86%, transparent);
+}
+
+.card .added,
+.grid[data-movies] .card-type {
+  display: none;
+}
+
+/* keresésnél a kiemelt találat ne tűnjön el a levágás mögött */
+.card h3:has(mark.hl) {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.card .original:has(mark.hl) {
+  white-space: normal;
 }
 
 .meta {

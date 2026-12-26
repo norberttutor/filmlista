@@ -403,8 +403,8 @@ export default function Watchlist({ session }) {
         <p className="offline-note" role="status">
           {/* a szöveg a valódi ok szerint (S10): van net, csak a szerver nem válaszol */}
           <strong>{online ? 'A szerver most nem érhető el.' : 'Nincs internetkapcsolat.'}</strong>{' '}
-          {stale ? `A lista a ${snapshotTime(stale)}-kor elmentett állapotot mutatja; ` : ''}
-          most csak nézelődni lehet.{' '}
+          {stale ? `A lista a ${snapshotTime(stale)}-kor elmentett állapotot mutatja; most` : 'Most'} csak nézelődni
+          lehet.{' '}
           {online ? 'Hamarosan magától újrapróbálom.' : 'Ha visszajön a net, magától frissül.'}
         </p>
       )}
@@ -562,7 +562,12 @@ export default function Watchlist({ session }) {
             />
           ) : (
             <Reflow trigger={filterKey} boxRef={gridRef}>
-              <ul ref={gridRef} className="grid" data-paging={paging ? '' : undefined}>
+              <ul
+                ref={gridRef}
+                className="grid"
+                data-movies={f.type === 'movie' ? '' : undefined} // csak filmek: a kártyán nem kell kiírni, hogy „Film”
+                data-paging={paging ? '' : undefined}
+              >
                 {paged.map((e) => (
                   <li key={e.key} data-flip={e.key}>
                     <PosterCard

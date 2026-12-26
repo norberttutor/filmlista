@@ -167,7 +167,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - **Sűrűség** (Sűrű – Alap – Tágas, `lib/density.js`, eszközönként; `<html data-density>`, a boot-szkript is állítja):
   a fokozatok értékkészlete és szabályai a `32b-suruseg.css`-ben, **mind `:root[data-density]` alatt** (az Alap a
   rács / lista alapszabálya, jelző nélkül). Új fokozat = új értékkészlet (+ `useGridColumns` `SIZES`). A letöltött
-  képméret nem változik.
+  képméret nem változik. A kártya szövege Alapnál és Sűrűn rövid, a teljes a Tágasé; a „Film” szó csak ott áll, ahol
+  sorozat is lehet (`ul.grid[data-movies]`: csak filmek) – **új kártyasornál döntsd el, melyik fokozatban látszik**.
 - **`kept`**: a most szerkesztett sor a szűrés változásáig a helyén marad, akkor is, ha már nem illik a szűrőbe.
 - **Törlés visszavonással** (`requestDelete`): azonnal lekerül, 8 mp „Visszavonás”; az adatbázisból csak lejáratkor
   / ×-re törlődik. Nyitott ablak fölötti adatlapból a sáv az ablakok bezárásáig vár (`afterDialogs`). Mentés
@@ -540,6 +541,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   hibaüzenet mondja meg, mi a baj és mit tegyen a felhasználó.
 - `aria-label` csak szereppel bíró elemre: sima `<div>`, `<span>`, `<b>` mellé `role="img"` / `role="group"` is kell,
   különben a képernyőolvasó nem mondja ki.
+- Ha egy levágott (`overflow: hidden`) sorban `.sr-only` szöveg is van, a sor `position: relative` legyen – különben a
+  láthatatlan szöveg kilóg belőle, és telefonon szélesebb lesz a lap.
 - Az alapállapot (`to_watch`, `DEFAULT_STATUS`) a felületen **üresen** jelenik meg (csak a szűrőgomb nevezi meg). Az
   adatlapon a kiválasztott állapotra / Mamára újra kattintva üres lesz.
 - Megnézett és abbahagyott cím: fekete-fehér, fakó borító, tompított, de olvasható szöveg (`--watched-text`, ≥ 4,5:1)

@@ -63,9 +63,32 @@
   }
 }
 
-/* sűrűn a kártyán a másodlagos sorok elmaradnak (eredeti cím, műfajok, „Hozzáadva”) – az adatlapon minden látszik */
-:root[data-density='suru'] .card :is(.original, .genres, .added) {
+/* sűrűn a kártyán az eredeti cím és a műfajok is elmaradnak (az adatlapon ott vannak) */
+:root[data-density='suru'] .card :is(.original, .genres) {
   display: none;
+}
+
+/* tágasan a borító alatt a teljes szöveg: háromsoros cím, az eredeti cím és a műfajok több sorban, „Hozzáadva”, „Film” */
+:root[data-density='tagas'] .card h3 {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+:root[data-density='tagas'] .card :is(.original, .genres) {
+  overflow: visible;
+  white-space: normal;
+}
+
+:root[data-density='tagas'] .card .genres {
+  flex-wrap: wrap;
+}
+
+:root[data-density='tagas'] .card .added {
+  display: block;
+}
+
+:root[data-density='tagas'] .card .card-type {
+  display: inline;
 }
 
 /* ---------- listanézet (≥ 1400 px) ---------- */
