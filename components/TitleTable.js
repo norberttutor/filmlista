@@ -46,7 +46,8 @@ export default function TitleTable({
   readOnly, // net nélkül (terv-3 44): a vezérlők letiltva
   paging, // lapozás után: a sorok egymás után úsznak be (terv-3 49.8)
   reflowKey, // ha változik (szűrés / rendezés): a sorok a helyükre csúsznak (terv-3 49.3)
-  bulk, // tömeges szerkesztés (terv-3 145, useBulkEdit): a sor elején jelölőnégyzet; csak olvasható listánál nincs
+  bulk, // tömeges szerkesztés (terv-3 145, useBulkEdit): a sor elején jelölőnégyzet; csak olvasható listánál az oszlop
+  // üresen marad (a tárolt lista után, a friss érkezésekor különben minden sor arrébb ugrana)
 }) {
   const wrapRef = useRef(null);
   const bodyRef = useRef(null);
@@ -56,11 +57,9 @@ export default function TitleTable({
       <table className="titles-table">
         <thead>
           <tr>
-            {picking && (
-              <th scope="col" className="col-pick">
-                <PageCheckbox bulk={bulk} />
-              </th>
-            )}
+            <th scope="col" className="col-pick">
+              <PageCheckbox bulk={bulk} />
+            </th>
             <th scope="col">Cím</th>
             <th scope="col" className="col-check">
               Letöltve
@@ -108,6 +107,7 @@ export default function TitleTable({
 }
 
 // a fejléc jelölőnégyzete: az oldal minden címe ki / le; részleges kijelölésnél „határozatlan”
+// (csak olvasható listánál a helye marad meg: letiltva nem látszik – 14b-kijeloles.css)
 function PageCheckbox({ bulk }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -118,6 +118,7 @@ function PageCheckbox({ bulk }) {
       ref={ref}
       type="checkbox"
       aria-label="Az oldal minden címének kijelölése"
+      disabled={!bulk.enabled}
       checked={bulk.pageState === 'all'}
       onChange={bulk.togglePage}
     />
@@ -210,9 +211,9 @@ function TitleRow({
       {...ambientData}
       {...prefetch}
     >
-      {bulk && (
-        <td className="col-pick">
-          {/* a Shift a kattintás eseményén látszik (a change-én nem): Shift-kattintással tartomány az oldalon */}
+      <td className="col-pick">
+        {/* a Shift a kattintás eseményén látszik (a change-én nem): Shift-kattintással tartomány az oldalon */}
+        {bulk && (
           <input
             type="checkbox"
             aria-label={`Kijelölés – ${t.title}`}
@@ -220,8 +221,8 @@ function TitleRow({
             onChange={() => {}}
             onClick={(e) => bulk.toggle(t.id, e.shiftKey)}
           />
-        </td>
-      )}
+        )}
+      </td>
       <td className="cell-title">
         <div className="row-title">
           {/* a borítóra kattintva a szerkesztő ablak (részletek, hasonló címek) – mint a kártyán */}

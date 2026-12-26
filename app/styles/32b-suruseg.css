@@ -57,6 +57,17 @@
     font-size: var(--d-phone-title);
   }
 
+  /* sűrűn a kártya keskenyebb lehet a leghosszabb állapotnál („Folyamatban”): 400 px alatt a képernyővel együtt kisebb */
+  :root[data-density='suru'] .card .status-name {
+    gap: 0.5em;
+    font-size: min(0.7rem, 2.8vw);
+  }
+
+  :root[data-density='suru'] .card .status-name::before {
+    width: 0.7em;
+    height: 0.7em;
+  }
+
   /* tágasan (2 oszlop) a kártya másodlagos sorai is nagyobbak */
   :root[data-density='tagas'] .card :is(.original, .meta, .genres, .card-franchise) {
     font-size: 0.78rem;

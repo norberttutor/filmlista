@@ -11,6 +11,11 @@
   padding-left: 1rem;
 }
 
+/* csak olvasható listánál nem látszik, de a helye (és vele a fejlécsor magassága) megmarad */
+.titles-table th.col-pick input:disabled {
+  visibility: hidden;
+}
+
 /* a „Cím” fejléc balra (eddig az első oszlop volt; a többi fejléc középen áll) */
 .titles-table th.col-pick + th {
   text-align: left;

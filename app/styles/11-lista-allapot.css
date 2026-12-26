@@ -23,9 +23,9 @@ fieldset.lock:disabled .stars {
   pointer-events: none;
 }
 
-/* net nélkül (csak olvasható mód) a tiltott vezérlők halványabbak – már ránézésre látszik, hogy
+/* net nélkül (csak olvasható mód) és betöltés közben a tiltott vezérlők halványabbak – már ránézésre látszik, hogy
    nem kattinthatók (átnézés J3); a gombcsoport és a csillagsor egészében */
-main[data-readonly] :is(button, select, input[type='checkbox']):disabled,
+main:is([data-readonly], [data-list='loading']) :is(button, select, input[type='checkbox']):disabled,
 main[data-readonly] :is(.segmented, .stars):has(input:disabled) {
   opacity: 0.45;
   cursor: not-allowed;

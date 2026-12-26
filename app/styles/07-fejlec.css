@@ -78,9 +78,14 @@
 
 .account {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
+}
+
+/* betöltés közben a még hiányzó kerek gombok (harang, ⋮) helye */
+.head-gap {
+  width: 2.45rem;
+  height: 2.45rem;
 }
 
 /* Összecsukódó főcím (terv-3 99, Norbi választása a látványterv után, 2026-10-15 –
@@ -271,10 +276,39 @@ body:not(:has(.filters[data-stuck])) .top.collapsing[data-compact] {
   gap: 0.45rem;
 }
 
-/* a fejléc jobb oldala asztalon egy sorban (a váltógombbal sem törik el) */
-@media (min-width: 900px) {
+/* asztalon a fejléc elrendezése csak az ablak szélességétől függ, nem attól, mi van épp benne (betöltés, „Döntésre vár”,
+   az e-mail-cím hossza) – különben a gombsor a cím mellől alá ugrana, és vele az egész lista: 1460 px-ig a gombsor a cím
+   alatt áll, fölötte mellette, mindig egy sorban; ha nem fér ki, az e-mail-cím rövidül („…”) */
+@media (min-width: 641px) {
   .top > .account {
+    min-width: 0;
+  }
+
+  .top > .account > :not(.small) {
+    flex: none;
+  }
+
+  .top > .account > .small {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1460px) {
+  .top > .top-title {
+    flex: 0 0 100%;
+  }
+}
+
+@media (min-width: 1461px) {
+  .top {
     flex-wrap: nowrap;
+  }
+
+  .top > .top-title {
+    flex: none;
   }
 }
 
@@ -282,7 +316,6 @@ body:not(:has(.filters[data-stuck])) .top.collapsing[data-compact] {
    mellett is elférnek */
 @media (max-width: 640px) {
   .top > .account {
-    flex-wrap: nowrap;
     gap: 0.6rem;
   }
 

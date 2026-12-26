@@ -322,7 +322,9 @@ export default function Watchlist({ session }) {
         </p>
         <div className="top-title">
           <NeonBrand />
-          {!loading && !loadError && (
+          {/* a darabszám és a gombok helye betöltés közben (és betöltési hibánál) is megvan: semmi ne ugorjon arrébb,
+              amikor a lista megjön */}
+          {listShown ? (
             <p className="count">
               {/* a szám felvételkor dobban (terv-3 134, lib/flyPoster.js) */}
               <span className="count-n">{titles.length}</span> cím<span className="count-where"> a listán</span>
@@ -330,28 +332,29 @@ export default function Watchlist({ session }) {
                   nem látszik (CSS) – keskeny kijelzőn nem férne ki */}
               {stale && online && !failed && <span className="muted"> · frissítés…</span>}
             </p>
+          ) : (
+            <p className="count" aria-hidden="true">
+              &nbsp;
+            </p>
           )}
         </div>
         <div className="account">
-          {/* csak olvasható módban is a helyén marad, tiltva: ha eltűnne, a friss lista érkezésekor a fejléc sora
-              másként törne, és az egész lista megugrana (terv-3 131, P1) */}
-          {!loading && !loadError && (
-            <button
-              type="button"
-              className="primary"
-              disabled={readOnly}
-              aria-expanded={adding && !readOnly}
-              aria-controls="add-panel"
-              onClick={() => (adding ? setAdding(false) : openAdd())}
-            >
-              Cím hozzáadása
-            </button>
-          )}
+          {/* betöltés közben és csak olvasható módban is a helyén van, tiltva (terv-3 131, P1) */}
+          <button
+            type="button"
+            className="primary"
+            disabled={readOnly || !listShown}
+            aria-expanded={adding && !readOnly}
+            aria-controls="add-panel"
+            onClick={() => (adding ? setAdding(false) : openAdd())}
+          >
+            Cím hozzáadása
+          </button>
           {/* (a mappafigyelés alatt akkor is a lapon, ha épp nincs kérdés: nyitva „Mindenről döntöttél.” – terv-3 151) */}
-          {!loading && !loadError && !readOnly && (inbox.enabled || folder.handle || folder.waiting > 0) && (
+          {listShown && !readOnly && (inbox.enabled || folder.handle || folder.waiting > 0) && (
             <NcoreInbox inbox={inbox} folder={folder} onOpenTitle={(t) => openEditor(t)} onSearch={openAdd} />
           )}
-          {!loading && !loadError && <NotificationBell {...bellProps} />}
+          {listShown ? <NotificationBell {...bellProps} /> : <span className="head-gap" aria-hidden="true" />}
           {/* az e-mail-címre kattintva a Beállítások Fiók szakasza: jelszó módosítása, kilépés mindenhol (terv-3 27, 156;
               net nélkül csak felirat) */}
           {readOnly ? (
@@ -376,7 +379,7 @@ export default function Watchlist({ session }) {
           {/* a ritkábban használt műveletek a ⋮ menüben (mint a Chrome-ban); az importok a Beállítások Adatok
               szakaszából nyílnak (a tömeges import csak asztali nézetben – de az ablaka keskenyebben is a lapon van:
               nyitva, a beírt címekkel, ne tűnjön el, ha a böngésző közben 1400 px alá szűkül) */}
-          {!loading && !loadError && (
+          {listShown ? (
             <>
               <MoreMenu items={moreItems} />
               <ImdbRatingsImport
@@ -387,6 +390,8 @@ export default function Watchlist({ session }) {
               />
               <BulkImport ref={bulkImportRef} existingKeys={existingKeys} onAdded={handleAdded} />
             </>
+          ) : (
+            <span className="head-gap" aria-hidden="true" />
           )}
         </div>
       </header>
@@ -433,17 +438,23 @@ export default function Watchlist({ session }) {
             changeView={changeView}
             sectionRef={filtersRef}
             stuck={filtersStuck}
-            // nyitott „Cím hozzáadása” panelnél a fejléc sávja marad (benne ezek), a letapadt sávban csak a „↑”
+            // nyitott „Cím hozzáadása” panelnél a fejléc sávja marad (benne ezek), a letapadt sávban csak a „↑”; a „+”
+            // csak olvasható módban is a helyén van, tiltva: nélküle a szűrősor másként törne, és a lista megugrana
             stuckTools={
               !adding && (
                 <>
-                  {!readOnly && (
-                    <button type="button" className="primary" aria-label="Cím hozzáadása" title="Cím hozzáadása" onClick={() => openAdd()}>
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                        <path d="M12 5v14M5 12h14" />
-                      </svg>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="primary"
+                    aria-label="Cím hozzáadása"
+                    title="Cím hozzáadása"
+                    disabled={readOnly}
+                    onClick={() => openAdd()}
+                  >
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </button>
                   <NotificationBell quiet {...bellProps} />
                   <MoreMenu items={moreItems} />
                 </>

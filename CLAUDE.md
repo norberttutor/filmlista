@@ -130,9 +130,12 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   hozzáadása” gombja tiltva a helyén marad (eltűnve a fejléc másként törne, a lista megugrana; a tesztek az írható
   listát az engedélyezett gombon ismerik fel). `main[data-list]`: `loading` | `stale` | `live` (a tesztek erre
   várnak). Író gomb / tartalom értesítősávban: `toast({ needsNet: 'action' | 'content' })` – net nélkül rejtve.
-- **Fejléc** (összecsukódó): `--head-h`, `--head-p` (0–1), `--head-c`; asztalon `main[data-head-away]`. Telefonon két
-  alacsony sor (a cím, alatta a darabszám és a gombok), betöltéskor, a tárolt és a friss listánál ugyanolyan magas –
-  különben a lap megugrana: **új gombnál, hosszabb darabszám-feliratnál 360 px-en, négy gombbal is mérd**. A Kilépés
+- **Fejléc** (összecsukódó): `--head-h`, `--head-p` (0–1), `--head-c`; asztalon `main[data-head-away]`. Betöltéskor, a
+  tárolt és a friss listánál ugyanolyan magas, és a gombjai ugyanott vannak – különben a lap megugrana: ami a listával
+  érkezik, annak a helye addig is foglalt (üres darabszám-sor, `.head-gap`). Asztalon az elrendezése csak az ablak
+  szélességétől függ: 1460 px-ig a gombsor a cím alatt, fölötte mellette, mindig egy sorban (a nem férő e-mail-cím
+  rövidül). Telefonon két alacsony sor (a cím, alatta a darabszám és a gombok). **Új gombnál a betöltési állapotba is kell
+  a helye, és mérd újra a határt; telefonon 360 px-en, négy gombbal (hosszabb darabszám-feliratnál is).** A Kilépés
   telefonon a Beállítások → Fiókban van; a fejlécben csak addig, amíg nincs ⋮ menü (betöltés, betöltési hiba).
   **Neonfelirat** (`NeonBrand`): munkamenetenként egyszer villan fel; a magától induló rebbenés csak látható lapon,
   nyitott `<dialog>` nélkül, a távollét és a témaváltás utáni felkapcsolás nyitott ablak mellett is (a témát a
@@ -174,7 +177,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   / ×-re törlődik. Nyitott ablak fölötti adatlapból a sáv az ablakok bezárásáig vár (`afterDialogs`). Mentés
   visszaállításakor a függő törlések elmaradnak.
 - **Tömeges szerkesztés** (`useBulkEdit`, `BulkBar`): csak az asztali listanézetben, írható listán. **A `td.col-pick`
-  jelölőnégyzet az első cella – a `td:first-child` szabályok (állapotpálca, sarkok) ide esnek.** Mentés címenként
+  jelölőnégyzet az első cella – a `td:first-child` szabályok (állapotpálca, sarkok) ide esnek**; csak olvasható listánál
+  üresen marad, hogy a friss lista érkezésekor a sorok ne ugorjanak arrébb. Mentés címenként
   `saveRow`, de egy kötegelt kérésben (`updateTitlesBatch`), ami csak akkor indul, amikor minden érintett sor sorra
   került; visszavonás: a régi mezőértékek visszaírása, franchise-váltásnál a régi hely a nézési sorrendben is
   (`orderOf` / `restoreOrder`, `useListChanges` – az adatlapon is). Évados sorozatnál „Megnézve” = minden megjelent évad,
@@ -183,8 +187,8 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   szerkesztőből nem.
 - **Letapadt szűrősor** (sticky, `data-stuck`, mögötte `ProgressiveBlur`): **a sáv és az ősei nem kaphatnak
   `backdrop-filter`-t, `filter`-t, `opacity`-t, maszkot** (különben a rétegek nem látnak át). A gyorsgombok
-  (`.stuck-tools`) helye nyugalomban is foglalt (`visibility: hidden`), hogy a sor ne törjön másként. A fejléc
-  felugrói a szűrősor (`z-index: 30`) fölött.
+  (`.stuck-tools`) helye nyugalomban is foglalt (`visibility: hidden`), a „+” pedig csak olvasható listánál is bent van,
+  tiltva – hogy a sor ne törjön másként. A fejléc felugrói a szűrősor (`z-index: 30`) fölött.
 - **Csúszó kijelölő** (`lib/useSlidingThumb.js`): `className="… sliding"` + `ref={useSlidingThumb()}`; a kiválasztott
   közvetlen gyermek `aria-pressed` / `aria-selected`.
 - **Animált átrendeződés**: `components/Reflow.js` – saját FLIP, **nem View Transitions** (az a letapadt szűrősor

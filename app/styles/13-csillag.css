@@ -63,9 +63,19 @@
   stroke: var(--muted);
 }
 
+/* a kártyán: ha a tíz csillag nem fér ki (Sűrűn, keskeny telefonon), a kártya szélességéhez zsugorodik */
+.stars-static {
+  max-width: 100%;
+}
+
+.stars-static > span {
+  min-width: 0;
+}
+
 .stars-static svg {
   width: 0.8rem;
-  height: 0.8rem;
+  max-width: 100%;
+  height: auto;
 }
 
 /* a szerkesztő ablakban az üres csillagok halványabb körvonallal, a kitöltöttek kiugranak */
