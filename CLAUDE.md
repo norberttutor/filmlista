@@ -610,6 +610,11 @@ Norbi sok kinézeti és funkcióötletet elvetett. **Új ötlet vagy funkció ja
   A Supabase korlátozza a sűrű belépést: az ürítés az adatbázisból megy (`clearAccountDb`), a belépés újrapróbál
   (`signInWithRetry`, `loginForm`) – ne lépj be fölöslegesen. **Új, a fiókhoz kötött táblát a `clearAccountDb`-be és a
   `clearTestAccount`-ba (`eszkoz/common.mjs`) is fel kell venni.**
+- **Chrome-ot csak a `launchChrome()` indít** (`eszkoz/bongeszo.mjs`; az `eszkozok/` szkriptjeiben is), ne a
+  `chromium.launch()`: az mindig új profilt készít, és a Chrome új profilban üres jelszóval próbál belépni a
+  Windows-fiókba (4625-ös esemény; 10 hiba 10 percre zárol). A közös tesztprofil megmarad
+  (`%LOCALAPPDATA%\teszt-chrome`, ne töröld), egyszerre egy teszté – a többi megvárja. A `browser.contexts()[0]` a
+  profil üres környezete, nem a teszté (`page.context()` kell).
 - **Új teszt**: a közös keretre épül (`eszkoz/keret.mjs`: `step` / `check` / `assert`, `open({ phone, mama, … })`
   (belépett lap, „kevesebb mozgás”), `settle(page)`, `addFromTmdb`, `adminDb()` (visszagörgetett tranzakció),
   `clearAccountNowAndAtEnd`, `onCleanup`, `finish()`). Neve azt mondja meg, mit vizsgál (nem a terv számát),
