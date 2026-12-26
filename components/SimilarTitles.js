@@ -105,14 +105,14 @@ export default function SimilarTitles({ title, existingKeys, onAdded, onPreview,
       {open && (
         <div id={bodyId} className="similar-body">
           <HideNote note={note} onUndo={undo} readOnly={readOnly} />
-          {/* betöltés közben borító-körvonalak (felolvasónak a szöveg) */}
+          {/* betöltés közben borító-körvonalak (felolvasónak a szöveg); nagy kijelzőn 9 fér ki, keskenyebben a többi levágva */}
           {load.status === 'loading' && (
             <>
               <p className="sr-only" role="status">
                 Hasonló címek keresése…
               </p>
               <div className="similar-sk" aria-hidden="true">
-                {[0, 1, 2, 3, 4, 5].map((i) => (
+                {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
                   <span key={i} className="sk-card">
                     <span className="sk sk-poster" />
                     <span className="sk sk-line sk-w80" />

@@ -54,6 +54,8 @@ const POSTER_BASE = 'https://image.tmdb.org/t/p/w500'; // a nagy borító (aszta
 const BACKDROP_BASE = 'https://image.tmdb.org/t/p/'; // a háttérkép (telefonon w780, asztalon w1280)
 const PHONE_QUERY = '(max-width: 640px)';
 const WIDE_QUERY = '(min-width: 900px)'; // a kétoszlopos asztali adatlap (app/styles/*adatlap*.css)
+const BIG_QUERY = '(min-width: 1800px)'; // a nagy kijelző szélesebb ablaka (ugyanott, terv-3 174.2)
+const BIG_CAST = 8;
 
 // Rádiógombok "chip" formában; a kiválasztottra újra kattintva visszaáll üresre.
 const DOWNLOADED_OPTIONS = [{ code: 'yes', name: 'Letöltve' }];
@@ -533,6 +535,7 @@ function TitlePage({
   // nézhető?” és a Szereplők marad. A leírás a képen 3 sorban, „Tovább” csak ha nem fér el. A fejlécben játszó előzetes
   // mellett a fejléc a helyén marad (inlineAt).
   const wide = useMediaQuery(WIDE_QUERY);
+  const big = useMediaQuery(BIG_QUERY);
   const hero = wide && Boolean(t.backdrop_path) && inlineAt !== 'header';
   const playTrailer = (mode) => {
     setPlayerAt(hero ? 'main' : 'header');
@@ -559,6 +562,7 @@ function TitlePage({
     const box = overviewRef.current?.closest('.editor-backdrop');
     const head = box?.querySelector('header');
     const poster = head?.querySelector('.editor-hero-poster');
+    const text = head?.querySelector('.back-link, h2'); // a szöveg legfelső eleme
     // tört képpontokkal (az offsetTop kerekít – egy picit ugrana)
     const top = (el) => el.getBoundingClientRect().top;
     setHeroFrozen(
@@ -567,6 +571,7 @@ function TitlePage({
         : {
             '--hero-img-h': box.getBoundingClientRect().height + 'px',
             '--hero-head-top': top(head) - top(box) + 'px',
+            '--hero-text-top': top(text) - top(head) + 'px',
             ...(poster && { '--hero-poster-top': top(poster) - top(head) + 'px' }),
           }
     );
@@ -909,7 +914,8 @@ function TitlePage({
             </div>
           )}
           <WatchProviders providers={providers} className="side" />
-          <TopCast cast={cast} directors={directors} variant="side" onPerson={onPerson} />
+          {/* nagy kijelzőn több szereplő fér a rendező fölé – jelenetkép nélkül a nagy borító is itt áll, ott marad 3 */}
+          <TopCast cast={cast} directors={directors} variant="side" onPerson={onPerson} count={hero && big ? BIG_CAST : undefined} />
         </div>
         <div className="editor-main">
           {!hero && header}

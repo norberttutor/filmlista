@@ -5,28 +5,27 @@ import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useArrival } from '@/lib/useArrival';
 
 const PHOTO_BASE = 'https://image.tmdb.org/t/p/w185';
-const TOP = 3;
 const PHONE_QUERY = '(max-width: 640px)';
 
-// Szereplők az adatlapon (terv-3 38, Norbi választása, 2026-10-06): a top cast első 3 tagja
-// (/api/tmdb/credits). „side”: asztalon a bal oszlopban a „Hol nézhető?” alatt – kerek fotó, név,
-// szerep egymás alatt (az „A” látványterv); „inline”: keskenyebben (< 900 px) egy szöveges sor a
-// leírás alatt. A névre (asztalon a fotóra is) kattintva a színész lapja nyílik az ablakon belül
-// (onPerson – terv-3 61; korábban a TMDB-oldalára vitt). Ha nincs adat, semmi nem látszik.
+// Szereplők az adatlapon (terv-3 38, Norbi választása, 2026-10-06): a top cast első 3 tagja (/api/tmdb/credits; count:
+// nagy kijelzőn a bal oszlopban több – terv-3 174.2). „side”: asztalon a bal oszlopban a „Hol nézhető?” alatt – kerek
+// fotó, név, szerep egymás alatt (az „A” látványterv); „inline”: keskenyebben (< 900 px) egy szöveges sor a leírás
+// alatt. A névre (asztalon a fotóra is) kattintva a színész lapja nyílik az ablakon belül (onPerson – terv-3 61;
+// korábban a TMDB-oldalára vitt). Ha nincs adat, semmi nem látszik.
 // Összes szereplő (terv-3 91, 2026-10-14): ha több van (a route legfeljebb 20-at ad), alattuk „Összes szereplő
 // (N)” – kibontva a többi is (asztalon a bal oszlopban, keskenyebben a sor alatt, fotóval), „Kevesebb” csukja.
 // Telefonon (≤ 640 px) nincs: csak az első 3 név (Norbi kérése, 2026-10-15).
 // Rendező (M4, filmnél): alattuk „Rendező” (keskenyebben „Rendező: …” sor); a nevére kattintva a lapja
 // (role: 'director' – a rendezett filmjei, követhető).
-export default function TopCast({ cast, directors, variant, onPerson }) {
+export default function TopCast({ cast, directors, variant, onPerson, count = 3 }) {
   const [expanded, setOpen] = useState(false);
   const phone = useMediaQuery(PHONE_QUERY);
   const arrive = useArrival(cast?.length > 0 || directors?.length > 0);
   if (!cast?.length && !directors?.length) return null;
   cast ??= [];
   directors ??= [];
-  const top = cast.slice(0, TOP);
-  const rest = phone ? [] : cast.slice(TOP);
+  const top = cast.slice(0, count);
+  const rest = phone ? [] : cast.slice(count);
   const open = expanded && rest.length > 0;
   const openDirector = (d) => onPerson({ ...d, role: 'director' });
 

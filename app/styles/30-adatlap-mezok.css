@@ -57,6 +57,20 @@
   }
 }
 
+/* nagy kijelzőn (≥ 1800 px) szélesebb az ablak: a bal oszlop ugyanakkora, a jobb nő (terv-3 174.2, Norbi választása a
+   látványterv után – https://claude.ai/artifact/8ZkYKrqxBPizzP9MQoYfND). A nagyobb fejléc: 39-adatlap-elrendezes.css, a
+   több szereplő: TitleEditor (BIG_QUERY) – ugyanez a határ */
+@media (min-width: 1800px) {
+  .editor.title-editor {
+    width: 88rem;
+  }
+
+  /* a leírás (jelenetkép nélkül) és az életrajz sora ne legyen hosszabb, mint a kisebb ablakban */
+  .editor-overview {
+    max-width: 45rem;
+  }
+}
+
 .editor h2 {
   margin: 0;
   font-size: 1.4rem;

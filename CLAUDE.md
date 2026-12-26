@@ -229,6 +229,9 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - **Nézetváltás** (`lib/viewTransition.js`): a borító átsiklik az adatlapra, ezért a `showModal()`
   `useLayoutEffect`-ben fut. Csak az első lapról siklik vissza, törléskor nem.
 - Hangulatszín: az ablak saját háttere, nem `::before` réteg (az görgetéskor felgördült).
+- **≥ 1800 px-en szélesebb az ablak** (66 helyett 88 rem, a színész lapja és A nap filmje is), nagyobb a fejléce, és a
+  jelenetképes lapon 8 szereplő látszik 3 helyett: új résznél mindkét méretben nézd meg. A határ három helyen:
+  `BIG_QUERY` (`TitleEditor`), `30-adatlap-mezok.css`, `39-adatlap-elrendezes.css`.
 - „Miből készült” (`StoryBasis`, a műfajok alatt; `basis` a `/api/tmdb/credits` válaszában, a TMDB kulcsszavaiból –
   `pickBasis`): csak ha a TMDB jelzi, a hiánya nem jelent semmit. Mamánál, a kártyán és a listában nincs.
 - Részek: `TopCast` (`/api/tmdb/credits`), `PersonPage` (`/api/tmdb/person`, közös forrás `lib/server/people.js`),

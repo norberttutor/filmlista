@@ -153,6 +153,7 @@
    jobb oszlop tetején. A nagy borító helyett ez siklik a nézetváltáskor. */
 @media (min-width: 900px) {
   .editor-page.has-hero .editor-backdrop {
+    --hero-poster-w: 9.5rem; /* a kisebb borító szélessége: a fejléc magassága és behúzása is ebből jön */
     display: flex;
     align-items: flex-end;
     height: auto;
@@ -173,10 +174,16 @@
     object-position: center 28%;
   }
 
-  /* kinyitott leírásnál a fejléc teteje és a kisebb borító a „Tovább” előtti helyén marad (a TitleEditor méri) */
+  /* kinyitott leírásnál a fejléc teteje, a cím és a kisebb borító a „Tovább” előtti helyén marad (a TitleEditor méri). A
+     cím a fejléc tetejénél lejjebb áll, ha a szöveg alacsonyabb a borítónál (pl. nincs előzetes – terv-3 173) */
   .editor-page.has-hero .editor-backdrop[data-frozen] {
     align-items: flex-start;
     padding-top: var(--hero-head-top);
+  }
+
+  .editor-page.has-hero .editor-backdrop[data-frozen] header {
+    justify-content: flex-start;
+    padding-top: var(--hero-text-top);
   }
 
   .editor-page.has-hero .editor-backdrop[data-frozen] .editor-hero-poster {
@@ -213,8 +220,8 @@
   }
 
   .editor-page.has-hero .editor-backdrop header:has(.editor-hero-poster) {
-    min-height: 14.25rem; /* a borító magassága: a szöveg alja a borító aljához igazodik */
-    padding-left: 11rem;
+    min-height: calc(1.5 * var(--hero-poster-w)); /* a borító magassága: a szöveg alja a borító aljához igazodik */
+    padding-left: calc(var(--hero-poster-w) + 1.5rem);
   }
 
   .editor-page.has-hero .editor-backdrop header::after {
@@ -231,7 +238,7 @@
     left: 0;
     bottom: 0;
     display: block;
-    width: 9.5rem;
+    width: var(--hero-poster-w);
     height: auto; /* a jelenetkép height: 100%-a ne nyújtsa a fejléc magasságára */
     aspect-ratio: 2 / 3;
     object-fit: cover;
@@ -321,6 +328,20 @@
 
   .title-editor .editor-page.has-hero:not([hidden]) .editor-hero-poster {
     view-transition-name: editor-poster;
+  }
+}
+
+/* nagy kijelzőn a szélesebb ablakban (30-adatlap-mezok.css) nagyobb borító és cím, ugyanolyan magas képen (terv-3 174.2);
+   a cím sávja a betűjével együtt nő: a hosszú cím nem törik több sorba, mint a kisebb ablakban */
+@media (min-width: 1800px) {
+  .editor-page.has-hero .editor-backdrop {
+    --hero-poster-w: 12rem;
+    padding-top: 6rem;
+  }
+
+  .editor-page.has-hero .editor-backdrop h2 {
+    max-width: 45rem;
+    font-size: 3.25rem;
   }
 }
 
