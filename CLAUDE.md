@@ -194,9 +194,11 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - „Hogy tetszett?”: táblázatból Megnézve-re váltott, értékelés nélküli címnél, csak a mentett sorra, egyszer; a
   szerkesztőből nem.
 - **Letapadt szűrősor** (sticky, `data-stuck`, mögötte `ProgressiveBlur`): **a sáv és az ősei nem kaphatnak
-  `backdrop-filter`-t, `filter`-t, `opacity`-t, maszkot** (különben a rétegek nem látnak át). A gyorsgombok
-  (`.stuck-tools`) helye nyugalomban is foglalt (`visibility: hidden`), a „+” pedig csak olvasható listánál is bent van,
-  tiltva – hogy a sor ne törjön másként. A fejléc felugrói a szűrősor (`z-index: 30`) fölött.
+  `backdrop-filter`-t, `filter`-t, `opacity`-t, maszkot, `transform`-ot** (különben a rétegek nem látnak át, a telefonos
+  panel rögzített üvege pedig levágódik). Telefonon nyitott szűrőknél a rétegek helyett egyetlen üveg (`::before`) áll a
+  fejléc sávja és a panel mögött – két külön üveg határán csík látszana. A gyorsgombok (`.stuck-tools`) helye
+  nyugalomban is foglalt (`visibility: hidden`), a „+” pedig csak olvasható listánál is bent van, tiltva – hogy a sor ne
+  törjön másként. A fejléc felugrói a szűrősor (`z-index: 30`) fölött.
 - **Csúszó kijelölő** (`lib/useSlidingThumb.js`): `className="… sliding"` + `ref={useSlidingThumb()}`; a kiválasztott
   közvetlen gyermek `aria-pressed` / `aria-selected`.
 - **Animált átrendeződés**: `components/Reflow.js` – saját FLIP, **nem View Transitions** (az a letapadt szűrősor

@@ -14,14 +14,13 @@
    letapadva ([data-stuck], a Watchlist jelzi) áttetsző, elmosott üveg – a lista átúszik
    alatta. A felső belső margó mindig ott van (negatív külső margóval kiegyenlítve), így a
    letapadáskor semmi nem ugrik. A magasságát (--filters-h) a Watchlist méri: a táblázat
-   ragadós fejléce ez alá tapad. */
+   ragadós fejléce ez alá tapad, és a telefonon nyitott panel üvege eddig ér. */
 .filters {
   position: sticky;
   top: var(--head-c); /* az összecsukott fejléc sávja alatt (terv-3 99) */
   z-index: 30;
   margin-top: -0.85rem;
   padding-top: 0.85rem;
-  transition: background-color 0.2s, box-shadow 0.2s, backdrop-filter 0.2s;
 }
 
 /* letapadva a sáv mögött fokozatos elmosás (terv-3 102, ProgressiveBlur – lent „Fokozatos elmosás”): a sáv maga
@@ -32,15 +31,25 @@
 }
 
 /* telefonon kinyitva se takarja el az egész képernyőt: legfeljebb 70%, belül görgethető – ilyenkor a rétegek a
-   belső görgetéssel elcsúsznának, ezért a korábbi egyforma üveg */
+   belső görgetéssel elcsúsznának, ezért egyforma üveg: a képernyőhöz rögzített, egyetlen felület a fejléc sávja és a
+   panel mögött (két külön üveg határán csík látszana). A panel ezért itt sem kaphat backdrop-filtert: a rögzített
+   felület hozzá igazodna, és a panel levágná. */
 @media (max-width: 640px) {
   .filters[data-stuck].open {
     max-height: 70dvh;
     overflow-y: auto;
-    background-color: color-mix(in oklab, var(--bg) 68%, transparent);
+  }
+
+  .filters[data-stuck].open::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: calc(var(--head-c) + var(--filters-h, 0px));
+    background: color-mix(in oklab, var(--bg) 68%, transparent);
     -webkit-backdrop-filter: blur(18px) saturate(1.5);
     backdrop-filter: blur(18px) saturate(1.5);
-    border-bottom-color: rgb(var(--tint) / 0.07);
+    border-bottom: 1px solid rgb(var(--tint) / 0.07);
     box-shadow: 0 12px 28px -16px rgb(var(--shade) / calc(0.75 * var(--shade-k)));
   }
 

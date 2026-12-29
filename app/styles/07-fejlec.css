@@ -94,8 +94,8 @@
    változik (a lista nem ugrál), csak a --head-p (0–1, a Watchlist írja görgetéskor) szerint: a nagy cím a bal alsó
    sarka felé összemegy és elhalványul, a gombsor a sáv jobb szélére csúszik (--acc-shift; ha a cím alá tört) és a sáv
    közepére száll, az e-mail-cím elhalványul, a kis cím (.top-compact) előtűnik. Letapadt szűrősornál a sáv mögött a
-   szűrősor fokozatos elmosása (102) – fölfelé kinyúlik –, különben (pl. nyitott „Cím hozzáadása” panel alatt) saját
-   üveg. A fejléc felugrói (harang, ⋮) a szűrősor fölött. */
+   szűrősor elmosása (102; telefonon nyitott szűrőknél az üvege) – fölfelé kinyúlik –, különben (pl. nyitott „Cím
+   hozzáadása” panel alatt) saját üveg. A fejléc felugrói (harang, ⋮) a szűrősor fölött. */
 .top.collapsing {
   --head-p: 0;
   position: sticky;
