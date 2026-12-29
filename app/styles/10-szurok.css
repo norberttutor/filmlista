@@ -27,7 +27,7 @@
 /* letapadva a sáv mögött fokozatos elmosás (terv-3 102, ProgressiveBlur – lent „Fokozatos elmosás”): a sáv maga
    átlátszó, vonal és árnyék nélkül (a saját backdrop-filtere a rétegeket elvakítaná) */
 .filters[data-stuck] {
-  border-image: none;
+  border-image-source: none; /* a `border-image: none` rövidítést a fordító üresen írja ki, így nem érvényes */
   border-bottom-color: transparent;
 }
 

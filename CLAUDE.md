@@ -167,6 +167,14 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
 - Nézetek: ≥ 1400 px-en lista (`TitleTable`) | rács (`filmlista-nezet`), alatta mindig rács. Lapozás: a Beállítások Lista
   szakaszából (`lib/pageSize.js`, eszközönként): rács sorok × a mért oszlopszám (`useGridColumns` – a becslése a rács
   CSS-ével egyezzen), asztali lista sorok, telefon címek; az oldal első címét jegyzi (lapméret-váltáskor is).
+- **Vászon** (`ListCanvas`, `14c-lista-vaszon.css`; nagy ablakban, `CANVAS_QUERY` a `Watchlist`-ben): listanézetben a
+  táblázat balra zárt, mellette a mutatott sor filmje nagyban (rámutatásig az első soré; görgetés közben nem vált, a
+  képcserék megakasztanák). Csak látvány: a felolvasónak rejtve, semmi nem kattintható benne. Videotékában és net
+  nélkül nincs (a táblázat középen áll, mint keskenyebb ablakban); nyitott „Cím hozzáadása” panelnél sincs, de a
+  táblázat balra marad (`main[data-canvas]`: balra zárt; `:has(.list-canvas)`: a vászon is látszik). A helye a
+  `.table-wrap` 1720 px-éből számolódik: **annak változásakor a `14c`-ben is**. A fejléc és a szűrősor jobb széle a
+  képen áll: **az oda kerülő új gomb üveg hátteret kapjon** (ott), és mérd a kontrasztot
+  (`munka/eszkozok/kontrasztmeres/kepen.mjs vaszon`).
 - **Sűrűség** (Sűrű – Alap – Tágas, `lib/density.js`, eszközönként; `<html data-density>`, a boot-szkript is állítja):
   a fokozatok értékkészlete és szabályai a `32b-suruseg.css`-ben, **mind `:root[data-density]` alatt** (az Alap a
   rács / lista alapszabálya, jelző nélkül). Új fokozat = új értékkészlet (+ `useGridColumns` `SIZES`). A letöltött
@@ -387,7 +395,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   megerősítést zárja, az ablakot nem: `useEscapeStep()`** – a `cancel`-t ott is csak néhányszor lehetne letiltani, utána
   az egész ablak bezárulna; az `onCancel` ilyenkor a Vissza gombé.
 - `lib/prefetch.js`: rámutatásra előtöltés **ugyanazzal az URL-lel, mint a `TitleEditor` – ha ott a paraméterek
-  változnak, itt is**.
+  változnak, itt is** (a szereplőkét a `ListCanvas` is így kéri).
 - `lib/appVersion.js` + `/api/version`: `useAppFreshness` (≥ 5 perc rejtés után csendes újratöltés; új buildnél
   „Frissült az app” sáv).
 - `PullRefresh`: csak érintéssel, a telepített appban.
@@ -590,6 +598,7 @@ Norbi filmjeit látja és jelöli. Az adatmodell felhasználónként elkülöní
   közvetlenül a `prefers-reduced-motion`-t.
 - Görgetősáv: saját (`::-webkit-scrollbar`); elemre ne adj `scrollbar-width` / `scrollbar-color`-t (Chrome-ban akkor
   a `::-webkit-scrollbar` nem érvényes).
+- Szegélykép levétele: `border-image-source: none` (a `border-image: none`-t a fordító üresen írja ki, így nem érvényes).
 - „Squircle” sarkok (`corner-shape: squircle`, `@supports` mögött): borító 22 px, kis borító 13 px, szerkesztő ablak
   32 px, panelek 20 px, mezők 12 px; új lekerekített elemnél (és `::before` / `::after` keretnél) is kell; a pirula és
   a kör kivétel. A `34-squircle.css` után jövő fájlok elemeinél a szabály helyben áll (különben a későbbi

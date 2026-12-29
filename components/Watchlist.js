@@ -34,6 +34,7 @@ import Toaster from '@/components/Toaster';
 import EmptyState from '@/components/EmptyState';
 import { shownNotifications } from '@/lib/notifications';
 import { useMediaQuery } from '@/lib/useMediaQuery';
+import { useTheme } from '@/lib/theme';
 import { canMorph, MORPH_NAME, trackTransition } from '@/lib/viewTransition';
 import { scrollBehavior } from '@/lib/motion';
 import { signOut } from '@/lib/offline';
@@ -73,6 +74,8 @@ const snapshotTime = (iso) =>
 // mindig borítófal
 const DESKTOP_QUERY = '(min-width: 1400px)';
 const PHONE_QUERY = '(max-width: 640px)'; // telefonos nézet
+// itt fér el a listanézetben a táblázat mellett a „Vászon” (components/list/ListCanvas.js, terv-3 176.1)
+const CANVAS_QUERY = '(min-width: 2300px) and (min-height: 900px)';
 
 // a telepített app gyorsindítói (app/manifest.js, terv-3 43): ?nyit=… → mit nyisson meg
 const SHORTCUTS = {
@@ -151,6 +154,10 @@ export default function Watchlist({ session }) {
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const isPhone = useMediaQuery(PHONE_QUERY);
   const { view, changeView, gridRef } = useListView();
+  // a „Vászon”: a videotékának saját látványa van, net nélkül pedig nem lenne kép
+  const canvasFits = useMediaQuery(CANVAS_QUERY);
+  const theme = useTheme();
+  const canvas = canvasFits && view === 'list' && theme !== 'teka' && online;
 
   const franchiseName = useMemo(
     () => new Map(franchises.map((f) => [f.id, f.name])),
@@ -313,6 +320,8 @@ export default function Watchlist({ session }) {
       data-readonly={readOnly ? '' : undefined}
       // van kijelölt cím (terv-3 145): minden sor jelölőnégyzete látszik, alul a műveletsáv
       data-selecting={bulk.count > 0 ? '' : undefined}
+      // a táblázat balra zárva, mellette a „Vászon” (CSS, terv-3 176.1)
+      data-canvas={canvas && listShown && visible.length > 0 ? '' : undefined}
     >
       <header className="top collapsing" ref={headRef}>
         {/* összecsukva a sáv bal szélén a kis cím (terv-3 99); felolvasónak a nagy cím elég */}
@@ -570,6 +579,7 @@ export default function Watchlist({ session }) {
               paging={paging}
               reflowKey={filterKey}
               bulk={bulk}
+              canvas={canvas && !(adding && !readOnly)} // a nyitott „Cím hozzáadása” panelre rálógna
             />
           ) : (
             <Reflow trigger={filterKey} boxRef={gridRef}>

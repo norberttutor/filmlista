@@ -524,6 +524,33 @@ dialog[data-nudge] {
   }
 }
 
+/* a lista „Vászna” (terv-3 176.1, components/list/ListCanvas.js): az új kép 0,35 s alatt tűnik elő a régi fölött (a
+   FADE_MS ehhez igazodik), a szöveg vele – hosszabb a 0,2 s-os szabálynál, mert nagy felület vált */
+.lc-picture > :is(img, span) {
+  animation: lc-in 0.35s ease-out;
+}
+
+.lc-text {
+  animation: lc-text-in 0.3s ease-out;
+}
+
+.lc-cast {
+  animation: lc-in 0.25s ease-out;
+}
+
+@keyframes lc-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lc-text-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
 /* keresgélő nagyító (terv-3 140, components/EmptyState.js): az üres állapot rajzán a nagyító lassan körbejár a
    filmkocka fölött, meg-megállva (8 s-os kör, amíg az üres állapot a lapon van) – a 0,2 s-os szabály kivétele */
 .empty-art-search {

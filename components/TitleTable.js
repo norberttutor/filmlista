@@ -26,6 +26,7 @@ import { Hl, useSearchHighlight } from '@/components/Highlight';
 import { usePrefetchOnHover } from '@/lib/prefetch';
 import Reflow from '@/components/Reflow';
 import { usePosterColor, ambientProps } from '@/lib/posterColor';
+import ListCanvas from '@/components/list/ListCanvas';
 
 const THUMB_BASE = 'https://image.tmdb.org/t/p/w185'; // a 100 px-es borítóhoz (terv-3 59)
 const BACKDROP_BASE = 'https://image.tmdb.org/t/p/w780';
@@ -48,6 +49,7 @@ export default function TitleTable({
   reflowKey, // ha változik (szűrés / rendezés): a sorok a helyükre csúsznak (terv-3 49.3)
   bulk, // tömeges szerkesztés (terv-3 145, useBulkEdit): a sor elején jelölőnégyzet; csak olvasható listánál az oszlop
   // üresen marad (a tárolt lista után, a friss érkezésekor különben minden sor arrébb ugrana)
+  canvas, // nagy kijelzőn a táblázat mellett a mutatott sor filmje nagyban (terv-3 176.1)
 }) {
   const wrapRef = useRef(null);
   const bodyRef = useRef(null);
@@ -102,6 +104,7 @@ export default function TitleTable({
           </tbody>
         </Reflow>
       </table>
+      {canvas && entries.length > 0 && <ListCanvas entries={entries} bodyRef={bodyRef} />}
     </div>
   );
 }
