@@ -1,7 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { listStats, formatDecimal, formatSigned, TASTE_MIN } from '@/lib/stats';
+import { listStats, formatDays, formatDecimal, formatHours, formatSigned, TASTE_MIN } from '@/lib/stats';
 import { genreColor } from '@/lib/genreColors';
 import { useBackdropClose } from '@/lib/useBackdropClose';
 import { usePosterColor, franchisePosterPath } from '@/lib/posterColor';
@@ -64,6 +64,42 @@ function FranchiseBar({ name, n, max, posterPath }) {
   );
 }
 
+// A Nézési idő csempe egy sora (terv-3 175): a megnézett és a hátralévő idő, köztük az arányuk sávja. longest: a
+// hosszabbik sor ideje – a sávok hossza (--of) ehhez mérve, így a két sor összevethető; estimate: becsült idő („~”)
+function TimeRow({ name, done, left, longest, estimate }) {
+  const amount = (minutes, label) => {
+    const days = formatDays(minutes);
+    return (
+      <>
+        <b>
+          {estimate && minutes > 0 && '~'}
+          {formatHours(minutes)}
+        </b>{' '}
+        {days && (
+          <>
+            <span className="dot">· </span>
+            {days}{' '}
+          </>
+        )}
+        {label}
+      </>
+    );
+  };
+  return (
+    <li>
+      <span className="name">{name}</span>
+      <span className="amount done">{amount(done, 'megnézve')}</span>
+      <span className="lane">
+        <span className="hours-bar" aria-hidden="true" style={{ '--of': (done + left) / longest }}>
+          {done > 0 && <i className="done" style={{ flex: done }} />}
+          {left > 0 && <i style={{ flex: left }} />}
+        </span>
+        <span className="amount">{amount(left, 'hátravan')}</span>
+      </span>
+    </li>
+  );
+}
+
 // Statisztika: széles ablak csempékkel, a betöltött listából számolva (lib/stats.js)
 export default function StatsDialog({ titles, franchiseName, onClose }) {
   const dialogRef = useRef(null);
@@ -86,6 +122,21 @@ export default function StatsDialog({ titles, franchiseName, onClose }) {
   const diff = s.ratings.diff;
   // ízlésprofil: az eltérés-sávok léptéke (legalább 1 pont, hogy a kis eltérés kicsinek látsszon)
   const devMax = Math.max(1, ...[...s.taste.above, ...s.taste.below].map((d) => Math.abs(d.diff)));
+  // nézési idő: csak annak a típusnak van sora, amelyiknek van ismert hosszú címe
+  const timeRows = [
+    { name: 'Filmek', ...s.time.movie },
+    { name: 'Sorozatok', ...s.time.tv, estimate: true },
+  ].filter((r) => r.done + r.left > 0);
+  const longest = Math.max(...timeRows.map((r) => r.done + r.left));
+  const missing = [
+    s.time.movie.missing && `${s.time.movie.missing} film`,
+    s.time.tv.missing && `${s.time.tv.missing} sorozat`,
+  ].filter(Boolean);
+  const timeNotes = [
+    timeRows.some((r) => r.estimate) && 'A sorozatoké becslés: a részek száma × a legutóbbi rész hossza.',
+    missing.length > 0 &&
+      `${missing.join(' és ')} hossza még nem ismert, ${s.time.movie.missing + s.time.tv.missing === 1 ? 'ez kimaradt' : 'ezek kimaradtak'}.`,
+  ].filter(Boolean);
   const teka = useTheme() === 'teka';
   const lastWatched = useMemo(
     () =>
@@ -121,6 +172,22 @@ export default function StatsDialog({ titles, franchiseName, onClose }) {
           <section className="tile tile-4" data-tile="months" aria-labelledby="st-months">
             <h3 id="st-months">Havonta megnézett címek</h3>
             <MonthChart months={s.months} />
+          </section>
+
+          <section className="tile tile-6" data-tile="hours" aria-labelledby="st-hours">
+            <h3 id="st-hours">Nézési idő</h3>
+            {timeRows.length > 0 ? (
+              <>
+                <ul className="hours-rows">
+                  {timeRows.map((r) => (
+                    <TimeRow key={r.name} {...r} longest={longest} />
+                  ))}
+                </ul>
+                {timeNotes.length > 0 && <p className="sub">{timeNotes.join(' ')}</p>}
+              </>
+            ) : (
+              <p className="sub">Még nincs olyan cím a listán, amelynek ismert a hossza.</p>
+            )}
           </section>
 
           {s.recentFilms.length > 0 && (

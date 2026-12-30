@@ -89,6 +89,7 @@
 
 .tile[data-tile='watched'],
 .tile[data-tile='months'],
+.tile[data-tile='hours'],
 .tile[data-tile='recent'] {
   --tile: var(--c-sage);
 }
@@ -208,6 +209,145 @@
 
 .tile svg .bar.empty {
   fill: var(--line);
+}
+
+/* Nézési idő (terv-3 175): a filmek és a sorozatok sora – a megnézett idő, az arányuk sávja (a megnézett zsálya, a
+   hátralévő semleges, mint az alapállapot) és a sáv végén a hátralévő. A sávok közös skálán futnak, ezért a végükön álló
+   szövegnek mindkét sorban ugyanannyi hely marad (--end). Keskenyebben a sáv a két szám fölött, teljes szélességben. */
+.hours-rows {
+  --end: 16rem;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 0.75rem 0.9rem;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hours-rows li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.hours-rows .name {
+  padding-right: 1rem;
+  font-weight: 600;
+}
+
+.hours-rows .amount {
+  font-size: 0.85rem;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.hours-rows .amount.done {
+  text-align: right;
+}
+
+.hours-rows b {
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.hours-rows .amount.done b {
+  color: var(--st-watched);
+}
+
+/* világosban ekkora betűnél a zsálya halvány lenne (3,7:1): a csempe címének mélyebb árnyalata */
+:root[data-theme='light'] .hours-rows .amount.done b {
+  color: color-mix(in oklab, var(--st-watched) 70%, var(--text));
+}
+
+.hours-rows .lane {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.hours-bar {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  width: calc((100% - var(--end)) * var(--of));
+  height: 0.5rem;
+}
+
+.hours-bar i {
+  min-width: 3px;
+  background: color-mix(in oklab, var(--muted) 48%, var(--surface));
+  border-radius: 2px;
+}
+
+.hours-bar i.done {
+  background: var(--st-watched);
+}
+
+.hours-bar i:first-child {
+  border-start-start-radius: 999px;
+  border-end-start-radius: 999px;
+}
+
+.hours-bar i:last-child {
+  border-start-end-radius: 999px;
+  border-end-end-radius: 999px;
+}
+
+@media (max-width: 900px) {
+  .hours-rows,
+  .hours-rows li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .hours-rows li {
+    gap: 0.35rem 0.6rem;
+  }
+
+  .hours-rows .name {
+    grid-column: 1 / -1;
+  }
+
+  .hours-rows .lane {
+    display: contents;
+  }
+
+  .hours-bar {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    width: calc(100% * var(--of));
+  }
+
+  .hours-rows .amount.done {
+    text-align: left;
+  }
+
+  .hours-rows b {
+    font-size: 1.2rem;
+  }
+}
+
+/* telefonon a napok és a felirat az órák alatt, így négyjegyű számokkal, 360 px-en is elfér egymás mellett a kettő */
+@media (max-width: 640px) {
+  .hours-rows,
+  .hours-rows li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hours-rows .amount {
+    line-height: 1.25;
+  }
+
+  .hours-rows b {
+    display: block;
+  }
+
+  .hours-rows .dot {
+    display: none;
+  }
 }
 
 .genre-band {

@@ -468,7 +468,9 @@ body:has(.filters[data-stuck]):not(:has(.filters [aria-expanded='true'])) .title
   position: absolute;
   z-index: 20; /* a ragadós táblázatfejléc fölött */
   top: calc(100% + 0.35rem);
-  left: 0;
+  /* ha jobbra kilógna a képernyőből, a FranchiseFilter ennyivel balra tolja; nem translate-tel, mert azt a nyitó mozgás
+     (popup-in) felülírná, és a lap addig szélesebb lenne */
+  left: var(--shift, 0);
   width: max-content;
   min-width: 100%;
   max-width: min(24rem, 90vw);
@@ -775,11 +777,10 @@ body:has(.filters[data-stuck]):not(:has(.filters [aria-expanded='true'])) .title
     height: calc(2.75rem - 8px);
   }
 
-  /* üveges panel; ha jobbra kilógna, a FranchiseFilter balra tolja (--shift) */
+  /* üveges panel */
   .franchise-listbox {
     top: calc(100% + 0.45rem);
     padding: 0.35rem;
-    translate: var(--shift, 0) 0;
     background: rgb(var(--glass) / 0.82);
     -webkit-backdrop-filter: blur(22px) saturate(1.6);
     backdrop-filter: blur(22px) saturate(1.6);
